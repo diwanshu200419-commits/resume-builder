@@ -73,6 +73,7 @@ export const DEFAULT_RESUME_DATA: ResumeData = {
 };
 
 const LOCAL_STORAGE_KEY = "vaylo_resume_draft";
+const FRESH_GENERATOR_DRAFT_KEY = "vaylo_fresh_generator_draft";
 
 /**
  * Converts structured ResumeData into clean ATS-formatted plain text.
@@ -144,6 +145,27 @@ export async function loadResumeDraft(
   supabase: any,
   userId: string | null
 ): Promise<ResumeData | null> {
+  // Check if a fresh draft was just transferred from the AI Resume Generator
+  if (typeof window !== "undefined") {
+    try {
+      const isFresh = localStorage.getItem(FRESH_GENERATOR_DRAFT_KEY) === "true";
+      if (isFresh) {
+        localStorage.removeItem(FRESH_GENERATOR_DRAFT_KEY);
+        const raw = localStorage.getItem(LOCAL_STORAGE_KEY);
+        if (raw) {
+          const freshDraft = JSON.parse(raw) as ResumeData;
+          // If authenticated, persist this fresh draft immediately to cloud
+          if (userId && supabase) {
+            saveResumeDraftToCloud(supabase, userId, freshDraft).catch(() => null);
+          }
+          return freshDraft;
+        }
+      }
+    } catch (e) {
+      console.warn("Fresh draft load error:", e);
+    }
+  }
+
   // If user is not authenticated, fallback to local storage
   if (!userId) {
     if (typeof window === "undefined") return null;

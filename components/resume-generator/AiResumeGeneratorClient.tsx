@@ -228,8 +228,10 @@ export function AiResumeGeneratorClient({ popularRoles }: Props) {
     const a = document.createElement("a");
     a.href = url;
     a.download = `${(template.targetRole || "resume").toLowerCase().replace(/[^a-z0-9]/g, "_")}_resume_ats.txt`;
+    document.body.appendChild(a);
     a.click();
-    URL.revokeObjectURL(url);
+    window.URL.revokeObjectURL(url);
+    document.body.removeChild(a);
   }
 
   // 1-Click Server-Generated Vector PDF Download
@@ -352,6 +354,7 @@ export function AiResumeGeneratorClient({ popularRoles }: Props) {
       };
 
       localStorage.setItem("vaylo_resume_draft", JSON.stringify(resumeDraft));
+      localStorage.setItem("vaylo_fresh_generator_draft", "true");
       setTransferredToBuilder(true);
       router.push("/builder");
     } catch (e) {

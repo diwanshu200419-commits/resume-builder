@@ -10,6 +10,8 @@ function sanitizeResumeContent(text: string): string {
   clean = clean.replace(/\[[A-Z][^\]]*\]:\s*[^\n]*/g, "");
   // Strip raw job description injection markers
   clean = clean.replace(/key responsibilities[,:]?\s*/gi, "");
+  // Strip markdown bold markers (**) so they don't print literally in PDF
+  clean = clean.replace(/\*\*/g, "");
   // Collapse triple+ newlines
   clean = clean.replace(/\n{3,}/g, "\n\n");
   return clean.trim();
@@ -50,8 +52,20 @@ const SECTION_HEADERS = [
 ];
 
 function isSectionHeader(line: string): boolean {
-  const normalized = line.trim().toLowerCase().replace(/[:•\-–]/g, "").trim();
-  return SECTION_HEADERS.some((h) => normalized === h || normalized.startsWith(h));
+  if (isBullet(line)) return false;
+  const trimmed = line.trim();
+  if (trimmed.length > 40) return false;
+  const normalized = trimmed.toLowerCase().replace(/[:•\-–]/g, "").trim();
+  return SECTION_HEADERS.some(
+    (h) =>
+      normalized === h ||
+      (normalized.startsWith(h) &&
+        normalized.length <= 35 &&
+        !normalized.includes("with") &&
+        !normalized.includes("in ") &&
+        !normalized.includes("using") &&
+        !normalized.includes("that "))
+  );
 }
 
 function isBullet(line: string): boolean {
