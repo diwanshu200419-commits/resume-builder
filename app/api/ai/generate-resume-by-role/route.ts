@@ -13,7 +13,19 @@ import { getProfile } from "@/lib/auth";
 
 const RequestSchema = z.object({
   role: z.string().min(1).max(200).trim(),
-  seniority: z.enum(["fresher", "junior", "mid-level", "senior", "leadership"]).default("mid-level"),
+  seniority: z
+    .string()
+    .optional()
+    .default("mid-level")
+    .transform((val) => {
+      if (!val) return "mid-level";
+      const lower = val.toLowerCase().trim();
+      if (lower.includes("fresh") || lower.includes("entry") || lower.includes("0 yr")) return "fresher";
+      if (lower.includes("junior") || lower.includes("1-2") || lower.includes("0-2")) return "junior";
+      if (lower.includes("senior") && !lower.includes("mid")) return "senior";
+      if (lower.includes("lead") || lower.includes("direct") || lower.includes("head") || lower.includes("vp") || lower.includes("manag")) return "leadership";
+      return "mid-level";
+    }),
   industry: z.string().max(100).optional(),
   fullName: z.string().max(100).optional(),
   contactInfo: z.string().max(300).optional(),
@@ -25,44 +37,113 @@ const RequestSchema = z.object({
   customInstructions: z.string().max(1000).optional(),
 });
 
+// Resilient schema that accommodates slight model variations in naming
+const ExperienceItemSchema = z.object({
+  title: z.string().default("Professional Role"),
+  company: z.string().default("Organization"),
+  duration: z.string().default("2022 – Present"),
+  bullets: z.preprocess((val) => {
+    if (Array.isArray(val)) return val.map(String).filter(Boolean);
+    if (typeof val === "string") return [val];
+    return [];
+  }, z.array(z.string()).default([])),
+}).passthrough();
+
+const ProjectItemSchema = z.object({
+  name: z.string().default("Key Initiative"),
+  technologies: z.string().optional().default(""),
+  bullets: z.preprocess((val) => {
+    if (Array.isArray(val)) return val.map(String).filter(Boolean);
+    if (typeof val === "string") return [val];
+    return [];
+  }, z.array(z.string()).default([])),
+}).passthrough();
+
+const EducationItemSchema = z.object({
+  degree: z.string().default("Degree / Certification"),
+  institution: z.string().default("Institution"),
+  year: z.string().default("Completed"),
+}).passthrough();
+
 const ResumeTemplateSchema = z.object({
-  targetRole: z.string(),
+  targetRole: z.string().optional(),
+  role: z.string().optional(),
   fullName: z.string().optional().default(""),
   contactInfo: z.string().optional().default(""),
-  summary: z.string(),
-  experience: z.array(
-    z.object({
-      title: z.string(),
-      company: z.string(),
-      duration: z.string(),
-      bullets: z.array(z.string()),
-    })
-  ),
-  projects: z
-    .array(
-      z.object({
-        name: z.string(),
-        technologies: z.string().optional().default(""),
-        bullets: z.array(z.string()),
-      })
-    )
-    .optional()
-    .default([]),
-  skills: z.object({
-    core: z.array(z.string()),
-    tools: z.array(z.string()),
-    soft: z.array(z.string()),
-  }),
-  education: z.array(
-    z.object({
-      degree: z.string(),
-      institution: z.string(),
-      year: z.string(),
-    })
-  ),
-  atsKeywords: z.array(z.string()),
-  tipsForThisRole: z.array(z.string()),
-});
+  summary: z.string().default(""),
+  experience: z.preprocess((val) => {
+    if (!Array.isArray(val)) return [];
+    return val.map((item: any) => {
+      const bullets = item.bullets || item.responsibilities || item.achievements || item.highlights || [];
+      return {
+        title: item.title || item.role || "Professional Role",
+        company: item.company || item.organization || "Organization",
+        duration: item.duration || item.dates || item.period || "2022 – Present",
+        bullets: Array.isArray(bullets) ? bullets : [String(bullets)],
+      };
+    });
+  }, z.array(ExperienceItemSchema)),
+  projects: z.preprocess((val) => {
+    if (!Array.isArray(val)) return [];
+    return val.map((item: any) => {
+      const bullets = item.bullets || item.details || item.description || [];
+      return {
+        name: item.name || item.title || "Key Project",
+        technologies: item.technologies || item.tech || item.tools || "",
+        bullets: Array.isArray(bullets) ? bullets : [String(bullets)],
+      };
+    });
+  }, z.array(ProjectItemSchema)).default([]),
+  skills: z.preprocess((val) => {
+    if (Array.isArray(val)) {
+      return {
+        core: val.slice(0, 5).map(String),
+        tools: val.slice(5, 10).map(String),
+        soft: val.slice(10, 14).map(String),
+      };
+    }
+    if (val && typeof val === "object") {
+      const obj = val as Record<string, any>;
+      return {
+        core: Array.isArray(obj.core) ? obj.core.map(String) : Array.isArray(obj.technical) ? obj.technical.map(String) : [],
+        tools: Array.isArray(obj.tools) ? obj.tools.map(String) : Array.isArray(obj.frameworks) ? obj.frameworks.map(String) : [],
+        soft: Array.isArray(obj.soft) ? obj.soft.map(String) : Array.isArray(obj.leadership) ? obj.leadership.map(String) : [],
+      };
+    }
+    return { core: [], tools: [], soft: [] };
+  }, z.object({
+    core: z.array(z.string()).default([]),
+    tools: z.array(z.string()).default([]),
+    soft: z.array(z.string()).default([]),
+  })),
+  education: z.preprocess((val) => {
+    if (!Array.isArray(val)) return [];
+    return val.map((item: any) => ({
+      degree: item.degree || item.course || item.title || "Degree",
+      institution: item.institution || item.university || item.college || "University",
+      year: item.year || item.gradYear || item.duration || "Completed",
+    }));
+  }, z.array(EducationItemSchema)).default([]),
+  atsKeywords: z.preprocess((val) => {
+    if (Array.isArray(val)) return val.map(String);
+    return [];
+  }, z.array(z.string()).default([])),
+  tipsForThisRole: z.preprocess((val) => {
+    if (Array.isArray(val)) return val.map(String);
+    return [];
+  }, z.array(z.string()).default([])),
+}).transform((res) => ({
+  targetRole: res.targetRole || res.role || "Professional",
+  fullName: res.fullName,
+  contactInfo: res.contactInfo,
+  summary: res.summary,
+  experience: res.experience,
+  projects: res.projects,
+  skills: res.skills,
+  education: res.education,
+  atsKeywords: res.atsKeywords,
+  tipsForThisRole: res.tipsForThisRole,
+}));
 
 export type ResumeTemplate = z.infer<typeof ResumeTemplateSchema>;
 
@@ -199,14 +280,17 @@ function buildSynthesizedResume(data: z.infer<typeof RequestSchema>): ResumeTemp
 
   // Parse raw experiences
   const rawExpLines = userExperience
-    ? userExperience.split(/[\n;]+/).map((l) => l.trim()).filter((l) => l.length > 5)
+    ? userExperience
+        .split(/(?<=[.!?])\s+|\n+|;+/)
+        .map((l) => l.trim())
+        .filter((l) => l.length > 5)
     : [];
 
-  const experienceBullets = rawExpLines.length >= 2
-    ? rawExpLines.slice(0, 4).map((line) => {
+  const experienceBullets = rawExpLines.length >= 1
+    ? rawExpLines.slice(0, 5).map((line) => {
         const clean = line.replace(/^[-•*]\s*/, "");
-        if (clean.length > 15) return clean.charAt(0).toUpperCase() + clean.slice(1);
-        return `Delivered impactful outcomes across ${clean}, driving project milestones ahead of schedule.`;
+        if (clean.length > 25) return clean.charAt(0).toUpperCase() + clean.slice(1);
+        return `Delivered impactful outcomes across ${clean}, elevating execution speed and accuracy.`;
       })
     : [
         `Directed key responsibilities as a ${role}, optimizing core workflows and driving a 30% reduction in turnaround time.`,
@@ -216,7 +300,7 @@ function buildSynthesizedResume(data: z.infer<typeof RequestSchema>): ResumeTemp
 
   // Parse raw projects
   const rawProjectLines = userProjects
-    ? userProjects.split(/[\n;]+/).map((l) => l.trim()).filter((l) => l.length > 5)
+    ? userProjects.split(/(?<=[.!?])\s+|\n+|;+/).map((l) => l.trim()).filter((l) => l.length > 5)
     : [];
 
   const projects = rawProjectLines.length > 0
@@ -256,7 +340,12 @@ function buildSynthesizedResume(data: z.infer<typeof RequestSchema>): ResumeTemp
         },
       ];
 
-  const summary = `${seniority === "fresher" ? "Motivated and technically grounded" : `Experienced ${seniority}-level`} ${role} with a proven record of solving complex domain challenges, delivering clean execution, and collaborating across multidisciplinary teams to exceed key milestones. Known for thoughtful problem-solving, structured analytical thinking, and a commitment to operational excellence.`;
+  const cleanSeniority = seniority === "fresher" ? "" : seniority.replace(/-level$/i, "");
+  const summary = `${
+    seniority === "fresher"
+      ? "Motivated, academically grounded and technically sharp"
+      : `Experienced ${cleanSeniority}-level`
+  } ${role} with a proven record of solving complex domain challenges, delivering clean execution, and collaborating across multidisciplinary teams to exceed key milestones. Known for thoughtful problem-solving, structured analytical thinking, and a commitment to operational excellence.`;
 
   return {
     targetRole: role,
@@ -331,6 +420,7 @@ export async function POST(req: NextRequest) {
           generationConfig: {
             temperature: 0.55,
             maxOutputTokens: 4096,
+            responseMimeType: "application/json",
           },
         });
 
