@@ -16,6 +16,9 @@ export type DomainCategory =
   | "Design/UX"
   | "Legal"
   | "Consulting"
+  | "Healthcare/Medicine"
+  | "Core Engineering"
+  | "Education/Teaching"
   | "General/Other";
 
 export interface DomainVocabulary {
@@ -92,6 +95,24 @@ export const DOMAIN_VOCABULARY: Record<DomainCategory, DomainVocabulary> = {
     metricKeywords: /\b\d+%\b|\$\d+|\b₹\d+|\b\d+\s*(clients|engagements|savings|value|recommendations|workstreams|stakeholders)\b/i,
     sampleMetricTypes: ["client ROI %", "engagement size ₹/$", "cost savings realized %", "stakeholder alignment score"],
   },
+  "Healthcare/Medicine": {
+    strongVerbs: ["administered", "triaged", "diagnosed", "monitored", "treated", "coordinated", "advocated", "adhered", "rehabilitated", "optimized"],
+    weakVerbs: ["helped", "assisted", "looked after", "saw", "worked on", "handled"],
+    metricKeywords: /\b\d+%\b|\b\d+\s*(patients|beds|cases|protocols|audits|rounds|surgeries|procedures|hours)\b/i,
+    sampleMetricTypes: ["patient caseload / bed capacity", "infection rate reduction %", "compliance / protocol adherence %", "response time (mins)", "triage accuracy %"],
+  },
+  "Core Engineering": {
+    strongVerbs: ["designed", "calculated", "inspected", "supervised", "fabricated", "calibrated", "commissioned", "modeled", "standardized", "troubleshot"],
+    weakVerbs: ["worked", "helped", "assisted", "checked", "drew", "looked at"],
+    metricKeywords: /\b\d+%\b|\b\d+\s*(towers|floors|meters|km|sqft|tons|units|tolerances|samples|drawings)\b/i,
+    sampleMetricTypes: ["structural safety factor", "material wastage reduction %", "downtime reduction %", "CAD/BIM models completed", "QA/QC defect rate %"],
+  },
+  "Education/Teaching": {
+    strongVerbs: ["instructed", "developed", "facilitated", "mentored", "evaluated", "integrated", "adapted", "pioneered", "assessed", "guided"],
+    weakVerbs: ["taught", "helped", "assisted", "talked", "gave", "showed"],
+    metricKeywords: /\b\d+%\b|\b\d+\s*(students|cohorts|classes|modules|curriculum|grades|sessions)\b/i,
+    sampleMetricTypes: ["student pass rate %", "engagement score improvement", "curriculum modules created", "cohort size", "exam score lift %"],
+  },
   "General/Other": {
     strongVerbs: ["spearheaded", "drove", "managed", "executed", "optimized", "coordinated", "delivered", "transformed", "restructured", "achieved"],
     weakVerbs: ["worked", "responsible", "helped", "assisted", "handled", "participated"],
@@ -135,6 +156,15 @@ export function detectDomainFromJD(jobDescription: string, jobTitle: string = ""
   }
   if (/\b(consultant|management consultant|strategy consultant|advisory|business analyst)\b/i.test(combinedText)) {
     return "Consulting";
+  }
+  if (/\b(doctor|physician|mbbs|md|nurse|nursing|icu|clinical|pharmacist|pharmacy|hospital|patient care|triage|medical officer)\b/i.test(combinedText)) {
+    return "Healthcare/Medicine";
+  }
+  if (/\b(civil engineer|mechanical engineer|electrical engineer|structural|site engineer|autocad|revit|hvac|piping|surveyor|construction manager)\b/i.test(combinedText)) {
+    return "Core Engineering";
+  }
+  if (/\b(teacher|professor|lecturer|instructor|faculty|educator|curriculum developer|pedagogy|teaching)\b/i.test(combinedText)) {
+    return "Education/Teaching";
   }
   if (/\b(software|developer|frontend|backend|fullstack|devops|cloud|engineer|qa|tester|system|tech|architect|react|node|java|python|cpp|c#)\b/i.test(combinedText)) {
     return "Software/IT";

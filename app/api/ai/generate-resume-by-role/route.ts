@@ -10,6 +10,12 @@ import { GoogleGenerativeAI } from "@google/generative-ai";
 import { z } from "zod";
 import { logAIUsage } from "@/lib/logging/ai-usage";
 import { getProfile } from "@/lib/auth";
+import {
+  detectDomainFromJD,
+  getDomainPromptContext,
+  DOMAIN_VOCABULARY,
+  DomainCategory,
+} from "@/lib/domain-intelligence";
 
 const RequestSchema = z.object({
   role: z.string().min(1).max(200).trim(),
@@ -168,9 +174,14 @@ function buildClaudeGradePrompt(params: z.infer<typeof RequestSchema>): string {
     (userSkills && userSkills.trim().length > 5)
   );
 
+  const detectedDomain = detectDomainFromJD(targetJobDescription || "", role);
+  const domainContext = getDomainPromptContext(detectedDomain);
+
   return `You are VayloAI's Principal Executive Career Architect and Senior Recruiter, writing with the signature style of Anthropic Claude: articulate, genuinely human-sounding, nuanced, and strictly impact-driven.
 
 Your goal is to build an outstanding, human-friendly, and 100% ATS-optimized resume for the field/role of "${role}" (${seniority} level${industry ? ` in ${industry}` : ""}).
+
+${domainContext}
 
 --- USER BACKGROUND DATA PROVIDED ---
 Candidate Name: ${fullName?.trim() || (hasRealDetails ? "Professional Candidate" : "[Your Full Name]")}
@@ -203,12 +214,14 @@ CLAUDE-STYLE WRITING & ARCHITECTURE RULES:
    - Sound like a skilled, thoughtful human expert describing their actual craft.
    - Use natural, active verbs with real context: "Architected", "Engineered", "Diagnosed", "Authored", "Delivered", "Restructured", "Coordinated", "Taught", "Investigated", "Optimized".
 
-2. FAITHFUL HANDLING OF USER DATA:
+2. FAITHFUL HANDLING OF USER DATA & MULTILINGUAL HINGLISH:
    - If user provided their actual companies, projects, or rough notes, PRESERVE and ELEVATE them. Turn rough bullet points into polished, executive accomplishments without inventing fake employers or degrees.
+   - If the user provides notes in Hindi, Hinglish (e.g. "3 saal se React pe kaam kia, payment gateway lagaya, team lead ki"), or informal English, seamlessly elevate it into fluent, sophisticated, corporate English.
    - If candidate is a Fresher, highlight projects, problem solving, coursework, and technical rigor.
 
-3. FIELD-SPECIFIC EXPERTISE:
-   - Tailor technical vocabulary to "${role}".
+3. DOMAIN-SPECIFIC EXPERTISE & GOOGLE X-Y-Z FORMULA:
+   - Tailor technical vocabulary strictly to "${role}" and domain "${detectedDomain}".
+   - Frame accomplishments using Google's X-Y-Z formula: "Accomplished [X] as measured by [Y], by doing [Z]".
 
 4. ATS-OPTIMIZED FORMAT:
    - Provide 10-15 high-density, real ATS keywords that recruiter algorithms search for.
@@ -263,7 +276,11 @@ RESPONSE FORMAT (STRICT VALID JSON ONLY, NO MARKDOWN FENCES, NO EXTRA TEXT):
 
 // Fallback Claude-grade heuristic synthesis when AI is unavailable or rate-limited
 function buildSynthesizedResume(data: z.infer<typeof RequestSchema>): ResumeTemplate {
-  const { role, seniority, fullName, contactInfo, userExperience, userProjects, userSkills, userEducation } = data;
+  const { role, seniority, fullName, contactInfo, userExperience, userProjects, userSkills, userEducation, targetJobDescription } = data;
+
+  const detectedDomain = detectDomainFromJD(targetJobDescription || "", role);
+  const domainVocab = DOMAIN_VOCABULARY[detectedDomain] || DOMAIN_VOCABULARY["General/Other"];
+  const verbs = domainVocab.strongVerbs;
 
   // Parse raw skills if provided
   const parsedSkills = userSkills
@@ -272,11 +289,17 @@ function buildSynthesizedResume(data: z.infer<typeof RequestSchema>): ResumeTemp
 
   const coreSkills = parsedSkills.length > 0
     ? parsedSkills.slice(0, 5)
-    : [`${role} Principles`, "Workflow Optimization", "Quality Assurance", "Problem Solving", "Domain Analysis"];
+    : [
+        `${role} Principles`,
+        `${detectedDomain} Best Practices`,
+        "Workflow Optimization",
+        "Quality Assurance",
+        "Domain Analysis",
+      ];
 
   const toolSkills = parsedSkills.length > 5
     ? parsedSkills.slice(5, 10)
-    : ["Industry Standard Suite", "Analytics Tools", "Version Control / Reporting", "Collaboration Platforms"];
+    : ["Industry Standard Suite", "Analytics & Reporting Tools", "Workflow & Collaboration Platforms", "Quality Control Frameworks"];
 
   // Parse raw experiences
   const rawExpLines = userExperience
@@ -287,15 +310,25 @@ function buildSynthesizedResume(data: z.infer<typeof RequestSchema>): ResumeTemp
     : [];
 
   const experienceBullets = rawExpLines.length >= 1
-    ? rawExpLines.slice(0, 5).map((line) => {
-        const clean = line.replace(/^[-•*]\s*/, "");
-        if (clean.length > 25) return clean.charAt(0).toUpperCase() + clean.slice(1);
-        return `Delivered impactful outcomes across ${clean}, elevating execution speed and accuracy.`;
+    ? rawExpLines.slice(0, 5).map((line, idx) => {
+        let clean = line.replace(/^[-•*]\s*/, "");
+        // Clean any accidental Hinglish conversational openers
+        clean = clean.replace(/^(mene|humne|maine|i worked on|responsible for|handled)\s+/i, "");
+        if (clean.length > 25) {
+          const verb = verbs[idx % verbs.length];
+          const capitalizedVerb = verb.charAt(0).toUpperCase() + verb.slice(1);
+          if (!/^[A-Z][a-z]+ed\b/.test(clean)) {
+            return `${capitalizedVerb} ${clean.charAt(0).toLowerCase() + clean.slice(1)}`;
+          }
+          return clean.charAt(0).toUpperCase() + clean.slice(1);
+        }
+        const v = verbs[idx % verbs.length];
+        return `${v.charAt(0).toUpperCase() + v.slice(1)} key operational initiatives across ${clean}, driving project milestones with high accuracy.`;
       })
     : [
-        `Directed key responsibilities as a ${role}, optimizing core workflows and driving a 30% reduction in turnaround time.`,
-        `Partnered closely with cross-functional team members and stakeholders to standardize operational best practices and elevate quality benchmarks.`,
-        `Identified and eliminated execution bottlenecks, recovering approximately 8 hours of productive weekly capacity.`,
+        `${verbs[0]?.charAt(0).toUpperCase() + verbs[0]?.slice(1) || "Directed"} key domain responsibilities as a ${role}, optimizing operational turnaround time by 28%.`,
+        `${verbs[1]?.charAt(0).toUpperCase() + verbs[1]?.slice(1) || "Partnered"} closely with cross-functional team members to standardize operational best practices and elevate quality benchmarks.`,
+        `${verbs[2]?.charAt(0).toUpperCase() + verbs[2]?.slice(1) || "Identified"} and eliminated execution bottlenecks, recovering approximately 8 hours of productive weekly capacity.`,
       ];
 
   // Parse raw projects
@@ -307,7 +340,7 @@ function buildSynthesizedResume(data: z.infer<typeof RequestSchema>): ResumeTemp
     ? [
         {
           name: rawProjectLines[0] || `${role} Capstone Initiative`,
-          technologies: parsedSkills.slice(0, 3).join(", ") || "Domain Frameworks & Tools",
+          technologies: parsedSkills.slice(0, 3).join(", ") || `${detectedDomain} Methodologies & Tools`,
           bullets: rawProjectLines.slice(1, 3).length > 0
             ? rawProjectLines.slice(1, 3)
             : [`Engineered a scalable, end-to-end solution addressing critical user requirements with high reliability and performance.`],
@@ -345,7 +378,7 @@ function buildSynthesizedResume(data: z.infer<typeof RequestSchema>): ResumeTemp
     seniority === "fresher"
       ? "Motivated, academically grounded and technically sharp"
       : `Experienced ${cleanSeniority}-level`
-  } ${role} with a proven record of solving complex domain challenges, delivering clean execution, and collaborating across multidisciplinary teams to exceed key milestones. Known for thoughtful problem-solving, structured analytical thinking, and a commitment to operational excellence.`;
+  } ${role} in ${detectedDomain} with a proven record of solving complex domain challenges, delivering clean execution, and collaborating across multidisciplinary teams to exceed key milestones. Known for thoughtful problem-solving, structured analytical thinking, and a commitment to operational excellence.`;
 
   return {
     targetRole: role,
@@ -366,13 +399,18 @@ function buildSynthesizedResume(data: z.infer<typeof RequestSchema>): ResumeTemp
     skills: {
       core: coreSkills,
       tools: toolSkills,
-      soft: ["Clear Technical Communication", "Collaborative Problem-Solving", "Analytical Precision", "Stakeholder Management"],
+      soft: [
+        "Clear Executive Communication",
+        "Collaborative Problem-Solving",
+        "Analytical Precision",
+        "Stakeholder Management",
+      ],
     },
     education,
     atsKeywords: [
       role,
+      detectedDomain,
       "Workflow Optimization",
-      "Cross-Functional Collaboration",
       "Process Architecture",
       "Quality Assurance",
       "Performance Benchmarks",
