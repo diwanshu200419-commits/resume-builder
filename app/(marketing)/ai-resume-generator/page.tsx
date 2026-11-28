@@ -4,6 +4,7 @@
 // SEO target: "resume for [field]", "resume maker for [role]", "AI resume generator"
 // Structured data: SoftwareApplication + FAQPage + HowTo for featured snippets
 
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import { Navbar } from "@/components/shared/Navbar";
 import { Footer } from "@/components/shared/Footer";
@@ -163,7 +164,9 @@ export default function AiResumeGeneratorPage() {
         </section>
 
         {/* Interactive Generator */}
-        <AiResumeGeneratorClient popularRoles={POPULAR_ROLES} />
+        <Suspense fallback={<div className="max-w-4xl mx-auto px-4 py-12 text-center text-text-secondary">Loading AI Generator...</div>}>
+          <AiResumeGeneratorClient popularRoles={POPULAR_ROLES} />
+        </Suspense>
 
         {/* How it works */}
         <section className="max-w-5xl mx-auto px-4 sm:px-6 mt-20">
