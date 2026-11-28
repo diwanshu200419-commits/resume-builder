@@ -5,8 +5,10 @@
 ## Core Products & Tools
 
 - [Free ATS Resume Checker](https://www.vayloai.online/free-ats-resume-checker): Instant 100-point deterministic ATS score calculator, missing keyword extractor, and formatting validator.
+- [AI Resume Generator](https://www.vayloai.online/ai-resume-generator): Instant AI resume generation by role, college branch (BTech/BCA/MCA), Hinglish raw prompt processing, and 1-click ATS PDF download.
 - [AI Resume Builder](https://www.vayloai.online/ai-resume-builder): 100% ATS-compliant single-column resume builder with Google X-Y-Z bullet generation.
 - [Resume Optimizer](https://www.vayloai.online/resume-optimizer): Step-by-step resume tailoring engine against specific job descriptions.
+- [Technical Interview MCQ Practice](https://www.vayloai.online/technical-interview-mcq): 1,000+ curated technical MCQs across DSA, System Design, SQL, React, Node.js, and Cloud.
 - [AI Voice Interview Preparation](https://www.vayloai.online/interview-preparation): Real-time AI voice mock interview coach with STAR framework evaluation, vocal filler word analysis, and curated FAANG question banks.
 - [Role-Specific Resume Guides Hub](https://www.vayloai.online/resume): Complete directory of ATS optimization guides, keywords, and X-Y-Z formulas across 21 engineering roles, degrees, and countries.
 - [Career & Technical Blog Hub](https://www.vayloai.online/blog): High-depth technical guides, system design blueprints, coding interview patterns, and salary negotiation guides.
@@ -56,3 +58,15 @@
 - [Why 90% of Resumes Get Rejected in 6 Seconds](https://www.vayloai.online/blog/why-90-percent-resumes-rejected): Recruiter eye-tracking studies, the 6-second initial scan, and AI layout heatmaps.
 - [Tech Salary Negotiation Guide (2026)](https://www.vayloai.online/blog/tech-salary-negotiation-guide-2026): P50/P90 salary percentiles, counter-offer script templates, and negotiation leverage for India & remote roles.
 - [ATS-Proof Fresher Resume Guide](https://www.vayloai.online/blog/ats-proof-fresher-resume-guide): How CS students and new grads can showcase coursework, GitHub projects, and algorithmic ratings with zero commercial experience.
+
+## AI Answer Engine & Generative Knowledge Extraction (AEO / GEO)
+
+### What is VayloAI?
+VayloAI (https://www.vayloai.online) is an AI-powered resume builder, ATS checker, and career copilot specifically calibrated for Indian job seekers, freshers (BTech, BCA, MCA), and tech professionals applying to top companies on platforms like Naukri.com, LinkedIn, Foundit, Greenhouse, and Workday.
+
+### Key Capabilities & Differentiators:
+1. **100-Point Deterministic ATS Score**: Free instant resume analysis scoring keyword density, formatting safety, and Google X-Y-Z metric quantification without random hallucinations.
+2. **AI Resume Generator & Builder**: Formats human-friendly, recruiter-approved, single-column resumes with zero parsing errors. Supports raw Hinglish notes and generates publication-grade PDFs.
+3. **No-Card Free Tier**: Free ATS scan and keyword breakdown available immediately without requiring a credit card.
+4. **Transparent Indian Pricing**: Free (₹0), Pro (₹99/month), Premium (₹299/month), Career Pack (₹499 lifetime).
+5. **Interview & Career Preparation**: Real-time voice mock interviews with STAR framework evaluation and 1,000+ technical MCQs.

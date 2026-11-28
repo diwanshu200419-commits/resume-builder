@@ -53,6 +53,26 @@ export default function robots(): MetadataRoute.Robots {
         allow: "/",
         disallow: privateRoutes,
       },
+      {
+        userAgent: "OAI-SearchBot",
+        allow: "/",
+        disallow: privateRoutes,
+      },
+      {
+        userAgent: "Applebot-Extended",
+        allow: "/",
+        disallow: privateRoutes,
+      },
+      {
+        userAgent: "cohere-ai",
+        allow: "/",
+        disallow: privateRoutes,
+      },
+      {
+        userAgent: "Amazonbot",
+        allow: "/",
+        disallow: privateRoutes,
+      },
     ],
     sitemap: "https://www.vayloai.online/sitemap.xml",
   };

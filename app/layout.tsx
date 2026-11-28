@@ -192,6 +192,44 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             url: `${APP_URL}/ai-resume-builder`
           }
         ]
+      },
+      {
+        "@type": "FAQPage",
+        "@id": `${APP_URL}/#faq`,
+        mainEntity: [
+          {
+            "@type": "Question",
+            name: "What is VayloAI and how does it help job seekers?",
+            acceptedAnswer: {
+              "@type": "Answer",
+              text: "VayloAI is an AI-powered resume builder, ATS score checker, and career copilot built specifically for Indian job seekers, college freshers, and engineers. It generates ATS-compliant single-column resumes, checks resumes against job descriptions, and provides voice interview preparation."
+            }
+          },
+          {
+            "@type": "Question",
+            name: "Is VayloAI's ATS resume checker free?",
+            acceptedAnswer: {
+              "@type": "Answer",
+              text: "Yes, VayloAI offers a 100% free ATS resume checker with no credit card required. You can upload a PDF or DOCX resume to get an instant 100-point score, keyword gap analysis, and formatting suggestions."
+            }
+          },
+          {
+            "@type": "Question",
+            name: "Why is VayloAI better than Canva or generic resume builders for ATS?",
+            acceptedAnswer: {
+              "@type": "Answer",
+              text: "Canva and graphic builders use multi-column tables, floating text boxes, and icons that confuse ATS software like Greenhouse, Workday, and Naukri's resume parser. VayloAI strictly enforces single-column ATS layouts, selectable text, and Google X-Y-Z metric-driven bullet points that pass automated screening."
+            }
+          },
+          {
+            "@type": "Question",
+            name: "Can freshers from BTech, BCA, or MCA use VayloAI to build an ATS resume?",
+            acceptedAnswer: {
+              "@type": "Answer",
+              text: "Yes. VayloAI has dedicated engines for BTech, BCA, and MCA freshers that highlight college projects, DSA skills, LeetCode ratings, and technical coursework in high-scoring ATS formats."
+            }
+          }
+        ]
       }
     ]
   };
