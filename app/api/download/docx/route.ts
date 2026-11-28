@@ -32,17 +32,6 @@ export async function POST(request: NextRequest) {
           .single();
         analysis = data;
       } catch {}
-
-      if (!analysis) {
-        try {
-          const baseUrl = process.env.NEXT_PUBLIC_APP_URL || (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : "http://localhost:3000");
-          const res = await fetch(`${baseUrl}/api/analyze?id=${analysisId}`, { cache: "no-store" });
-          if (res.ok) {
-            const json = await res.json();
-            analysis = json.analysis;
-          }
-        } catch {}
-      }
     }
 
     if (!analysis) {

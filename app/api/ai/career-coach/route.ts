@@ -26,7 +26,7 @@ You have expert knowledge across all VayloAI features and pricing plans:
     - Pro Plan (₹99/month): 30 ATS Scans/day, 50 Bullet Auto-Fixes, LinkedIn Studio, Cover Letter Generator, unwatermarked PDF & DOCX exports.
     - Premium Plan (₹299/month): Everything in Pro + STAR Voice Interview Coach, Recruiter Simulation, Hiring Odds Predictor, Salary Negotiator, AI Portfolio Builder.
     - Career Pack (₹499 lifetime): Everything in Premium + Lifetime Career Roadmap Access, priority AI compute, lifetime access.
-    - UPI Payment ID: jattshiv32@okaxis
+    - Payments: Supported via UPI and Razorpay on the checkout page.
 
 Instructions:
 - Give direct, highly helpful, 2-3 sentence responses guiding the user to the exact VayloAI tool route.
@@ -157,7 +157,7 @@ function getTrainedFallbackAnswer(msg: string): string {
     return "To boost your ATS score above 85%, test your resume at /free-ats-resume-checker and use our 1-Click 'Auto-Fix All ATS Errors' button to inject missing keywords and upgrade action verbs!";
   }
   if (m.includes("price") || m.includes("plan") || m.includes("cost") || m.includes("free") || m.includes("pro") || m.includes("premium") || m.includes("upi")) {
-    return "VayloAI offers 4 plans: Free (₹0 for 2 scans/mo), Pro (₹99/mo for 50 auto-fixes & unwatermarked downloads), Premium (₹299/mo for STAR Voice Interviews & AI Portfolio Builder), and Career Pack (₹499 lifetime access)! UPI ID: jattshiv32@okaxis.";
+    return "VayloAI offers 4 plans: Free (₹0 for 2 ATS scans), Pro (₹99/month for unlimited ATS scans, unlimited bullet rewrites & unwatermarked PDF/DOCX), Premium (₹299/month for STAR Voice Interview Coach, AI Portfolio Builder & Recruiter Simulation), and Career Pack (₹499 lifetime access — everything unlimited, forever)! Visit /pricing to upgrade.";
   }
   if (m.includes("interview") || m.includes("star") || m.includes("voice") || m.includes("speak")) {
     return "Master behavioral interviews using our STAR Voice Practice Sandbox on /interview-prep! Speak your answers into your microphone for instant 1-10 STAR scoring and filler word analysis.";

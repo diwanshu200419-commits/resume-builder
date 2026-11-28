@@ -5,10 +5,10 @@ import { ROLE_PAGES_DATA } from "@/lib/seo/role-pages";
 const BASE_URL = "https://www.vayloai.online";
 
 // Last meaningful update date — bump this when you make significant content changes
-const LAST_UPDATED = new Date("2026-10-16");
+const LAST_UPDATED = new Date("2026-11-28");
 
 // ─────────────────────────────────────────────────────────────────
-// CRAWL BUDGET STRATEGY (new domain, Sep-Oct 2026)
+// CRAWL BUDGET STRATEGY (new domain, Sep-Nov 2026)
 //
 // Google allocates crawl budget based on domain authority.
 // As a new site, submitting 60+ pages causes Google to "discover"
@@ -24,8 +24,10 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const coreRoutes = [
     { path: "",                            priority: 1.0, changeFreq: "daily" },
     { path: "/free-ats-resume-checker",    priority: 1.0, changeFreq: "daily" },
-    { path: "/technical-interview-mcq",    priority: 0.95, changeFreq: "daily" },
     { path: "/ai-resume-builder",          priority: 0.95, changeFreq: "daily" },
+    { path: "/ai-resume-generator",        priority: 1.0,  changeFreq: "daily" },
+    { path: "/resume-optimizer",           priority: 0.95, changeFreq: "daily" },
+    { path: "/technical-interview-mcq",    priority: 0.95, changeFreq: "daily" },
     { path: "/interview-preparation",      priority: 0.90, changeFreq: "weekly" },
     { path: "/pricing",                    priority: 0.90, changeFreq: "weekly" },
     { path: "/cover-letter-generator",     priority: 0.85, changeFreq: "weekly" },
@@ -53,14 +55,23 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "linkedin-profile-optimization-india-2026",        // high search volume India
   ];
 
-  // ── Tier 3: Role pages — top 5 highest-volume roles only ────────
-  // PHASE 1: Submit only top 5. Expand once domain authority improves.
+  // ── Tier 3: Role pages — expanded to top 15 high-volume roles ──────
   const PHASE1_ROLE_SLUGS = [
     "software-engineer",
     "data-scientist",
     "product-manager",
     "frontend-developer",
     "backend-developer",
+    "data-analyst",
+    "marketing-manager",
+    "hr-manager",
+    "business-analyst",
+    "ui-ux-designer",
+    "devops-engineer",
+    "financial-analyst",
+    "project-manager",
+    "cloud-architect",
+    "qa-automation-engineer",
   ];
 
   // ── Build phase-1 blog URLs ──────────────────────────────────────

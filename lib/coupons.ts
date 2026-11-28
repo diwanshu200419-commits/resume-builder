@@ -154,6 +154,11 @@ export async function getCouponByCode(code: string): Promise<DBCoupon | null> {
     console.warn("[getCouponByCode] Supabase coupons table query error, checking fallback:", err);
   }
 
+  // In production, never fall back to in-memory hardcoded coupons to prevent unauthorized upgrades
+  if (process.env.NODE_ENV === "production") {
+    return null;
+  }
+
   return FALLBACK_COUPONS.get(normalized) || null;
 }
 
@@ -280,7 +285,12 @@ export async function redeemCouponAtomic(
     console.warn("[redeemCouponAtomic] RPC error, using fallback transaction:", rpcErr);
   }
 
-  // Resilient fallback logic
+  // In production, fail-closed if RPC fails to prevent in-memory bypass
+  if (process.env.NODE_ENV === "production") {
+    return { success: false, error: "Coupon verification service is temporarily unavailable. Please try again." };
+  }
+
+  // Resilient fallback logic for local development only
   const coupon = FALLBACK_COUPONS.get(normalized);
   if (!coupon) {
     return { success: false, error: "Coupon not found." };

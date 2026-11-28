@@ -194,7 +194,7 @@ Demonstrated success building scalable web applications, optimizing performance,
                     <div>
                       <span className="text-xs uppercase tracking-wider font-semibold text-text-muted">Compatibility Score</span>
                       <div className="flex items-baseline gap-2 mt-1">
-                        <span className="text-5xl font-extrabold text-text-primary">{result.overall_match_score}%</span>
+                        <span className="text-3xl sm:text-4xl md:text-5xl font-extrabold text-text-primary">{result.overall_match_score}%</span>
                         <Badge className="bg-accent text-white font-bold px-2.5 py-1">
                           Grade {result.match_grade}
                         </Badge>

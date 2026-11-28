@@ -1,3 +1,5 @@
+export const dynamic = "force-dynamic";
+
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getProfile } from "@/lib/auth";
@@ -441,7 +443,7 @@ export default async function DashboardPage() {
             </div>
 
             {/* Tablet/Desktop Table View (>= 640px) */}
-            <div className="hidden sm:block rounded-xl border border-border overflow-hidden bg-surface shadow-md table-scroll-wrapper">
+            <div className="hidden sm:block rounded-xl border border-border overflow-x-auto bg-surface shadow-md table-scroll-wrapper">
               <table className="w-full min-w-[540px]">
                 <thead className="bg-surface-elevated">
                   <tr className="text-left text-xs text-text-muted uppercase tracking-wider">

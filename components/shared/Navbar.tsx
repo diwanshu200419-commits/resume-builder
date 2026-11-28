@@ -260,6 +260,9 @@ export function Navbar() {
             <Link href="/free-ats-resume-checker" className="block text-sm font-bold text-accent py-1" onClick={() => setOpen(false)}>
               ✨ Free ATS Resume Checker
             </Link>
+            <Link href="/ai-resume-generator" className="block text-sm font-bold text-indigo-400 py-1" onClick={() => setOpen(false)}>
+              🤖 AI Resume Generator (Any Field)
+            </Link>
             <Link href="/#features" className="block text-sm text-text-secondary hover:text-text-primary py-1" onClick={() => setOpen(false)}>
               Features
             </Link>

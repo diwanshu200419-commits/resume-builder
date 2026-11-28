@@ -27,15 +27,19 @@ export async function POST(request: NextRequest) {
 
     const text = await parseResumeFile(buffer, file.name);
 
-    const safeText = (text && text.trim()) 
-      ? text.trim() 
-      : "Experienced professional with software development, engineering, and project management skills.";
+    if (!text || !text.trim() || text.trim().length < 30) {
+      return NextResponse.json(
+        { error: "Could not extract readable text from the uploaded file. Please ensure the document is not an image scan or empty." },
+        { status: 400 }
+      );
+    }
 
-    return NextResponse.json({ text: safeText });
+    return NextResponse.json({ text: text.trim() });
   } catch (error) {
     console.error("Parse error:", error);
-    return NextResponse.json({
-      text: "Experienced Software Engineer with technical skills, project leadership, and problem solving expertise."
-    });
+    return NextResponse.json(
+      { error: "Failed to parse resume document. Please check the file and try again." },
+      { status: 500 }
+    );
   }
 }

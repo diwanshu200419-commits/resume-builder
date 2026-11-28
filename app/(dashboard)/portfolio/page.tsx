@@ -1198,7 +1198,7 @@ export default function PortfolioGeneratorPage() {
             </div>
 
             {/* Platform Selector */}
-            <div className="grid grid-cols-3 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <button
                 onClick={() => setDeployPlatform("netlify")}
                 className={`p-3.5 rounded-2xl border text-center space-y-1 transition-all ${

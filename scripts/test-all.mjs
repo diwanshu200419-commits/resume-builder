@@ -203,10 +203,10 @@ const tests = [
       const checkoutCode = fs.readFileSync(path.join(process.cwd(), "app", "(dashboard)", "checkout", "[plan]", "page.tsx"), "utf-8");
       const upiCode = fs.readFileSync(path.join(process.cwd(), "lib", "upi.ts"), "utf-8");
 
-      return /jattshiv32@okaxis/.test(upiCode) &&
-             /Verification Required/.test(checkoutCode) &&
-             /Submit Payment for Verification/.test(checkoutCode) &&
-             !/Razorpay logo/.test(checkoutCode);
+      return /NEXT_PUBLIC_UPI_ID/.test(upiCode) &&
+             !/jattshiv32@okaxis/.test(upiCode) &&
+             /handleRazorpayPay/.test(checkoutCode) &&
+             /PLAN_DETAILS/.test(checkoutCode);
     }
   },
   { name: "25. Customer Support Ticket & Complaint System RLS Isolation Assertion", test: () => {

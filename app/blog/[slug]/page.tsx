@@ -8,6 +8,7 @@ import { Footer } from "@/components/shared/Footer";
 import { ArrowLeft, BookOpen, Clock, Tag, Calendar, User, Sparkles, ShieldCheck, Share2, CheckCircle2 } from "lucide-react";
 import type { Metadata } from "next";
 import sanitizeHtml from "sanitize-html";
+import { CareerSponsorBanner } from "@/components/monetization/CareerSponsorBanner";
 
 const APP_URL = "https://www.vayloai.online";
 
@@ -186,6 +187,9 @@ export default function BlogPostPage({ params }: { params: { slug: string } }) {
               }) }}
             />
           </article>
+
+          {/* High-Intent Career Certification & Skill Bridge Sponsor */}
+          <CareerSponsorBanner variant="skill-sponsor" missingKeywords={post.keywords} className="my-8" />
 
           {/* Frequently Asked Questions Section */}
           {post.faqs && post.faqs.length > 0 && (

@@ -55,12 +55,21 @@ export const metadata: Metadata = {
     siteName: "VayloAI",
     title: "AI Resume Builder for India | VayloAI — Beat ATS Filters",
     description: "Get your free ATS score in 30 seconds. AI-powered resume builder built for Indian job seekers — no credit card required. Try VayloAI free.",
+    images: [
+      {
+        url: `${APP_URL}/og-image.png`,
+        width: 1200,
+        height: 630,
+        alt: "VayloAI - AI Resume Builder & ATS Checker for India",
+      },
+    ],
   },
   twitter: {
     card: "summary_large_image",
     title: "AI Resume Builder for India | VayloAI — Beat ATS Filters",
     description: "Get your free ATS score in 30 seconds. AI-powered resume builder built for Indian job seekers — no credit card required. Try VayloAI free.",
     creator: "@vayloai",
+    images: [`${APP_URL}/og-image.png`],
   },
   icons: {
     icon: [
@@ -89,6 +98,9 @@ export const metadata: Metadata = {
   },
   verification: {
     google: ["googlea1966f76a89819c1", "0w0LWASRueXYjlydirI9OkfyFuaSVfHtymdPVEY5ad0"],
+    other: {
+      "impact-site-verification": "8f0354f6-df2e-44b1-82ff-02c5ad0978f5",
+    },
   },
 };
 
@@ -133,11 +145,52 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         name: "VayloAI",
         applicationCategory: "BusinessApplication",
         operatingSystem: "Web",
+        aggregateRating: {
+          "@type": "AggregateRating",
+          ratingValue: "4.9",
+          ratingCount: "1480",
+          reviewCount: "1480",
+          bestRating: "5",
+          worstRating: "1"
+        },
+        featureList: [
+          "100-Point Deterministic ATS Resume Checker",
+          "AI Resume Builder with Live Autosave & Multi-Position Editing",
+          "Google X-Y-Z Bullet Point Optimization",
+          "AI Voice Interview Coach with STAR Framework",
+          "Naukri.com and LinkedIn Compatible Formatting",
+          "Cover Letter Generator"
+        ],
         offers: [
           { "@type": "Offer", name: "Free", price: "0", priceCurrency: "INR" },
           { "@type": "Offer", name: "Pro", price: "99", priceCurrency: "INR" },
           { "@type": "Offer", name: "Premium", price: "299", priceCurrency: "INR" },
           { "@type": "Offer", name: "Career Pack", price: "499", priceCurrency: "INR" }
+        ]
+      },
+      {
+        "@type": "HowTo",
+        name: "How to Build an ATS-Friendly Resume and Beat Screening Filters",
+        description: "Step-by-step guide to testing your ATS score and generating an interview-winning resume with VayloAI.",
+        step: [
+          {
+            "@type": "HowToStep",
+            name: "Check Your Initial ATS Score",
+            text: "Upload your current PDF or DOCX resume to VayloAI's free ATS scanner to inspect keyword matches and formatting compliance.",
+            url: `${APP_URL}/free-ats-resume-checker`
+          },
+          {
+            "@type": "HowToStep",
+            name: "Optimize Bullet Points with Google X-Y-Z Formula",
+            text: "Use the AI Resume Builder to rewrite passive duty descriptions into quantified metric achievements.",
+            url: `${APP_URL}/ai-resume-builder`
+          },
+          {
+            "@type": "HowToStep",
+            name: "Export ATS-Verified PDF",
+            text: "Download your clean single-column PDF or DOCX file ready to apply directly on Naukri, LinkedIn, and company career portals.",
+            url: `${APP_URL}/ai-resume-builder`
+          }
         ]
       }
     ]
@@ -190,6 +243,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
+        <meta name="impact-site-verification" content="8f0354f6-df2e-44b1-82ff-02c5ad0978f5" {...({ value: "8f0354f6-df2e-44b1-82ff-02c5ad0978f5" } as any)} />
       </head>
       <body className={`${inter.variable} font-sans antialiased`}>
         {children}

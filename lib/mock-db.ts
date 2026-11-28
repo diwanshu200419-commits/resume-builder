@@ -7,8 +7,8 @@ const DEFAULT_DB = {
   profiles: [
     {
       id: "admin-id",
-      email: "jattshiv32@gmail.com",
-      full_name: "Shiv Jatt (Admin)",
+      email: "admin@example.com",
+      full_name: "Admin User",
       plan: "premium",
       subscription_status: "active",
       analyses_used: 0,
@@ -38,6 +38,7 @@ const DEFAULT_DB = {
   sessions: [],
   interview_sessions: [],
   portfolio_drafts: [],
+  resume_drafts: [],
   career_profiles: [],
   career_scores: [],
   subscriptions: []
@@ -232,7 +233,7 @@ export function mockAuthAction(method: string, payload: any): any {
 
     let session = db.sessions.find((s: any) => s.token === token);
     if (!session) {
-      const defaultUser = db.profiles.find((p: any) => p.email === "jattshiv32@gmail.com") || db.profiles[0];
+      const defaultUser = db.profiles.find((p: any) => p.role === "admin") || db.profiles[0];
       if (defaultUser) {
         session = {
           id: Math.random().toString(36).substring(2, 15),

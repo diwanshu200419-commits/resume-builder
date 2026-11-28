@@ -16,13 +16,13 @@ export function getPlanAmount(plan: Exclude<Plan, "free">): number {
 /**
  * Your UPI ID (VPA) and display name.
  * Set these in .env.local:
- *   NEXT_PUBLIC_UPI_ID=jattshiv32@okaxis
- *   NEXT_PUBLIC_UPI_NAME=DIWANSHU
+ *   NEXT_PUBLIC_UPI_ID=yourname@upi
+ *   NEXT_PUBLIC_UPI_NAME=YourName
  */
 export function getUpiConfig() {
   return {
-    upiId: process.env.NEXT_PUBLIC_UPI_ID || "jattshiv32@okaxis",
-    name: process.env.NEXT_PUBLIC_UPI_NAME || "DIWANSHU",
+    upiId: process.env.NEXT_PUBLIC_UPI_ID || "",
+    name: process.env.NEXT_PUBLIC_UPI_NAME || "VayloAI",
   };
 }
 
@@ -48,12 +48,12 @@ export function buildUpiLink({
   note?: string;
 }): string {
   const { upiId, name } = getUpiConfig();
-  const targetUpi = upiId || "jattshiv32@okaxis";
+  const targetUpi = upiId || "payments@vayloai";
 
   // Clean P2P UPI link without forced web-intent amount parameters to bypass NPCI P2P web blocks
   const params = new URLSearchParams({
     pa: targetUpi,
-    pn: name || "DIWANSHU",
+    pn: name || "VayloAI",
     cu: "INR",
   });
 
@@ -66,11 +66,11 @@ export function buildUpiLink({
  */
 export function buildUpiQrUrl(upiLink: string, amount: number): string {
   const { upiId, name } = getUpiConfig();
-  const targetUpi = upiId || "jattshiv32@okaxis";
+  const targetUpi = upiId || "payments@vayloai";
 
   const qrParams = new URLSearchParams({
     pa: targetUpi,
-    pn: name || "DIWANSHU",
+    pn: name || "VayloAI",
     am: amount.toString(),
     cu: "INR",
     tn: `VayloAI ${amount}`,

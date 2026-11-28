@@ -229,7 +229,7 @@ export default function HowToWriteAResumePage() {
                 </Link>
               </Button>
               <Button asChild size="lg" variant="outline" className="border-border text-text-primary hover:bg-surface">
-                <Link href="/free-ats-checker">
+                <Link href="/free-ats-resume-checker">
                   Check My Resume Score <ArrowRight className="w-4 h-4 ml-2" />
                 </Link>
               </Button>
@@ -332,7 +332,7 @@ export default function HowToWriteAResumePage() {
             </div>
             <p className="text-sm text-text-secondary leading-relaxed bg-surface border border-border rounded-xl p-4">
               <strong className="text-text-primary">Pro Tip:</strong> Use{" "}
-              <Link href="/free-ats-checker" className="text-accent hover:underline font-semibold">VayloAI&apos;s free ATS checker</Link>{" "}
+              <Link href="/free-ats-resume-checker" className="text-accent hover:underline font-semibold">VayloAI&apos;s free ATS checker</Link>{" "}
               to instantly see how your resume scores against a specific job description. It pinpoints missing keywords, formatting issues, and section gaps — in under 30 seconds.
             </p>
           </section>
@@ -375,7 +375,7 @@ export default function HowToWriteAResumePage() {
             <h2 className="text-lg font-bold text-text-primary">Related Resume Resources</h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
               {[
-                { label: "Free ATS Resume Checker", href: "/free-ats-checker", desc: "Score your resume against any job description instantly" },
+                { label: "Free ATS Resume Checker", href: "/free-ats-resume-checker", desc: "Score your resume against any job description instantly" },
                 { label: "AI Resume Builder", href: "/ai-resume-builder", desc: "Build a job-winning resume with AI in under 10 minutes" },
                 { label: "Interview Preparation", href: "/interview-preparation", desc: "Practice STAR-method answers with AI voice coaching" },
                 { label: "Pricing Plans", href: "/pricing", desc: "Plans starting from ₹0 — upgrade when you need more" },
@@ -427,7 +427,7 @@ export default function HowToWriteAResumePage() {
                 </Link>
               </Button>
               <Button asChild size="lg" variant="outline" className="border-border text-text-primary hover:bg-surface">
-                <Link href="/free-ats-checker">
+                <Link href="/free-ats-resume-checker">
                   Check My ATS Score <ArrowRight className="w-4 h-4 ml-2" />
                 </Link>
               </Button>

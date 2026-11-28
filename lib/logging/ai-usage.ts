@@ -38,21 +38,26 @@ function getServiceRoleKey(): string {
 }
 
 function getServiceClient() {
-  const supabaseUrl =
-    process.env.NEXT_PUBLIC_SUPABASE_URL || "https://ofirvweirnjgsyyedkci.supabase.co";
+  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || "";
   const serviceRoleKey = getServiceRoleKey();
+  if (!supabaseUrl || !supabaseUrl.startsWith("http")) return null;
 
-  return createClient(supabaseUrl, serviceRoleKey || "dummy-key-for-offline", {
-    auth: {
-      persistSession: false,
-      autoRefreshToken: false,
-    },
-  });
+  try {
+    return createClient(supabaseUrl, serviceRoleKey || "dummy-key-for-offline", {
+      auth: {
+        persistSession: false,
+        autoRefreshToken: false,
+      },
+    });
+  } catch {
+    return null;
+  }
 }
 
 export async function logAIUsage(params: LogAIUsageParams): Promise<void> {
   try {
     const supabase = getServiceClient();
+    if (!supabase) return;
 
     const planAtTime = params.planAtTime || (params.userId ? "free" : "unauthenticated");
     const model = params.geminiModel || (params.status === "success" ? "gemini-2.0-flash" : undefined);

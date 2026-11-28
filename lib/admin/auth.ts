@@ -34,18 +34,16 @@ export async function requireAdmin(): Promise<
     const userRole = (profile.role || "user").toLowerCase();
     const userEmail = (profile.email || "").toLowerCase();
 
-    // Server-side optional ADMIN_EMAILS environment variable safeguard
+    // Server-side ADMIN_EMAILS environment variable check
     const envAdminEmails = (process.env.ADMIN_EMAILS || "")
       .split(",")
       .map((e) => e.trim().toLowerCase())
       .filter(Boolean);
 
-    const HARDCODED_FOUNDERS = ["jattshiv32@gmail.com", "diwanshu200419@gmail.com", "admin@vayloai.online"];
-
-    const isFounderEmail = HARDCODED_FOUNDERS.includes(userEmail) || envAdminEmails.includes(userEmail);
+    const isEnvAdminEmail = envAdminEmails.includes(userEmail);
     const isAdminRole = userRole === "admin";
 
-    if (!isAdminRole && !isFounderEmail) {
+    if (!isAdminRole && !isEnvAdminEmail) {
       return {
         error: NextResponse.json(
           { error: "Forbidden: Admin privileges required" },

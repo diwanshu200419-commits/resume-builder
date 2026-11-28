@@ -70,7 +70,34 @@ export async function checkAndConsumeFairUse(
       currentUsage = data[0].current_count;
       remaining = data[0].remaining;
     } else {
-      // Memory fallback if RPC is unpopulated in local dev environment
+      // In production, fail-closed when database RPC fails to prevent quota bypass
+      if (process.env.NODE_ENV === "production") {
+        console.error("[fair-use] RPC consume_feature_usage failed in production:", error?.message);
+        allowed = false;
+        currentUsage = limit;
+        remaining = 0;
+      } else {
+        // Memory fallback for local development only
+        const memCount = inMemoryDailyUsage.get(memoryKey) || 0;
+        if (memCount < limit) {
+          allowed = true;
+          currentUsage = memCount + 1;
+          remaining = Math.max(0, limit - currentUsage);
+          inMemoryDailyUsage.set(memoryKey, currentUsage);
+        } else {
+          allowed = false;
+          currentUsage = memCount;
+          remaining = 0;
+        }
+      }
+    }
+  } catch (err: any) {
+    if (process.env.NODE_ENV === "production") {
+      console.error("[fair-use] Database exception in production:", err?.message);
+      allowed = false;
+      currentUsage = limit;
+      remaining = 0;
+    } else {
       const memCount = inMemoryDailyUsage.get(memoryKey) || 0;
       if (memCount < limit) {
         allowed = true;
@@ -82,18 +109,6 @@ export async function checkAndConsumeFairUse(
         currentUsage = memCount;
         remaining = 0;
       }
-    }
-  } catch (err) {
-    const memCount = inMemoryDailyUsage.get(memoryKey) || 0;
-    if (memCount < limit) {
-      allowed = true;
-      currentUsage = memCount + 1;
-      remaining = Math.max(0, limit - currentUsage);
-      inMemoryDailyUsage.set(memoryKey, currentUsage);
-    } else {
-      allowed = false;
-      currentUsage = memCount;
-      remaining = 0;
     }
   }
 

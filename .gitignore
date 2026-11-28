@@ -41,3 +41,12 @@ test-results/
 playwright/.auth/
 /tests/global-setup.js
 
+# local backups & sensitive development artifacts
+.backup_*/
+.backup_phase1/
+data_db.json
+payment_proof.jpg
+resume.txt
+build_output.txt
+
+

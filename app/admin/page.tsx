@@ -870,7 +870,7 @@ export default function AdminPage() {
           </div>
 
           {/* User Directory Table */}
-          <div className="rounded-xl border border-border overflow-hidden bg-surface shadow-md table-scroll-wrapper">
+          <div className="rounded-xl border border-border overflow-x-auto bg-surface shadow-md table-scroll-wrapper">
             <table className="w-full min-w-[640px] text-xs">
               <thead className="bg-surface-elevated text-text-muted uppercase">
                 <tr>
@@ -1120,7 +1120,7 @@ export default function AdminPage() {
             />
           </div>
 
-          <div className="rounded-xl border border-border overflow-hidden bg-surface shadow-md table-scroll-wrapper">
+          <div className="rounded-xl border border-border overflow-x-auto bg-surface shadow-md table-scroll-wrapper">
             <table className="w-full min-w-[640px] text-xs">
               <thead className="bg-surface-elevated text-text-muted uppercase">
                 <tr>
@@ -1566,7 +1566,7 @@ export default function AdminPage() {
       {/* ------------------------------------------------------------- */}
       {activeTab === "audit" && (
         <div className="space-y-4">
-          <div className="rounded-xl border border-border overflow-hidden bg-surface shadow-md table-scroll-wrapper">
+          <div className="rounded-xl border border-border overflow-x-auto bg-surface shadow-md table-scroll-wrapper">
             <table className="w-full min-w-[640px] text-xs">
               <thead className="bg-surface-elevated text-text-muted uppercase">
                 <tr>
@@ -1618,7 +1618,7 @@ export default function AdminPage() {
       {/* ------------------------------------------------------------- */}
       {activeTab === "errors" && (
         <div className="space-y-4">
-          <div className="rounded-xl border border-border overflow-hidden bg-surface shadow-md table-scroll-wrapper">
+          <div className="rounded-xl border border-border overflow-x-auto bg-surface shadow-md table-scroll-wrapper">
             <table className="w-full min-w-[640px] text-xs">
               <thead className="bg-surface-elevated text-text-muted uppercase">
                 <tr>

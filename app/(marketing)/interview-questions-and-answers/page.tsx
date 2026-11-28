@@ -226,7 +226,7 @@ export default function InterviewQuestionsPage() {
                   Practice with AI Mock Interview <ArrowRight className="w-4 h-4" />
                 </Button>
               </Link>
-              <Link href="/free-ats-checker">
+              <Link href="/free-ats-resume-checker">
                 <Button size="lg" variant="outline" className="border-border hover:bg-surface-elevated font-semibold gap-2">
                   Check Resume ATS Alignment
                 </Button>
@@ -388,7 +388,7 @@ export default function InterviewQuestionsPage() {
                   Launch AI Mock Interview <ArrowRight className="w-4 h-4" />
                 </Button>
               </Link>
-              <Link href="/free-ats-checker">
+              <Link href="/free-ats-resume-checker">
                 <Button size="lg" variant="outline" className="border-border hover:bg-surface-elevated font-semibold">
                   Test Resume ATS Score First
                 </Button>

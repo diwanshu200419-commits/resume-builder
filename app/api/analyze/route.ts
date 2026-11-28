@@ -152,6 +152,12 @@ export async function POST(request: NextRequest) {
         atsResult.missing_keywords
       );
 
+      const hasOptimizedScore = (optimization.optimized_ats_score || 0) > 0;
+      const targetOptimizedScore = hasOptimizedScore
+        ? optimization.optimized_ats_score
+        : atsResult.ats_score;
+      const scoreDiff = targetOptimizedScore - atsResult.ats_score;
+
       const resultObject = {
         id: dbAnalysisId,
         user_id: profile.id,
@@ -159,7 +165,7 @@ export async function POST(request: NextRequest) {
         job_description: jobDescription,
         job_title: jobTitle || "Software Engineer",
         original_ats_score: atsResult.ats_score,
-        optimized_ats_score: optimization.optimized_ats_score,
+        optimized_ats_score: targetOptimizedScore,
         missing_keywords: atsResult.missing_keywords,
         weak_sections: atsResult.weak_sections,
         optimized_resume_text: optimization.optimized_full_text,
@@ -173,22 +179,18 @@ export async function POST(request: NextRequest) {
         skills_match_score: atsResult.skills_match_score,
         readability_score: atsResult.readability_score,
         format_score: atsResult.format_score,
-        optimized_keyword_match: Math.min(
-          100,
-          atsResult.keyword_match_score + Math.round((optimization.optimized_ats_score - atsResult.ats_score) * 0.6)
-        ),
-        optimized_skills_match: Math.min(
-          100,
-          atsResult.skills_match_score + Math.round((optimization.optimized_ats_score - atsResult.ats_score) * 0.5)
-        ),
-        optimized_readability: Math.min(
-          100,
-          atsResult.readability_score + Math.round((optimization.optimized_ats_score - atsResult.ats_score) * 0.3)
-        ),
-        optimized_format: Math.min(
-          100,
-          atsResult.format_score + Math.round((optimization.optimized_ats_score - atsResult.ats_score) * 0.2)
-        ),
+        optimized_keyword_match: hasOptimizedScore
+          ? Math.min(100, atsResult.keyword_match_score + Math.round(scoreDiff * 0.6))
+          : atsResult.keyword_match_score,
+        optimized_skills_match: hasOptimizedScore
+          ? Math.min(100, atsResult.skills_match_score + Math.round(scoreDiff * 0.5))
+          : atsResult.skills_match_score,
+        optimized_readability: hasOptimizedScore
+          ? Math.min(100, atsResult.readability_score + Math.round(scoreDiff * 0.3))
+          : atsResult.readability_score,
+        optimized_format: hasOptimizedScore
+          ? Math.min(100, atsResult.format_score + Math.round(scoreDiff * 0.2))
+          : atsResult.format_score,
         status: "done",
         created_at: new Date().toISOString(),
       };
@@ -203,7 +205,7 @@ export async function POST(request: NextRequest) {
           .from("analyses")
           .update({
             original_ats_score: atsResult.ats_score,
-            optimized_ats_score: optimization.optimized_ats_score,
+            optimized_ats_score: targetOptimizedScore,
             missing_keywords: atsResult.missing_keywords,
             weak_sections: atsResult.weak_sections,
             optimized_resume_text: optimization.optimized_full_text,

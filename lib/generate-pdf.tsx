@@ -99,13 +99,30 @@ const styles = StyleSheet.create({
     color: "#222",
     lineHeight: 1.5,
   },
+  watermark: {
+    position: "absolute",
+    bottom: 20,
+    left: 44,
+    right: 44,
+    borderTopWidth: 0.5,
+    borderTopColor: "#cbd5e1",
+    paddingTop: 6,
+    textAlign: "center",
+  },
+  watermarkText: {
+    fontSize: 8,
+    color: "#94a3b8",
+    fontFamily: "Helvetica",
+    textAlign: "center",
+  },
 });
 
 // ─── Document Component ───────────────────────────────────────────────────────
-function ResumeDocument({ content, candidateName, jobTitle }: {
+function ResumeDocument({ content, candidateName, jobTitle, isWatermarked = false }: {
   content: string;
   candidateName: string;
   jobTitle: string;
+  isWatermarked?: boolean;
 }) {
   const sanitized = sanitizeResumeContent(content);
   const lines = sanitized.split("\n").filter(Boolean);
@@ -143,6 +160,15 @@ function ResumeDocument({ content, candidateName, jobTitle }: {
             </Text>
           );
         })}
+
+        {/* Conditional Free-Tier Watermark */}
+        {isWatermarked && (
+          <View style={styles.watermark}>
+            <Text style={styles.watermarkText}>
+              Generated with VayloAI Free Tier • Upgrade to Pro at www.vayloai.online for unbranded exports
+            </Text>
+          </View>
+        )}
       </Page>
     </Document>
   );
@@ -175,7 +201,8 @@ function CoverLetterDocument({ content, title, candidateName }: {
 // ─── Exported generators ─────────────────────────────────────────────────────
 export async function generateResumePDF(
   content: string,
-  filename: string
+  filename: string,
+  isWatermarked = false
 ): Promise<Buffer> {
   // Parse candidate name + job title from filename: "John-Software-Engineer-Resume.pdf"
   const parts = filename.replace(/\.pdf$/i, "").split("-");
@@ -187,6 +214,7 @@ export async function generateResumePDF(
       content={content}
       candidateName={candidateName}
       jobTitle={jobTitle}
+      isWatermarked={isWatermarked}
     />
   );
   const blob = await pdf(doc).toBlob();

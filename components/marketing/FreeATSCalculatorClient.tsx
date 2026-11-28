@@ -12,6 +12,7 @@ import { Badge } from "@/components/ui/badge";
 import Link from "next/link";
 import { ShareATSModal } from "@/components/ats/ShareATSModal";
 import { trackEvent } from "@/lib/analytics";
+import { CareerSponsorBanner } from "@/components/monetization/CareerSponsorBanner";
 
 type PublicATSResult = {
   atsScore: number;
@@ -336,6 +337,13 @@ export function FreeATSCalculatorClient() {
                   </div>
                 </div>
               </div>
+
+              {/* High-Converting Career Sponsor & Pro Monetization Banner */}
+              <CareerSponsorBanner
+                variant="dual-banner"
+                missingKeywords={atsResult.missingKeywords}
+                className="mt-8"
+              />
 
               {/* Upgrade CTA */}
               <div className="mt-12 p-8 rounded-3xl bg-gradient-to-r from-accent/10 via-accent/5 to-accent/10 border border-accent/30 text-center">

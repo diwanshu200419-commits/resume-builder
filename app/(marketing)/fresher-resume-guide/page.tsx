@@ -177,7 +177,7 @@ export default function FresherResumeGuidePage() {
                   Build Fresher Resume Free <ArrowRight className="w-4 h-4" />
                 </Button>
               </Link>
-              <Link href="/free-ats-checker">
+              <Link href="/free-ats-resume-checker">
                 <Button size="lg" variant="outline" className="border-border hover:bg-surface-elevated font-semibold gap-2">
                   Check Existing Resume Score
                 </Button>
@@ -445,7 +445,7 @@ export default function FresherResumeGuidePage() {
             </div>
 
             <div className="flex flex-wrap items-center justify-center gap-4">
-              <Link href="/free-ats-checker">
+              <Link href="/free-ats-resume-checker">
                 <Button size="lg" className="bg-accent hover:bg-accent-hover text-white font-bold gap-2">
                   Check Resume ATS Score Now <ArrowRight className="w-4 h-4" />
                 </Button>

@@ -17,7 +17,7 @@ export async function POST(request: NextRequest) {
     }
 
     const config = getUpiConfig();
-    const upiId = config.upiId || "jattshiv32@okaxis";
+    const upiId = config.upiId;
 
     const amount = getPlanAmount(plan as Exclude<Plan, "free">);
     const ref = generateUpiRef(profile.id);

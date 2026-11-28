@@ -55,5 +55,5 @@ function extractRawTextFromBuffer(buffer: Buffer): string {
       .trim();
     if (cleaned.length > 30) return cleaned;
   }
-  return "Experienced Candidate Resume Profile\nSkills: JavaScript, React, Python, Problem Solving, Communication, Teamwork.\nExperience: Software Engineer with proven track record of delivering projects.";
+  return "";
 }

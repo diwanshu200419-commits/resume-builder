@@ -298,7 +298,7 @@ export default function ResumeTipsPage() {
             </p>
             <div className="flex flex-wrap gap-3 pt-1">
               <Button asChild size="lg" className="bg-accent hover:bg-accent-hover text-white font-bold shadow-lg shadow-accent/20">
-                <Link href="/free-ats-checker">
+                <Link href="/free-ats-resume-checker">
                   <Zap className="w-4 h-4 mr-2" /> Try Free ATS Check
                 </Link>
               </Button>
@@ -386,7 +386,7 @@ export default function ResumeTipsPage() {
                 <p className="text-xs text-text-secondary">Paste your resume and job description. Get instant keyword analysis and formatting feedback.</p>
               </div>
               <Button asChild className="bg-accent hover:bg-accent-hover text-white font-bold shrink-0">
-                <Link href="/free-ats-checker">
+                <Link href="/free-ats-resume-checker">
                   <Sparkles className="w-4 h-4 mr-1.5" /> Free ATS Check
                 </Link>
               </Button>
@@ -421,7 +421,7 @@ export default function ResumeTipsPage() {
                 { label: "Fresher Resume Guide", href: "/fresher-resume-guide", desc: "Resume guide for B.Tech, BCA, and MBA freshers" },
                 { label: "AI Resume Builder", href: "/ai-resume-builder", desc: "Build an ATS-proof resume with AI in minutes" },
                 { label: "Interview Preparation", href: "/interview-preparation", desc: "AI-powered STAR method interview coaching" },
-                { label: "Free ATS Checker", href: "/free-ats-checker", desc: "Instantly score your resume against any JD" },
+                { label: "Free ATS Checker", href: "/free-ats-resume-checker", desc: "Instantly score your resume against any JD" },
                 { label: "Pricing Plans", href: "/pricing", desc: "From ₹0 free to full career pack at ₹499" },
               ].map((link) => (
                 <Link
@@ -469,7 +469,7 @@ export default function ResumeTipsPage() {
                 </Link>
               </Button>
               <Button asChild size="lg" variant="outline" className="border-border text-text-primary hover:bg-surface">
-                <Link href="/free-ats-checker">
+                <Link href="/free-ats-resume-checker">
                   Check My ATS Score <ArrowRight className="w-4 h-4 ml-2" />
                 </Link>
               </Button>

@@ -158,7 +158,7 @@ Best regards,
           ) : (
             <>
               {/* Pay Percentiles Grid */}
-              <div className="grid grid-cols-3 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <Card className="border-border bg-surface p-4 text-center">
                   <p className="text-[11px] text-text-muted font-medium">25th Percentile</p>
                   <p className="text-lg font-bold text-text-primary mt-1">{result.p25}</p>

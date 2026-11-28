@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Sparkles, ArrowRight, CheckCircle2, AlertCircle, FileText, Code2, ShieldCheck, ChevronRight, HelpCircle } from "lucide-react";
+import { CareerSponsorBanner } from "@/components/monetization/CareerSponsorBanner";
 
 interface RolePageProps {
   params: { slug: string };
@@ -259,6 +260,13 @@ export default function RoleResumeGuidePage({ params }: RolePageProps) {
               </CardContent>
             </Card>
           </section>
+
+          {/* High-Intent Career Sponsor & Certification Bridge */}
+          <CareerSponsorBanner
+            variant="dual-banner"
+            missingKeywords={data.mustHaveKeywords}
+            className="my-8"
+          />
 
           {/* FAQ Section */}
           <section className="space-y-4">
