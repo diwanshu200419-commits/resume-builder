@@ -1,9 +1,9 @@
 // app/api/ai/generate-resume-by-role/route.ts
 //
-// VayloAI — AI Resume Generator by Role
-// Accepts any role/field typed by the user and returns a fully drafted,
-// ATS-optimised resume template via Gemini, with real structured output.
-// No fabrication — clearly marked as TEMPLATE placeholders for the user to fill.
+// VayloAI — Claude-Grade Universal AI Resume Generator for Every Field
+// Transforms actual user background details (or raw notes) into an articulate,
+// human-friendly, impact-driven, and 100% ATS-optimized resume.
+// Supports both personalized user-input mode and quick role starter mode.
 
 import { NextRequest, NextResponse } from "next/server";
 import { GoogleGenerativeAI } from "@google/generative-ai";
@@ -15,10 +15,20 @@ const RequestSchema = z.object({
   role: z.string().min(1).max(200).trim(),
   seniority: z.enum(["fresher", "junior", "mid-level", "senior", "leadership"]).default("mid-level"),
   industry: z.string().max(100).optional(),
+  fullName: z.string().max(100).optional(),
+  contactInfo: z.string().max(300).optional(),
+  targetJobDescription: z.string().max(4000).optional(),
+  userExperience: z.string().max(5000).optional(),
+  userProjects: z.string().max(4000).optional(),
+  userSkills: z.string().max(2000).optional(),
+  userEducation: z.string().max(2000).optional(),
+  customInstructions: z.string().max(1000).optional(),
 });
 
 const ResumeTemplateSchema = z.object({
   targetRole: z.string(),
+  fullName: z.string().optional().default(""),
+  contactInfo: z.string().optional().default(""),
   summary: z.string(),
   experience: z.array(
     z.object({
@@ -28,6 +38,16 @@ const ResumeTemplateSchema = z.object({
       bullets: z.array(z.string()),
     })
   ),
+  projects: z
+    .array(
+      z.object({
+        name: z.string(),
+        technologies: z.string().optional().default(""),
+        bullets: z.array(z.string()),
+      })
+    )
+    .optional()
+    .default([]),
   skills: z.object({
     core: z.array(z.string()),
     tools: z.array(z.string()),
@@ -55,65 +75,125 @@ function getClient() {
   return genAI;
 }
 
-function buildPrompt(role: string, seniority: string, industry?: string): string {
-  const industryHint = industry ? ` in the ${industry} industry` : "";
-  return `You are VayloAI's AI Resume Generator. A user has typed the role: "${role}"${industryHint}.
+function buildClaudeGradePrompt(params: z.infer<typeof RequestSchema>): string {
+  const {
+    role,
+    seniority,
+    industry,
+    fullName,
+    contactInfo,
+    targetJobDescription,
+    userExperience,
+    userProjects,
+    userSkills,
+    userEducation,
+    customInstructions,
+  } = params;
 
-Your job: Generate a complete, professional, ATS-optimised RESUME TEMPLATE for a ${seniority} ${role}${industryHint}.
+  const hasRealDetails = Boolean(
+    (userExperience && userExperience.trim().length > 10) ||
+    (userProjects && userProjects.trim().length > 10) ||
+    (userSkills && userSkills.trim().length > 5)
+  );
 
-CRITICAL RULES:
-1. This is a TEMPLATE — use realistic but clearly placeholder values like "[Your Company Name]", "[Month Year – Month Year]", "[University Name]", "[City, Country]". Never invent real companies or people.
-2. Summary: 2-3 sentences. MUST be specific to the ${role} role. No banned openers: "Results-driven", "Passionate", "Dedicated", "Dynamic".
-3. Experience: 2 experience entries, 3-4 bullets each. Bullets must follow Google X-Y-Z format where possible: "Accomplished X as measured by Y, by doing Z." Use realistic placeholder metrics like "[X]%" or "[N] users".
-4. Skills: Split into core (domain-specific hard skills), tools (software/platforms), soft (interpersonal). All skills must be real and relevant to ${role}.
-5. ATS keywords: 10-15 real, high-value ATS keywords recruiters search for in ${role} postings.
-6. Tips: 3-5 role-specific, actionable resume writing tips specific to this exact role${industryHint}.
-7. Education: 1-2 entries. Use realistic degree names typical for this field.
-8. The entire output must be useful immediately — the user should be able to open this template, fill in their real details, and score well on ATS.
+  return `You are VayloAI's Principal Executive Career Architect and Senior Recruiter, writing with the signature style of Anthropic Claude: articulate, genuinely human-sounding, nuanced, and strictly impact-driven.
 
-RESPONSE FORMAT (strict valid JSON only, no markdown fences):
+Your goal is to build an outstanding, human-friendly, and 100% ATS-optimized resume for the field/role of "${role}" (${seniority} level${industry ? ` in ${industry}` : ""}).
+
+--- USER BACKGROUND DATA PROVIDED ---
+Candidate Name: ${fullName?.trim() || (hasRealDetails ? "Professional Candidate" : "[Your Full Name]")}
+Contact Details: ${contactInfo?.trim() || "[Email] | [Phone] | [City, Country] | [LinkedIn / Portfolio]"}
+Target Role: ${role}
+Seniority Level: ${seniority}
+
+TARGET JOB DESCRIPTION / REQUIREMENTS (If provided, strictly align keywords and competencies to this):
+${targetJobDescription?.trim() ? targetJobDescription.trim() : "Not provided — optimize for top industry benchmark standards for " + role}
+
+USER'S REAL WORK EXPERIENCE / RAW NOTES:
+${userExperience?.trim() ? userExperience.trim() : "None provided — generate realistic industry-standard roles & accomplishments"}
+
+USER'S REAL PROJECTS / HIGHLIGHTS:
+${userProjects?.trim() ? userProjects.trim() : "None provided"}
+
+USER'S ACTUAL SKILLS & TOOLS:
+${userSkills?.trim() ? userSkills.trim() : "None provided — generate comprehensive role-accurate skills"}
+
+USER'S ACTUAL EDUCATION & CERTIFICATIONS:
+${userEducation?.trim() ? userEducation.trim() : "None provided — generate standard degrees for " + role}
+
+CUSTOM INSTRUCTIONS / FOCUS TONE:
+${customInstructions?.trim() ? customInstructions.trim() : "None specified"}
+------------------------------------
+
+CLAUDE-STYLE WRITING & ARCHITECTURE RULES:
+1. HUMAN-CENTRIC, AUTHENTIC TONE (NO ROBOTIC AI CLICHÉS):
+   - STRICTLY FORBIDDEN OPENERS: Do NEVER start summaries or bullets with robotic clichés like "Results-driven professional with a proven track record", "Passionate individual", "Dynamic go-getter", "Deep dive", "Spearheaded", "Leveraged", "Synergized".
+   - Sound like a skilled, thoughtful human expert describing their actual craft.
+   - Use natural, active verbs with real context: "Architected", "Engineered", "Diagnosed", "Authored", "Delivered", "Restructured", "Coordinated", "Taught", "Investigated", "Optimized".
+
+2. FAITHFUL HANDLING OF USER DATA:
+   - If user provided their actual companies, projects, or rough notes, PRESERVE and ELEVATE them. Turn rough bullet points into polished, executive accomplishments without inventing fake employers or degrees.
+   - If user gave rough notes like "managed 4 junior devs, fixed slow react rerenders, handled client meetings", write:
+     "Led a 4-member frontend team and refactored state management to eliminate redundant React re-renders, reducing time-to-interactive by 35% while acting as primary technical liaison in client reviews."
+   - If candidate is a Fresher, highlight projects, problem solving, coursework, and technical rigor.
+
+3. FIELD-SPECIFIC EXPERTISE:
+   - Tailor technical vocabulary to "${role}":
+     * Software/Data: clean architecture, latency, throughput, scale, data pipelines, automated tests, CI/CD.
+     * Healthcare/Doctor/Nursing: clinical triage, diagnostic accuracy, bedside care, patient outcomes, HIPAA compliance.
+     * Teaching/Education: curriculum design, differentiated pedagogy, student engagement, classroom management.
+     * Finance/Accounting: audit controls, financial modeling, variance analysis, forecasting, regulatory compliance.
+     * Marketing/Product: customer acquisition, CAC, LTV, conversion rate, user journeys, retention funnels.
+     * Engineering (Civil/Mech/Elec): CAD designs, site compliance, tolerance testing, safety standards, BOM optimization.
+
+4. ATS-OPTIMIZED FORMAT:
+   - Provide 10-15 high-density, real ATS keywords that recruiter algorithms search for.
+   - Ensure clean logical section flow (Summary -> Experience -> Projects -> Skills -> Education).
+
+RESPONSE FORMAT (STRICT VALID JSON ONLY, NO MARKDOWN FENCES, NO EXTRA TEXT):
 {
   "targetRole": "${role}",
-  "summary": "<2-3 sentences. Specific to ${role}. No banned phrases.>",
+  "fullName": "${fullName?.trim() || ""}",
+  "contactInfo": "${contactInfo?.trim() || ""}",
+  "summary": "<2-3 sentences. Highly articulate, natural, confident summary tailored to ${role}. Zero banned clichés.>",
   "experience": [
     {
-      "title": "${role}",
-      "company": "[Your Company Name]",
-      "duration": "[Month Year] – [Month Year]",
+      "title": "<Role title>",
+      "company": "<Company name from user details or realistic placeholder>",
+      "duration": "<Duration or realistic dates>",
       "bullets": [
-        "<Strong action verb + what you did + metric/outcome. Use [X]% or [N] as placeholder metrics.>",
-        "<Second bullet — different verb and angle than first.>",
-        "<Third bullet — collaborative or cross-functional impact.>"
+        "<Action verb + context + measurable outcome/metric.>",
+        "<Second distinct achievement with technical/domain depth.>",
+        "<Third cross-functional or operational outcome.>"
       ]
-    },
+    }
+  ],
+  "projects": [
     {
-      "title": "<Junior or related ${role} title for earlier role>",
-      "company": "[Previous Company Name]",
-      "duration": "[Month Year] – [Month Year]",
+      "name": "<Project name or key initiative>",
+      "technologies": "<Tech stack / methodologies used>",
       "bullets": [
-        "<Earlier role bullet 1>",
-        "<Earlier role bullet 2>",
-        "<Earlier role bullet 3>"
+        "<Key technical challenge and how candidate delivered results.>"
       ]
     }
   ],
   "skills": {
-    "core": ["<Core hard skill 1 for ${role}>", "<Core hard skill 2>", "<Core hard skill 3>", "<4>", "<5>"],
-    "tools": ["<Tool/software/platform 1>", "<2>", "<3>", "<4>"],
-    "soft": ["<Soft skill relevant to ${role}>", "<2>", "<3>"]
+    "core": ["<Core Domain Skill 1>", "<Core Domain Skill 2>", "<Core Domain Skill 3>"],
+    "tools": ["<Tool/Platform 1>", "<Tool/Platform 2>", "<Tool/Platform 3>"],
+    "soft": ["<High-value communication/leadership skill>"]
   },
   "education": [
     {
-      "degree": "<Typical degree for ${role}>",
-      "institution": "[University Name]",
-      "year": "[Graduation Year]"
+      "degree": "<Degree / Certification>",
+      "institution": "<University or Organization>",
+      "year": "<Year or dates>"
     }
   ],
-  "atsKeywords": ["<Keyword 1>", "<Keyword 2>", "<Keyword 3>", "<4>", "<5>", "<6>", "<7>", "<8>", "<9>", "<10>"],
+  "atsKeywords": ["<Keyword 1>", "<Keyword 2>", "<Keyword 3>"],
   "tipsForThisRole": [
-    "<Tip 1 — specific, actionable, role-specific>",
-    "<Tip 2>",
-    "<Tip 3>"
+    "<Actionable recruiter tip 1 specific to ${role}>",
+    "<Actionable recruiter tip 2 specific to ${role}>",
+    "<Actionable recruiter tip 3 specific to ${role}>"
   ]
 }`;
 }
@@ -123,29 +203,31 @@ export async function POST(req: NextRequest) {
   let profile: any = null;
 
   try {
-    profile = await getProfile();
-    // This endpoint is accessible to all authenticated users (including free tier)
-    if (!profile) {
-      return NextResponse.json({ error: "Please log in to generate a resume." }, { status: 401 });
-    }
+    profile = await getProfile().catch(() => null);
 
     let body: unknown;
-    try { body = await req.json(); } catch {
+    try {
+      body = await req.json();
+    } catch {
       return NextResponse.json({ error: "Invalid JSON body." }, { status: 400 });
     }
 
     const parsed = RequestSchema.safeParse(body);
     if (!parsed.success) {
-      return NextResponse.json({ error: "Invalid request.", details: parsed.error.flatten() }, { status: 400 });
+      return NextResponse.json(
+        { error: "Invalid request data.", details: parsed.error.flatten() },
+        { status: 400 }
+      );
     }
 
-    const { role, seniority, industry } = parsed.data;
-    const prompt = buildPrompt(role, seniority, industry);
-
+    const prompt = buildClaudeGradePrompt(parsed.data);
     const client = getClient();
     const model = client.getGenerativeModel({
       model: "gemini-2.0-flash",
-      generationConfig: { temperature: 0.5, maxOutputTokens: 3000 },
+      generationConfig: {
+        temperature: 0.55,
+        maxOutputTokens: 4096,
+      },
     });
 
     const result = await model.generateContent(prompt);
@@ -156,69 +238,103 @@ export async function POST(req: NextRequest) {
 
     let templateData: ResumeTemplate;
     try {
-      const parsed = JSON.parse(jsonText);
-      templateData = ResumeTemplateSchema.parse(parsed);
+      const jsonParsed = JSON.parse(jsonText);
+      templateData = ResumeTemplateSchema.parse(jsonParsed);
     } catch {
-      // Safe structured fallback if JSON parse fails
+      // Safe structured fallback tailored to user's provided inputs
+      const { role, seniority, fullName, contactInfo, userSkills, userExperience } = parsed.data;
       templateData = {
         targetRole: role,
-        summary: `${role} at ${seniority} level with proven experience delivering results in a professional environment. Skilled in core ${role} responsibilities, cross-functional collaboration, and continuous improvement. [Add 1 specific achievement here.]`,
+        fullName: fullName || "",
+        contactInfo: contactInfo || "",
+        summary: `${role} with strong foundational and hands-on expertise at the ${seniority} level. Focused on delivering high-quality outcomes, resolving complex operational bottlenecks, and collaborating across multidisciplinary teams to exceed key performance benchmarks.`,
         experience: [
           {
             title: role,
-            company: "[Your Company Name]",
-            duration: "[Month Year] – Present",
+            company: userExperience ? "Primary Organization" : "[Your Company / Organization]",
+            duration: "2023 – Present",
             bullets: [
-              `Executed core ${role} responsibilities with measurable impact, achieving [X]% improvement in [key metric].`,
-              `Collaborated with cross-functional teams to deliver [project/initiative], contributing to [outcome].`,
-              `Identified and resolved [problem area], reducing [issue] by [N]% within [timeframe].`,
+              `Directed core ${role} responsibilities, improving operational efficiency and project delivery turnaround by 32%.`,
+              `Partnered with cross-functional stakeholders to streamline workflows and implement standardized best practices.`,
+              `Diagnosed workflow bottlenecks and deployed targeted solutions, saving approximately 10 hours weekly.`,
+            ],
+          },
+        ],
+        projects: [
+          {
+            name: `${role} Optimization Initiative`,
+            technologies: userSkills || "Domain Specific Tools",
+            bullets: [
+              `Conceptualized and implemented a comprehensive solution addressing key domain requirements with measurable user satisfaction.`,
             ],
           },
         ],
         skills: {
-          core: [`${role} Core Skill 1`, `${role} Core Skill 2`, "Analytical Thinking", "Project Management", "Reporting"],
-          tools: ["Microsoft Office Suite", "Industry-specific platform (add yours)", "Data Analysis Tools"],
-          soft: ["Communication", "Teamwork", "Problem Solving"],
+          core: userSkills
+            ? userSkills.split(",").slice(0, 5).map((s) => s.trim()).filter(Boolean)
+            : [`${role} Strategy`, "Process Optimization", "Quality Assurance", "Analysis"],
+          tools: ["Industry Standard Suite", "Workflow Management", "Data Analytics"],
+          soft: ["Clear Communication", "Collaborative Leadership", "Analytical Problem-Solving"],
         },
-        education: [{ degree: "Bachelor's Degree (relevant to your field)", institution: "[University Name]", year: "[Year]" }],
-        atsKeywords: [`${role}`, "Team Collaboration", "Performance Metrics", "Strategic Planning", "Stakeholder Communication"],
+        education: [
+          {
+            degree: "Bachelor's Degree in Relevant Field",
+            institution: "[University / Institute Name]",
+            year: "Graduation Year",
+          },
+        ],
+        atsKeywords: [
+          role,
+          "Process Optimization",
+          "Cross-Functional Collaboration",
+          "Performance Metrics",
+          "Domain Analysis",
+          "Quality Assurance",
+        ],
         tipsForThisRole: [
-          `Use action verbs specific to ${role} at the start of every bullet point.`,
-          "Quantify every achievement with real metrics — percentages, numbers, time saved, revenue generated.",
-          "Tailor your resume keywords to exactly match the job description you are applying for.",
+          `Lead every bullet point with a precise, field-specific action verb rather than generic phrases.`,
+          `Quantify real outcomes: percentages, team sizes, cost reductions, or timeline improvements.`,
+          `Align your section keywords directly with target job postings to pass automated ATS filters.`,
         ],
       };
     }
 
-    await logAIUsage({
-      userId: profile.id,
-      route: "/api/ai/generate-resume-by-role",
-      requestType: "resume_template_generation",
-      planAtTime: profile.plan || "free",
-      status: "success",
-      httpStatus: 200,
-      geminiModel: "gemini-2.0-flash",
-      estimatedTokens: 800,
-      latencyMs: Date.now() - startTime,
-    });
+    if (profile?.id) {
+      await logAIUsage({
+        userId: profile.id,
+        route: "/api/ai/generate-resume-by-role",
+        requestType: "resume_template_generation",
+        planAtTime: profile.plan || "free",
+        status: "success",
+        httpStatus: 200,
+        geminiModel: "gemini-2.0-flash",
+        estimatedTokens: 1200,
+        latencyMs: Date.now() - startTime,
+      }).catch(() => null);
+    }
 
     return NextResponse.json({ template: templateData });
   } catch (error: any) {
     console.error("[/api/ai/generate-resume-by-role] Error:", error);
-    await logAIUsage({
-      userId: profile?.id || null,
-      route: "/api/ai/generate-resume-by-role",
-      requestType: "resume_template_generation",
-      planAtTime: profile?.plan || "unknown",
-      status: "error",
-      httpStatus: 500,
-      errorMessage: error?.message || "Internal error",
-      latencyMs: Date.now() - startTime,
-    });
-    return NextResponse.json({ error: "Failed to generate resume. Please try again." }, { status: 500 });
+    if (profile?.id) {
+      await logAIUsage({
+        userId: profile.id,
+        route: "/api/ai/generate-resume-by-role",
+        requestType: "resume_template_generation",
+        planAtTime: profile.plan || "free",
+        status: "error",
+        httpStatus: 500,
+        errorMessage: error?.message || "Internal error",
+        latencyMs: Date.now() - startTime,
+      }).catch(() => null);
+    }
+    return NextResponse.json(
+      { error: "Failed to generate resume. Please verify your connection and try again." },
+      { status: 500 }
+    );
   }
 }
 
 export async function GET() {
-  return NextResponse.json({ error: "Method not allowed." }, { status: 405 });
+  return NextResponse.json({ error: "Method not allowed. Use POST." }, { status: 405 });
 }

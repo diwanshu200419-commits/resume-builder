@@ -153,13 +153,13 @@ export default function AiResumeGeneratorPage() {
           </div>
           <h1 className="text-4xl md:text-5xl lg:text-6xl font-extrabold text-text-primary tracking-tight leading-tight mb-5">
             AI Resume Generator<br />
-            <span className="text-accent">for Any Field</span>
+            <span className="text-accent">for Every Career Field</span>
           </h1>
           <p className="text-lg md:text-xl text-text-secondary max-w-2xl mx-auto mb-3">
-            Type any job title — <strong>Software Engineer, Doctor, Chef, Teacher, CA, Civil Engineer</strong> — and get a complete, ATS-optimised resume template with real keywords in under 10 seconds.
+            Enter any job role — <strong>Software Engineer, Doctor, Teacher, Chef, CA, Civil Engineer</strong> — and input your actual details or rough notes. Our Claude-grade AI crafts an articulate, human-friendly, 100% ATS-optimized resume in seconds.
           </p>
           <p className="text-sm text-text-secondary/70">
-            Used by <strong>10,000+</strong> job seekers in India. Free to generate — no sign-up required to preview.
+            Zero robotic buzzwords. Authentic impact. Free to generate and preview without sign-up.
           </p>
         </section>
 
@@ -175,9 +175,9 @@ export default function AiResumeGeneratorPage() {
           </h2>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
             {[
-              { step: "1", title: "Type Your Role", desc: "Enter any job title or career field. Software Engineer, Data Scientist, Nurse, Chef, Teacher — anything." },
-              { step: "2", title: "AI Builds Your Resume", desc: "Gemini AI generates a full resume with professional summary, action bullets, ATS keywords, and role-specific tips in seconds." },
-              { step: "3", title: "Fill In & Download", desc: "Replace the placeholder details with your real experience. Run ATS score check. Download PDF — watermark-free on Pro." },
+              { step: "1", title: "Enter Your Role & Details", desc: "Type your target role and share your real experience, projects, or rough notes. You can also paste a target Job Description to match keywords." },
+              { step: "2", title: "Claude-Grade AI Synthesis", desc: "Our AI crafts an executive, human-friendly resume without robotic clichés. Bullets are transformed into measurable, action-driven achievements." },
+              { step: "3", title: "Open in Builder & Export", desc: "Open directly in our interactive resume builder, fine-tune any section, run real-time ATS checks, and export to unwatermarked PDF or DOCX." },
             ].map((s) => (
               <div key={s.step} className="text-center">
                 <div className="w-14 h-14 bg-accent rounded-2xl flex items-center justify-center text-2xl font-bold text-white mx-auto mb-4">

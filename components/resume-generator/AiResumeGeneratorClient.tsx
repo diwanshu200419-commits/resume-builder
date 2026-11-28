@@ -1,69 +1,133 @@
 "use client";
 // components/resume-generator/AiResumeGeneratorClient.tsx
 //
-// Interactive client component for AI Resume Generator.
-// User types any role → calls /api/ai/generate-resume-by-role → renders full resume template.
+// VayloAI — Claude-Grade Universal AI Resume Generator for Every Field
+// User fills in their real background details (or raw notes) and the AI crafts
+// an articulate, human-friendly, impact-driven, 100% ATS-optimized resume.
 
 import { useState, useEffect, useRef } from "react";
-import { useSearchParams } from "next/navigation";
-import { Sparkles, Loader2, Download, ChevronRight, Copy, Check, ArrowRight } from "lucide-react";
+import { useSearchParams, useRouter } from "next/navigation";
+import {
+  Sparkles,
+  Loader2,
+  ChevronRight,
+  Copy,
+  Check,
+  ArrowRight,
+  User,
+  Briefcase,
+  FileText,
+  GraduationCap,
+  Wrench,
+  Target,
+  SlidersHorizontal,
+  Download,
+  RotateCcw,
+} from "lucide-react";
 import type { ResumeTemplate } from "@/app/api/ai/generate-resume-by-role/route";
+import type { ResumeData } from "@/lib/resume/draft-sync";
 
 interface Props {
   popularRoles: string[];
 }
 
 const SENIORITY_OPTIONS = [
-  { value: "fresher", label: "Fresher / No Experience" },
+  { value: "fresher", label: "Fresher / Entry Level (0 yrs)" },
   { value: "junior", label: "Junior (0–2 years)" },
   { value: "mid-level", label: "Mid-Level (2–5 years)" },
-  { value: "senior", label: "Senior (5–10 years)" },
-  { value: "leadership", label: "Lead / Manager (10+ years)" },
+  { value: "senior", label: "Senior Specialist (5–10 years)" },
+  { value: "leadership", label: "Lead / Manager / Director (10+ years)" },
 ];
 
 export function AiResumeGeneratorClient({ popularRoles }: Props) {
   const searchParams = useSearchParams();
+  const router = useRouter();
+
+  // Mode: "custom" (fill details) vs "quick" (instant template)
+  const [mode, setMode] = useState<"custom" | "quick">("custom");
+
+  // Form State
   const [role, setRole] = useState(searchParams?.get("role") || "");
   const [seniority, setSeniority] = useState("mid-level");
+  const [fullName, setFullName] = useState("");
+  const [contactInfo, setContactInfo] = useState("");
+  const [targetJobDescription, setTargetJobDescription] = useState("");
+  const [userExperience, setUserExperience] = useState("");
+  const [userProjects, setUserProjects] = useState("");
+  const [userSkills, setUserSkills] = useState("");
+  const [userEducation, setUserEducation] = useState("");
+  const [customInstructions, setCustomInstructions] = useState("");
+
+  // Output & UI State
   const [template, setTemplate] = useState<ResumeTemplate | null>(null);
   const [loading, setLoading] = useState(false);
+  const [loadingStep, setLoadingStep] = useState(0);
   const [error, setError] = useState("");
   const [copied, setCopied] = useState(false);
+  const [transferredToBuilder, setTransferredToBuilder] = useState(false);
   const resultRef = useRef<HTMLDivElement>(null);
 
-  // Auto-trigger if role is passed via URL param
+  // Auto-trigger if role is passed via URL query param
   useEffect(() => {
     const urlRole = searchParams?.get("role");
     if (urlRole && urlRole.trim().length > 1) {
       setRole(urlRole);
-      handleGenerate(urlRole, "mid-level");
     }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [searchParams]);
+
+  // Animated loading step ticker
+  useEffect(() => {
+    if (!loading) return;
+    const interval = setInterval(() => {
+      setLoadingStep((s) => (s + 1) % 4);
+    }, 1800);
+    return () => clearInterval(interval);
+  }, [loading]);
+
+  const LOADING_STEPS = [
+    "Analyzing your field requirements and role benchmarks...",
+    "Transforming raw experiences into human-friendly impact achievements...",
+    "Eliminating robotic AI clichés and elevating vocabulary...",
+    "Structuring single-column layout with high-density ATS keywords...",
+  ];
 
   async function handleGenerate(roleOverride?: string, seniorityOverride?: string) {
     const targetRole = (roleOverride ?? role).trim();
     const targetSeniority = seniorityOverride ?? seniority;
-    if (!targetRole) { setError("Please enter a job role or field."); return; }
+
+    if (!targetRole) {
+      setError("Please enter your target job role or career field.");
+      return;
+    }
+
     setError("");
     setLoading(true);
     setTemplate(null);
+    setTransferredToBuilder(false);
 
     try {
+      const payload = {
+        role: targetRole,
+        seniority: targetSeniority,
+        fullName: fullName.trim() || undefined,
+        contactInfo: contactInfo.trim() || undefined,
+        targetJobDescription: targetJobDescription.trim() || undefined,
+        userExperience: userExperience.trim() || undefined,
+        userProjects: userProjects.trim() || undefined,
+        userSkills: userSkills.trim() || undefined,
+        userEducation: userEducation.trim() || undefined,
+        customInstructions: customInstructions.trim() || undefined,
+      };
+
       const res = await fetch("/api/ai/generate-resume-by-role", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ role: targetRole, seniority: targetSeniority }),
+        body: JSON.stringify(payload),
       });
 
-      if (res.status === 401) {
-        setError("Please log in to generate your resume.");
-        setLoading(false);
-        return;
-      }
       if (!res.ok) {
         const data = await res.json().catch(() => ({}));
-        setError(data.error || "Something went wrong. Please try again.");
+        setError(data.error || "Something went wrong while generating. Please try again.");
         setLoading(false);
         return;
       }
@@ -72,10 +136,51 @@ export function AiResumeGeneratorClient({ popularRoles }: Props) {
       setTemplate(data.template);
       setTimeout(() => resultRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 200);
     } catch {
-      setError("Network error. Please check your connection and try again.");
+      setError("Network error. Please check your internet connection and try again.");
     } finally {
       setLoading(false);
     }
+  }
+
+  // Format template into clean ATS-safe plain text
+  function formatTemplateAsText(t: ResumeTemplate): string {
+    const lines: string[] = [];
+    lines.push(t.fullName?.trim() ? t.fullName.toUpperCase() : "[YOUR NAME]");
+    lines.push(t.contactInfo?.trim() ? t.contactInfo : "[Email] | [Phone] | [City, Country] | [LinkedIn URL]");
+    lines.push("");
+    lines.push("PROFESSIONAL SUMMARY");
+    lines.push(t.summary);
+    lines.push("");
+    lines.push("WORK EXPERIENCE");
+    t.experience.forEach((exp) => {
+      lines.push(`${exp.title} | ${exp.company} (${exp.duration})`);
+      exp.bullets.forEach((b) => lines.push(`• ${b}`));
+      lines.push("");
+    });
+
+    if (t.projects && t.projects.length > 0) {
+      lines.push("KEY PROJECTS & INITIATIVES");
+      t.projects.forEach((p) => {
+        lines.push(`${p.name}${p.technologies ? ` — Technologies: ${p.technologies}` : ""}`);
+        p.bullets.forEach((b) => lines.push(`• ${b}`));
+        lines.push("");
+      });
+    }
+
+    lines.push("CORE SKILLS & TECHNOLOGIES");
+    lines.push(`Domain Expertise: ${t.skills.core.join(", ")}`);
+    lines.push(`Tools & Frameworks: ${t.skills.tools.join(", ")}`);
+    lines.push(`Professional Competencies: ${t.skills.soft.join(", ")}`);
+    lines.push("");
+
+    lines.push("EDUCATION & CREDENTIALS");
+    t.education.forEach((e) => lines.push(`${e.degree} | ${e.institution} | ${e.year}`));
+    lines.push("");
+
+    lines.push("ATS KEYWORDS & COMPETENCY TAGS");
+    lines.push(t.atsKeywords.join(" • "));
+
+    return lines.join("\n");
   }
 
   function handleCopy() {
@@ -87,243 +192,564 @@ export function AiResumeGeneratorClient({ popularRoles }: Props) {
     });
   }
 
-  function formatTemplateAsText(t: ResumeTemplate): string {
-    const lines: string[] = [];
-    lines.push(`[YOUR NAME]`);
-    lines.push(`[Email] | [Phone] | [City, Country] | [LinkedIn URL]`);
-    lines.push("");
-    lines.push(`PROFESSIONAL SUMMARY`);
-    lines.push(t.summary);
-    lines.push("");
-    lines.push(`WORK EXPERIENCE`);
-    t.experience.forEach((exp) => {
-      lines.push(`${exp.title} | ${exp.company} | ${exp.duration}`);
-      exp.bullets.forEach((b) => lines.push(`• ${b}`));
-      lines.push("");
-    });
-    lines.push(`SKILLS`);
-    lines.push(`Core: ${t.skills.core.join(", ")}`);
-    lines.push(`Tools: ${t.skills.tools.join(", ")}`);
-    lines.push(`Soft Skills: ${t.skills.soft.join(", ")}`);
-    lines.push("");
-    lines.push(`EDUCATION`);
-    t.education.forEach((e) => lines.push(`${e.degree} | ${e.institution} | ${e.year}`));
-    lines.push("");
-    lines.push(`ATS KEYWORDS`);
-    lines.push(t.atsKeywords.join(" • "));
-    return lines.join("\n");
+  function handleDownloadText() {
+    if (!template) return;
+    const text = formatTemplateAsText(template);
+    const blob = new Blob([text], { type: "text/plain;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `${(template.targetRole || "resume").toLowerCase().replace(/[^a-z0-9]/g, "_")}_resume_ats.txt`;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  // Transfer generated resume directly into the interactive /builder
+  function handleTransferToBuilder() {
+    if (!template) return;
+
+    try {
+      const builderExperiences = template.experience.map((exp, i) => ({
+        id: `exp-${Date.now()}-${i}`,
+        company: exp.company,
+        role: exp.title,
+        duration: exp.duration,
+        bullets: exp.bullets.map((b) => `- ${b}`).join("\n"),
+      }));
+
+      const builderEducations = template.education.map((edu, i) => ({
+        id: `edu-${Date.now()}-${i}`,
+        school: edu.institution,
+        degree: edu.degree,
+        duration: edu.year,
+      }));
+
+      const combinedSkills = [
+        ...template.skills.core,
+        ...template.skills.tools,
+        ...template.skills.soft,
+      ].join(", ");
+
+      const resumeDraft: ResumeData = {
+        template: "Minimalist",
+        personal: {
+          name: template.fullName?.trim() || "Candidate Name",
+          title: template.targetRole,
+          email: template.contactInfo?.includes("@")
+            ? template.contactInfo.split("|")[0]?.trim() || "candidate@example.com"
+            : "candidate@example.com",
+          phone: "+91 98765 43210",
+          location: "India",
+          summary: template.summary,
+        },
+        experiences: builderExperiences,
+        educations: builderEducations,
+        skills: combinedSkills,
+      };
+
+      localStorage.setItem("vaylo_resume_draft", JSON.stringify(resumeDraft));
+      setTransferredToBuilder(true);
+      router.push("/builder");
+    } catch (e) {
+      console.error("Transfer error:", e);
+      router.push("/builder");
+    }
   }
 
   return (
     <section id="generator" className="max-w-4xl mx-auto px-4 sm:px-6">
-      {/* Input Card */}
-      <div className="bg-surface border border-border rounded-2xl p-6 md:p-8 shadow-lg">
-        <h2 className="text-2xl font-bold text-text-primary mb-6 text-center">
-          Type Any Job Role → Get Your Resume in Seconds
-        </h2>
+      {/* Mode Switcher Tabs */}
+      <div className="flex items-center justify-center gap-2 mb-6">
+        <button
+          onClick={() => setMode("custom")}
+          className={`flex items-center gap-2 px-5 py-2.5 rounded-full text-sm font-semibold transition-all ${
+            mode === "custom"
+              ? "bg-accent text-white shadow-md shadow-accent/20"
+              : "bg-surface border border-border text-text-secondary hover:text-text-primary"
+          }`}
+        >
+          <Sparkles className="w-4 h-4" />
+          Build with My Details (Claude AI Mode)
+        </button>
+        <button
+          onClick={() => setMode("quick")}
+          className={`flex items-center gap-2 px-5 py-2.5 rounded-full text-sm font-semibold transition-all ${
+            mode === "quick"
+              ? "bg-accent text-white shadow-md shadow-accent/20"
+              : "bg-surface border border-border text-text-secondary hover:text-text-primary"
+          }`}
+        >
+          <SlidersHorizontal className="w-4 h-4" />
+          Quick Role Blueprint
+        </button>
+      </div>
 
-        <div className="flex flex-col sm:flex-row gap-3 mb-4">
-          <div className="flex-1 relative">
-            <input
-              type="text"
-              value={role}
-              onChange={(e) => setRole(e.target.value)}
-              onKeyDown={(e) => { if (e.key === "Enter") handleGenerate(); }}
-              placeholder="e.g. Software Engineer, Doctor, Chef, Teacher, CA..."
-              className="w-full px-4 py-3.5 bg-background border border-border rounded-xl text-text-primary placeholder:text-text-secondary/50 focus:outline-none focus:ring-2 focus:ring-accent text-base"
-            />
-          </div>
-          <select
-            value={seniority}
-            onChange={(e) => setSeniority(e.target.value)}
-            className="px-4 py-3.5 bg-background border border-border rounded-xl text-text-primary text-sm focus:outline-none focus:ring-2 focus:ring-accent"
-          >
-            {SENIORITY_OPTIONS.map((o) => (
-              <option key={o.value} value={o.value}>{o.label}</option>
-            ))}
-          </select>
+      {/* Main Generator Card */}
+      <div className="bg-surface border border-border rounded-2xl p-6 md:p-8 shadow-xl">
+        <div className="text-center mb-6">
+          <h2 className="text-2xl md:text-3xl font-extrabold text-text-primary">
+            {mode === "custom"
+              ? "Build Your Human-Friendly, ATS-Optimized Resume"
+              : "Instant Role-Specific Resume Blueprint"}
+          </h2>
+          <p className="text-sm text-text-secondary mt-1 max-w-xl mx-auto">
+            {mode === "custom"
+              ? "Fill in your details or rough notes below. Claude-grade AI will articulate your experience, eliminate robotic buzzwords, and align it for top ATS filters."
+              : "Select or type any job field to generate an instant industry-standard ATS resume template."}
+          </p>
         </div>
 
-        <button
-          onClick={() => handleGenerate()}
-          disabled={loading || !role.trim()}
-          className="w-full flex items-center justify-center gap-2 px-6 py-3.5 bg-accent hover:bg-accent/90 disabled:opacity-50 disabled:cursor-not-allowed text-white font-bold rounded-xl transition-colors text-base"
-        >
-          {loading ? (
-            <><Loader2 className="w-5 h-5 animate-spin" /> Generating Your Resume…</>
-          ) : (
-            <><Sparkles className="w-5 h-5" /> Generate Resume for "{role || "My Role"}"</>
-          )}
-        </button>
-
-        {error && (
-          <div className="mt-4 p-3 bg-red-500/10 border border-red-500/30 rounded-lg text-red-400 text-sm flex items-center gap-2">
-            <span>⚠</span> {error}
-            {error.includes("log in") && (
-              <a href="/login" className="ml-auto underline font-semibold">Log in →</a>
-            )}
+        {/* Form Fields */}
+        <div className="space-y-5">
+          {/* Row 1: Target Role & Seniority */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+            <div className="md:col-span-2">
+              <label className="block text-xs font-bold text-text-secondary uppercase mb-1.5 flex items-center gap-1.5">
+                <Briefcase className="w-3.5 h-3.5 text-accent" /> Target Job Role / Field *
+              </label>
+              <input
+                type="text"
+                value={role}
+                onChange={(e) => setRole(e.target.value)}
+                placeholder="e.g. Full Stack Engineer, High School Teacher, Staff Nurse, Corporate Lawyer..."
+                className="w-full px-4 py-3 bg-background border border-border rounded-xl text-text-primary placeholder:text-text-secondary/50 focus:outline-none focus:ring-2 focus:ring-accent text-sm"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-bold text-text-secondary uppercase mb-1.5 flex items-center gap-1.5">
+                <Target className="w-3.5 h-3.5 text-accent" /> Career Level
+              </label>
+              <select
+                value={seniority}
+                onChange={(e) => setSeniority(e.target.value)}
+                className="w-full px-3 py-3 bg-background border border-border rounded-xl text-text-primary text-sm focus:outline-none focus:ring-2 focus:ring-accent"
+              >
+                {SENIORITY_OPTIONS.map((o) => (
+                  <option key={o.value} value={o.value}>
+                    {o.label}
+                  </option>
+                ))}
+              </select>
+            </div>
           </div>
-        )}
 
-        {/* Quick role chips */}
-        <div className="mt-5 flex flex-wrap gap-2">
-          {popularRoles.slice(0, 12).map((r) => (
-            <button
-              key={r}
-              onClick={() => { setRole(r); handleGenerate(r, seniority); }}
-              className="px-3 py-1.5 text-xs font-medium bg-background border border-border rounded-full text-text-secondary hover:border-accent hover:text-accent transition-colors"
-            >
-              {r}
-            </button>
-          ))}
+          {/* Expanded Custom Details Mode */}
+          {mode === "custom" && (
+            <>
+              {/* Row 2: Name & Contact Details */}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-bold text-text-secondary uppercase mb-1.5 flex items-center gap-1.5">
+                    <User className="w-3.5 h-3.5 text-accent" /> Your Full Name (Optional)
+                  </label>
+                  <input
+                    type="text"
+                    value={fullName}
+                    onChange={(e) => setFullName(e.target.value)}
+                    placeholder="e.g. Diwanshu Sharma"
+                    className="w-full px-4 py-2.5 bg-background border border-border rounded-xl text-text-primary placeholder:text-text-secondary/50 focus:outline-none focus:ring-2 focus:ring-accent text-sm"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-bold text-text-secondary uppercase mb-1.5 flex items-center gap-1.5">
+                    <FileText className="w-3.5 h-3.5 text-accent" /> Contact / Location (Optional)
+                  </label>
+                  <input
+                    type="text"
+                    value={contactInfo}
+                    onChange={(e) => setContactInfo(e.target.value)}
+                    placeholder="e.g. diwanshu@vayloai.online | +91 98765 43210 | Bengaluru, India"
+                    className="w-full px-4 py-2.5 bg-background border border-border rounded-xl text-text-primary placeholder:text-text-secondary/50 focus:outline-none focus:ring-2 focus:ring-accent text-sm"
+                  />
+                </div>
+              </div>
+
+              {/* Row 3: Your Actual Experience / Rough Notes */}
+              <div>
+                <label className="block text-xs font-bold text-text-secondary uppercase mb-1.5 flex items-center justify-between">
+                  <span className="flex items-center gap-1.5">
+                    <Briefcase className="w-3.5 h-3.5 text-accent" /> Your Real Work Experience & Responsibilities (Or Rough Notes)
+                  </span>
+                  <span className="text-[11px] font-normal text-accent">AI turns rough notes into articulate bullets</span>
+                </label>
+                <textarea
+                  rows={3}
+                  value={userExperience}
+                  onChange={(e) => setUserExperience(e.target.value)}
+                  placeholder="Paste your past jobs or rough notes: e.g. Worked at ABC Corp as Junior Dev for 2 years. Built REST APIs in Node.js, handled MongoDB optimization, reduced page loading time, fixed client support tickets."
+                  className="w-full px-4 py-2.5 bg-background border border-border rounded-xl text-text-primary placeholder:text-text-secondary/50 focus:outline-none focus:ring-2 focus:ring-accent text-sm resize-none"
+                />
+              </div>
+
+              {/* Row 4: Key Projects & Highlights */}
+              <div>
+                <label className="block text-xs font-bold text-text-secondary uppercase mb-1.5 flex items-center gap-1.5">
+                  <Wrench className="w-3.5 h-3.5 text-accent" /> Key Projects, Academic Work, or Highlights (Optional)
+                </label>
+                <textarea
+                  rows={2}
+                  value={userProjects}
+                  onChange={(e) => setUserProjects(e.target.value)}
+                  placeholder="e.g. E-Commerce Microservices Project: Built cart and checkout service in FastAPI, deployed on AWS with Docker, handled 5,000 simulated users."
+                  className="w-full px-4 py-2.5 bg-background border border-border rounded-xl text-text-primary placeholder:text-text-secondary/50 focus:outline-none focus:ring-2 focus:ring-accent text-sm resize-none"
+                />
+              </div>
+
+              {/* Row 5: Skills & Education */}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-bold text-text-secondary uppercase mb-1.5 flex items-center gap-1.5">
+                    <Wrench className="w-3.5 h-3.5 text-accent" /> Your Skills & Tools (Optional)
+                  </label>
+                  <input
+                    type="text"
+                    value={userSkills}
+                    onChange={(e) => setUserSkills(e.target.value)}
+                    placeholder="e.g. Python, React, SQL, AWS, Docker, Clinical Triage, Financial Modeling"
+                    className="w-full px-4 py-2.5 bg-background border border-border rounded-xl text-text-primary placeholder:text-text-secondary/50 focus:outline-none focus:ring-2 focus:ring-accent text-sm"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-bold text-text-secondary uppercase mb-1.5 flex items-center gap-1.5">
+                    <GraduationCap className="w-3.5 h-3.5 text-accent" /> Education & Degree (Optional)
+                  </label>
+                  <input
+                    type="text"
+                    value={userEducation}
+                    onChange={(e) => setUserEducation(e.target.value)}
+                    placeholder="e.g. B.Tech Computer Science, Delhi University, 2024"
+                    className="w-full px-4 py-2.5 bg-background border border-border rounded-xl text-text-primary placeholder:text-text-secondary/50 focus:outline-none focus:ring-2 focus:ring-accent text-sm"
+                  />
+                </div>
+              </div>
+
+              {/* Row 6: Target Job Description (JD) */}
+              <div>
+                <label className="block text-xs font-bold text-text-secondary uppercase mb-1.5 flex items-center justify-between">
+                  <span className="flex items-center gap-1.5">
+                    <Target className="w-3.5 h-3.5 text-accent" /> Target Job Description (JD) to Match (Optional)
+                  </span>
+                  <span className="text-[11px] font-normal text-text-muted">Extracts & injects exact keywords</span>
+                </label>
+                <textarea
+                  rows={2}
+                  value={targetJobDescription}
+                  onChange={(e) => setTargetJobDescription(e.target.value)}
+                  placeholder="Paste the job requirements from LinkedIn/Naukri. The AI will align your resume bullets and skills directly to this JD."
+                  className="w-full px-4 py-2.5 bg-background border border-border rounded-xl text-text-primary placeholder:text-text-secondary/50 focus:outline-none focus:ring-2 focus:ring-accent text-sm resize-none"
+                />
+              </div>
+            </>
+          )}
+
+          {/* Action Button */}
+          <button
+            onClick={() => handleGenerate()}
+            disabled={loading || !role.trim()}
+            className="w-full flex items-center justify-center gap-2 px-6 py-4 bg-accent hover:bg-accent/90 disabled:opacity-50 disabled:cursor-not-allowed text-white font-bold rounded-xl transition-all shadow-lg hover:shadow-accent/25 text-base"
+          >
+            {loading ? (
+              <span className="flex items-center gap-2">
+                <Loader2 className="w-5 h-5 animate-spin" />
+                Crafting Claude-Grade Resume for {role || "Your Field"}…
+              </span>
+            ) : (
+              <span className="flex items-center gap-2">
+                <Sparkles className="w-5 h-5" />
+                {mode === "custom"
+                  ? `Generate Human-Friendly Resume for "${role || "My Field"}"`
+                  : `Generate Blueprint Template for "${role || "My Field"}"`}
+              </span>
+            )}
+          </button>
+
+          {/* Error Message */}
+          {error && (
+            <div className="p-3 bg-red-500/10 border border-red-500/30 rounded-xl text-red-400 text-sm flex items-center gap-2">
+              <span>⚠</span>
+              <span>{error}</span>
+            </div>
+          )}
+
+          {/* Quick role chips for fast selection */}
+          <div className="pt-2">
+            <p className="text-xs font-medium text-text-muted mb-2">Or choose a popular field to start:</p>
+            <div className="flex flex-wrap gap-2">
+              {popularRoles.slice(0, 14).map((r) => (
+                <button
+                  key={r}
+                  onClick={() => {
+                    setRole(r);
+                    if (mode === "quick") handleGenerate(r, seniority);
+                  }}
+                  className={`px-3 py-1.5 text-xs font-medium rounded-full transition-colors ${
+                    role === r
+                      ? "bg-accent/20 border border-accent text-accent"
+                      : "bg-background border border-border text-text-secondary hover:border-accent hover:text-accent"
+                  }`}
+                >
+                  {r}
+                </button>
+              ))}
+            </div>
+          </div>
         </div>
       </div>
 
-      {/* Loading skeleton */}
+      {/* Loading state indicator with progressive step explanation */}
       {loading && (
-        <div className="mt-8 bg-surface border border-border rounded-2xl p-8 animate-pulse space-y-4">
-          <div className="h-6 bg-border rounded w-1/3" />
-          <div className="h-4 bg-border rounded w-full" />
-          <div className="h-4 bg-border rounded w-5/6" />
-          <div className="h-4 bg-border rounded w-4/6" />
-          <div className="h-px bg-border my-6" />
-          <div className="h-5 bg-border rounded w-1/4" />
-          <div className="space-y-2">
-            {[1,2,3].map(i => <div key={i} className="h-4 bg-border rounded w-full" />)}
+        <div className="mt-8 bg-surface border border-border rounded-2xl p-8 text-center space-y-4 shadow-lg animate-pulse">
+          <div className="w-12 h-12 bg-accent/20 rounded-2xl flex items-center justify-center mx-auto text-accent">
+            <Loader2 className="w-6 h-6 animate-spin" />
           </div>
-          <p className="text-center text-text-secondary text-sm pt-4">AI is generating your {role} resume…</p>
+          <h3 className="text-lg font-bold text-text-primary">
+            AI Career Architect at Work
+          </h3>
+          <p className="text-sm text-accent font-medium max-w-md mx-auto">
+            {LOADING_STEPS[loadingStep]}
+          </p>
+          <div className="w-full bg-background rounded-full h-1.5 max-w-xs mx-auto overflow-hidden">
+            <div className="bg-accent h-1.5 rounded-full animate-indeterminate" />
+          </div>
         </div>
       )}
 
-      {/* Result */}
+      {/* Rendered Resume Output */}
       {template && !loading && (
-        <div ref={resultRef} className="mt-8 space-y-6">
-          {/* Header bar */}
-          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 bg-accent/10 border border-accent/20 rounded-xl p-4">
+        <div ref={resultRef} className="mt-10 space-y-6">
+          {/* Top Success Bar & Actions */}
+          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 bg-accent/10 border border-accent/30 rounded-2xl p-5 shadow-sm">
             <div>
-              <p className="text-accent font-bold text-lg">✅ {template.targetRole} Resume Template Generated</p>
-              <p className="text-text-secondary text-sm mt-1">Replace all <code className="bg-background px-1 rounded">[Placeholder]</code> values with your real information.</p>
+              <p className="text-accent font-bold text-lg flex items-center gap-2">
+                <Check className="w-5 h-5 text-green-400" />
+                {template.targetRole} Resume — Ready to Apply
+              </p>
+              <p className="text-text-secondary text-xs mt-1">
+                Written with authentic, human-friendly phrasing and calibrated for ATS scanners.
+              </p>
             </div>
-            <div className="flex gap-3 flex-shrink-0">
+            <div className="flex flex-wrap gap-2.5 flex-shrink-0">
               <button
                 onClick={handleCopy}
-                className="flex items-center gap-2 px-4 py-2 border border-border rounded-lg text-sm font-medium text-text-primary hover:border-accent hover:text-accent transition-colors"
+                className="flex items-center gap-1.5 px-3.5 py-2 border border-border rounded-xl text-xs font-semibold text-text-primary bg-surface hover:border-accent hover:text-accent transition-colors"
+                title="Copy entire formatted resume to clipboard"
               >
-                {copied ? <><Check className="w-4 h-4 text-green-400" /> Copied!</> : <><Copy className="w-4 h-4" /> Copy Text</>}
+                {copied ? (
+                  <>
+                    <Check className="w-3.5 h-3.5 text-green-400" /> Copied!
+                  </>
+                ) : (
+                  <>
+                    <Copy className="w-3.5 h-3.5" /> Copy Text
+                  </>
+                )}
               </button>
-              <a
-                href="/builder"
-                className="flex items-center gap-2 px-4 py-2 bg-accent text-white rounded-lg text-sm font-bold hover:bg-accent/90 transition-colors"
+              <button
+                onClick={handleDownloadText}
+                className="flex items-center gap-1.5 px-3.5 py-2 border border-border rounded-xl text-xs font-semibold text-text-primary bg-surface hover:border-accent hover:text-accent transition-colors"
+                title="Download ATS plain text file"
               >
-                Open in Builder <ArrowRight className="w-4 h-4" />
-              </a>
+                <Download className="w-3.5 h-3.5" /> Plain Text (.txt)
+              </button>
+              <button
+                onClick={handleTransferToBuilder}
+                className="flex items-center gap-1.5 px-4 py-2 bg-accent text-white rounded-xl text-xs font-bold hover:bg-accent/90 transition-all shadow-md shadow-accent/20"
+                title="Edit each section and download as PDF/DOCX"
+              >
+                Open in Full Builder <ArrowRight className="w-3.5 h-3.5" />
+              </button>
             </div>
           </div>
 
-          {/* Summary */}
-          <ResumeSection title="Professional Summary">
-            <p className="text-text-primary text-sm leading-relaxed italic">&ldquo;{template.summary}&rdquo;</p>
-          </ResumeSection>
-
-          {/* Experience */}
-          <ResumeSection title="Work Experience">
-            <div className="space-y-6">
-              {template.experience.map((exp, i) => (
-                <div key={i}>
-                  <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 mb-2">
-                    <div>
-                      <span className="font-bold text-text-primary">{exp.title}</span>
-                      <span className="text-text-secondary"> · {exp.company}</span>
-                    </div>
-                    <span className="text-xs text-text-secondary bg-background px-2 py-0.5 rounded border border-border">{exp.duration}</span>
-                  </div>
-                  <ul className="space-y-1.5">
-                    {exp.bullets.map((b, j) => (
-                      <li key={j} className="flex gap-2 text-sm text-text-primary">
-                        <ChevronRight className="w-4 h-4 text-accent flex-shrink-0 mt-0.5" />
-                        <span>{b}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              ))}
+          {/* Formatted Resume Preview Document */}
+          <div className="bg-surface border border-border rounded-2xl p-6 md:p-10 shadow-xl space-y-7">
+            {/* Candidate Header */}
+            <div className="text-center border-b border-border pb-6">
+              <h1 className="text-2xl md:text-3xl font-extrabold text-text-primary tracking-tight">
+                {template.fullName?.trim() || fullName.trim() || "[YOUR NAME]"}
+              </h1>
+              <p className="text-accent font-semibold text-sm mt-1">
+                {template.targetRole}
+              </p>
+              <p className="text-text-muted text-xs mt-1.5">
+                {template.contactInfo?.trim() || contactInfo.trim() || "email@example.com | +91 98765 43210 | Bengaluru, India | linkedin.com/in/profile"}
+              </p>
             </div>
-          </ResumeSection>
 
-          {/* Skills */}
-          <ResumeSection title="Skills">
-            <div className="space-y-3">
-              {[
-                { label: "Core Skills", items: template.skills.core, color: "bg-accent/10 text-accent border-accent/20" },
-                { label: "Tools & Platforms", items: template.skills.tools, color: "bg-blue-500/10 text-blue-400 border-blue-500/20" },
-                { label: "Soft Skills", items: template.skills.soft, color: "bg-purple-500/10 text-purple-400 border-purple-500/20" },
-              ].map((s) => (
-                <div key={s.label} className="flex flex-wrap items-center gap-2">
-                  <span className="text-xs font-semibold text-text-secondary w-28 flex-shrink-0">{s.label}:</span>
-                  {s.items.map((skill) => (
-                    <span key={skill} className={`px-2.5 py-0.5 text-xs font-medium rounded-full border ${s.color}`}>{skill}</span>
+            {/* Section: Professional Summary */}
+            <div>
+              <h3 className="text-xs font-bold text-accent uppercase tracking-wider mb-2 border-b border-border pb-1">
+                Professional Summary
+              </h3>
+              <p className="text-text-primary text-sm leading-relaxed">
+                {template.summary}
+              </p>
+            </div>
+
+            {/* Section: Work Experience */}
+            <div>
+              <h3 className="text-xs font-bold text-accent uppercase tracking-wider mb-4 border-b border-border pb-1">
+                Work Experience
+              </h3>
+              <div className="space-y-5">
+                {template.experience.map((exp, i) => (
+                  <div key={i} className="space-y-1.5">
+                    <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1">
+                      <div>
+                        <span className="font-bold text-text-primary text-sm">
+                          {exp.title}
+                        </span>
+                        <span className="text-text-secondary text-sm">
+                          {" "}— {exp.company}
+                        </span>
+                      </div>
+                      <span className="text-xs font-medium text-text-muted">
+                        {exp.duration}
+                      </span>
+                    </div>
+                    <ul className="space-y-1.5 pt-1">
+                      {exp.bullets.map((b, j) => (
+                        <li key={j} className="flex gap-2 text-sm text-text-primary leading-relaxed">
+                          <ChevronRight className="w-4 h-4 text-accent flex-shrink-0 mt-0.5" />
+                          <span>{b}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Section: Key Projects (if present) */}
+            {template.projects && template.projects.length > 0 && (
+              <div>
+                <h3 className="text-xs font-bold text-accent uppercase tracking-wider mb-3 border-b border-border pb-1">
+                  Key Projects & Technical Initiatives
+                </h3>
+                <div className="space-y-4">
+                  {template.projects.map((proj, i) => (
+                    <div key={i} className="space-y-1">
+                      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between">
+                        <span className="font-bold text-text-primary text-sm">
+                          {proj.name}
+                        </span>
+                        {proj.technologies && (
+                          <span className="text-xs font-medium text-text-muted">
+                            {proj.technologies}
+                          </span>
+                        )}
+                      </div>
+                      <ul className="space-y-1">
+                        {proj.bullets.map((b, j) => (
+                          <li key={j} className="flex gap-2 text-sm text-text-primary leading-relaxed">
+                            <ChevronRight className="w-4 h-4 text-accent flex-shrink-0 mt-0.5" />
+                            <span>{b}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
                   ))}
                 </div>
-              ))}
-            </div>
-          </ResumeSection>
-
-          {/* Education */}
-          <ResumeSection title="Education">
-            {template.education.map((e, i) => (
-              <div key={i} className="flex flex-col sm:flex-row sm:justify-between gap-1 text-sm">
-                <span className="font-semibold text-text-primary">{e.degree} · {e.institution}</span>
-                <span className="text-text-secondary">{e.year}</span>
               </div>
-            ))}
-          </ResumeSection>
+            )}
 
-          {/* ATS Keywords */}
-          <ResumeSection title="🎯 Top ATS Keywords for This Role">
-            <p className="text-xs text-text-secondary mb-3">Include these exact keywords in your resume to pass ATS filters for {template.targetRole} roles.</p>
-            <div className="flex flex-wrap gap-2">
-              {template.atsKeywords.map((kw) => (
-                <span key={kw} className="px-3 py-1 text-xs font-semibold bg-green-500/10 text-green-400 border border-green-500/20 rounded-full">{kw}</span>
-              ))}
-            </div>
-          </ResumeSection>
-
-          {/* Tips */}
-          <ResumeSection title={`💡 ${template.targetRole} Resume Tips`}>
-            <ul className="space-y-2">
-              {template.tipsForThisRole.map((tip, i) => (
-                <li key={i} className="flex gap-2 text-sm text-text-primary">
-                  <span className="text-accent font-bold flex-shrink-0">{i + 1}.</span>
-                  <span>{tip}</span>
-                </li>
-              ))}
-            </ul>
-          </ResumeSection>
-
-          {/* CTA after result */}
-          <div className="bg-surface border border-border rounded-xl p-6 flex flex-col sm:flex-row items-center gap-4 justify-between">
+            {/* Section: Skills & Competencies */}
             <div>
-              <p className="font-bold text-text-primary">Next step: check your ATS score</p>
-              <p className="text-sm text-text-secondary">Paste this resume + a job description to get your exact ATS match score and missing keywords — free.</p>
+              <h3 className="text-xs font-bold text-accent uppercase tracking-wider mb-3 border-b border-border pb-1">
+                Core Competencies & Tools
+              </h3>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+                <div className="p-3 bg-background rounded-xl border border-border">
+                  <p className="font-bold text-text-primary mb-1.5">Domain Hard Skills</p>
+                  <p className="text-text-secondary leading-relaxed">
+                    {template.skills.core.join(" • ")}
+                  </p>
+                </div>
+                <div className="p-3 bg-background rounded-xl border border-border">
+                  <p className="font-bold text-text-primary mb-1.5">Software & Platforms</p>
+                  <p className="text-text-secondary leading-relaxed">
+                    {template.skills.tools.join(" • ")}
+                  </p>
+                </div>
+                <div className="p-3 bg-background rounded-xl border border-border">
+                  <p className="font-bold text-text-primary mb-1.5">Leadership & Workflow</p>
+                  <p className="text-text-secondary leading-relaxed">
+                    {template.skills.soft.join(" • ")}
+                  </p>
+                </div>
+              </div>
             </div>
-            <a
-              href="/free-ats-resume-checker"
-              className="flex-shrink-0 flex items-center gap-2 px-6 py-3 bg-accent text-white font-bold rounded-xl hover:bg-accent/90 transition-colors text-sm"
-            >
-              Check ATS Score Free <ArrowRight className="w-4 h-4" />
-            </a>
+
+            {/* Section: Education */}
+            <div>
+              <h3 className="text-xs font-bold text-accent uppercase tracking-wider mb-2 border-b border-border pb-1">
+                Education & Credentials
+              </h3>
+              <div className="space-y-1.5">
+                {template.education.map((edu, i) => (
+                  <div key={i} className="flex flex-col sm:flex-row sm:items-center sm:justify-between text-sm">
+                    <span className="font-semibold text-text-primary">
+                      {edu.degree} — <span className="text-text-secondary font-normal">{edu.institution}</span>
+                    </span>
+                    <span className="text-xs text-text-muted">{edu.year}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Recruiter Strategy Tips & ATS Keywords */}
+            <div className="bg-background border border-border rounded-xl p-5 space-y-4">
+              <div>
+                <p className="text-xs font-bold text-text-primary uppercase tracking-wider mb-2">
+                  Targeted ATS Keywords Embedded:
+                </p>
+                <div className="flex flex-wrap gap-1.5">
+                  {template.atsKeywords.map((kw, i) => (
+                    <span
+                      key={i}
+                      className="px-2.5 py-1 text-xs bg-surface border border-border text-text-primary rounded-lg font-medium"
+                    >
+                      {kw}
+                    </span>
+                  ))}
+                </div>
+              </div>
+
+              <div>
+                <p className="text-xs font-bold text-text-primary uppercase tracking-wider mb-2">
+                  Hiring Manager Recommendations for {template.targetRole}:
+                </p>
+                <ul className="space-y-1 text-xs text-text-secondary">
+                  {template.tipsForThisRole.map((tip, i) => (
+                    <li key={i} className="flex items-start gap-1.5">
+                      <span className="text-accent font-bold">•</span>
+                      <span>{tip}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+
+            {/* Bottom Builder CTA */}
+            <div className="pt-4 flex flex-col sm:flex-row items-center justify-between gap-4 border-t border-border">
+              <button
+                onClick={() => {
+                  window.scrollTo({ top: 0, behavior: "smooth" });
+                }}
+                className="flex items-center gap-1.5 text-xs font-semibold text-text-muted hover:text-text-primary transition-colors"
+              >
+                <RotateCcw className="w-3.5 h-3.5" /> Edit details & regenerate
+              </button>
+              <button
+                onClick={handleTransferToBuilder}
+                className="w-full sm:w-auto flex items-center justify-center gap-2 px-6 py-3 bg-accent text-white font-bold rounded-xl hover:bg-accent/90 transition-all shadow-lg shadow-accent/20 text-sm"
+              >
+                Open in Full Interactive Builder <ArrowRight className="w-4 h-4" />
+              </button>
+            </div>
           </div>
         </div>
       )}
     </section>
-  );
-}
-
-function ResumeSection({ title, children }: { title: string; children: React.ReactNode }) {
-  return (
-    <div className="bg-surface border border-border rounded-xl p-6">
-      <h3 className="text-base font-bold text-text-primary mb-4 pb-3 border-b border-border">{title}</h3>
-      {children}
-    </div>
   );
 }
