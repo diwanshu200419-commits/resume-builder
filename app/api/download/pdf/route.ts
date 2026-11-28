@@ -38,7 +38,7 @@ export async function POST(request: NextRequest) {
     const firstName = name.split(" ")[0] || "VayloAI";
     const filename = `${firstName}-${title.replace(/\s+/g, "-")}-Resume.pdf`;
 
-    const isWatermarked = profile?.plan !== "pro" && profile?.plan !== "enterprise";
+    const isWatermarked = !profile?.plan || profile.plan === "free";
 
     let buffer: Buffer;
     if (type === "cover-letter") {

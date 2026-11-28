@@ -21,12 +21,22 @@ const SECTION_HEADERS = [
   "summary",
   "objective",
   "work experience",
+  "professional experience",
   "experience",
+  "employment history",
   "employment",
   "education",
+  "education & credentials",
   "skills",
   "technical skills",
+  "core competencies",
+  "areas of expertise",
+  "core skills & technologies",
+  "core competencies & technical skills",
+  "key projects",
   "projects",
+  "key projects & initiatives",
+  "key projects & technical initiatives",
   "certifications",
   "awards",
   "publications",
@@ -35,6 +45,8 @@ const SECTION_HEADERS = [
   "volunteer",
   "references",
   "contact",
+  "ats keywords",
+  "ats keywords & competency tags",
 ];
 
 function isSectionHeader(line: string): boolean {
@@ -70,9 +82,18 @@ const styles = StyleSheet.create({
     marginBottom: 2,
   },
   tagline: {
-    fontSize: 9,
-    color: "#555",
+    fontSize: 10,
+    fontFamily: "Helvetica-Bold",
+    color: "#334155",
     letterSpacing: 0.5,
+    marginTop: 2,
+    textTransform: "uppercase",
+  },
+  contactLine: {
+    fontSize: 8.5,
+    color: "#64748b",
+    marginTop: 3,
+    letterSpacing: 0.2,
   },
   sectionHeader: {
     fontSize: 11,
@@ -125,21 +146,39 @@ function ResumeDocument({ content, candidateName, jobTitle, isWatermarked = fals
   isWatermarked?: boolean;
 }) {
   const sanitized = sanitizeResumeContent(content);
-  const lines = sanitized.split("\n").filter(Boolean);
+  let rawLines = sanitized.split("\n").map((l) => l.trim()).filter(Boolean);
+
+  // Avoid duplicating candidate name and title if already present in body
+  let contactLine = "";
+  if (rawLines.length > 0 && rawLines[0].toLowerCase() === candidateName.toLowerCase()) {
+    rawLines.shift();
+  }
+  if (rawLines.length > 0 && rawLines[0].toLowerCase() === jobTitle.toLowerCase()) {
+    rawLines.shift();
+  }
+  // Check if next line is contact line
+  if (
+    rawLines.length > 0 &&
+    (rawLines[0].includes("@") || rawLines[0].includes("|") || /[\d+]{7,}/.test(rawLines[0])) &&
+    !isSectionHeader(rawLines[0])
+  ) {
+    contactLine = rawLines.shift()!;
+  }
 
   return (
     <Document>
       <Page size="A4" style={styles.page}>
         {/* Header */}
         <View style={styles.header}>
-          <Text style={styles.name}>{candidateName}</Text>
-          <Text style={styles.tagline}>
-            {jobTitle} — Prepared by VayloAI
-          </Text>
+          <Text style={styles.name}>{candidateName.toUpperCase()}</Text>
+          <Text style={styles.tagline}>{jobTitle}</Text>
+          {contactLine ? (
+            <Text style={styles.contactLine}>{contactLine}</Text>
+          ) : null}
         </View>
 
         {/* Body lines */}
-        {lines.map((line, i) => {
+        {rawLines.map((line, i) => {
           if (isSectionHeader(line)) {
             return (
               <Text key={i} style={styles.sectionHeader}>
@@ -156,6 +195,10 @@ function ResumeDocument({ content, candidateName, jobTitle, isWatermarked = fals
           }
           return (
             <Text key={i} style={styles.body}>
+              {line}
+            </Text>
+          );
+        })}
               {line}
             </Text>
           );

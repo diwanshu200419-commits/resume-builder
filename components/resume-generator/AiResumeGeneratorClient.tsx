@@ -23,6 +23,8 @@ import {
   SlidersHorizontal,
   Download,
   RotateCcw,
+  FileDown,
+  Printer,
 } from "lucide-react";
 import type { ResumeTemplate } from "@/app/api/ai/generate-resume-by-role/route";
 import type { ResumeData } from "@/lib/resume/draft-sync";
@@ -64,6 +66,7 @@ export function AiResumeGeneratorClient({ popularRoles }: Props) {
   const [loadingStep, setLoadingStep] = useState(0);
   const [error, setError] = useState("");
   const [copied, setCopied] = useState(false);
+  const [downloadingPdf, setDownloadingPdf] = useState(false);
   const [transferredToBuilder, setTransferredToBuilder] = useState(false);
   const resultRef = useRef<HTMLDivElement>(null);
 
@@ -204,6 +207,52 @@ export function AiResumeGeneratorClient({ popularRoles }: Props) {
     URL.revokeObjectURL(url);
   }
 
+  // 1-Click Server-Generated Vector PDF Download
+  async function handleDownloadPDF() {
+    if (!template) return;
+    setDownloadingPdf(true);
+    try {
+      const content = formatTemplateAsText(template);
+      const candidateName = template.fullName?.trim() || fullName.trim() || "Candidate";
+      const jobTitle = template.targetRole || role || "Professional";
+
+      const res = await fetch("/api/download/pdf", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          content,
+          candidateName,
+          jobTitle,
+        }),
+      });
+
+      if (!res.ok) {
+        throw new Error("PDF generation service returned non-200 status");
+      }
+
+      const blob = await res.blob();
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      const firstName = candidateName.split(" ")[0] || "VayloAI";
+      a.download = `${firstName}-${jobTitle.replace(/\s+/g, "-")}-Resume.pdf`;
+      document.body.appendChild(a);
+      a.click();
+      window.URL.revokeObjectURL(url);
+      document.body.removeChild(a);
+    } catch (err) {
+      console.warn("Direct PDF download failed, falling back to print view:", err);
+      window.print();
+    } finally {
+      setDownloadingPdf(false);
+    }
+  }
+
+  // Browser Print / Save as PDF
+  function handlePrint() {
+    window.print();
+  }
+
   // Transfer generated resume directly into the interactive /builder
   function handleTransferToBuilder() {
     if (!template) return;
@@ -216,6 +265,19 @@ export function AiResumeGeneratorClient({ popularRoles }: Props) {
         duration: exp.duration,
         bullets: exp.bullets.map((b) => `- ${b}`).join("\n"),
       }));
+
+      // Map projects into experiences so they are preserved and editable in the builder
+      if (template.projects && template.projects.length > 0) {
+        template.projects.forEach((proj, idx) => {
+          builderExperiences.push({
+            id: `proj-${Date.now()}-${idx}`,
+            company: proj.technologies ? `Project (${proj.technologies})` : "Key Project",
+            role: proj.name,
+            duration: "Key Initiative",
+            bullets: proj.bullets.map((b) => `- ${b}`).join("\n"),
+          });
+        });
+      }
 
       const builderEducations = template.education.map((edu, i) => ({
         id: `edu-${Date.now()}-${i}`,
@@ -230,16 +292,33 @@ export function AiResumeGeneratorClient({ popularRoles }: Props) {
         ...template.skills.soft,
       ].join(", ");
 
+      // Extract real contact details from user input
+      let parsedEmail = "candidate@example.com";
+      let parsedPhone = "+91 98765 43210";
+      let parsedLocation = "India";
+
+      const rawContact = template.contactInfo || contactInfo || "";
+      if (rawContact) {
+        const parts = rawContact.split(/[|•,]+/).map((s) => s.trim()).filter(Boolean);
+        for (const part of parts) {
+          if (part.includes("@")) {
+            parsedEmail = part;
+          } else if (/[\d+]{7,}/.test(part.replace(/\s+/g, ""))) {
+            parsedPhone = part;
+          } else if (part.length > 2 && !parsedLocation || parsedLocation === "India") {
+            parsedLocation = part;
+          }
+        }
+      }
+
       const resumeDraft: ResumeData = {
         template: "Minimalist",
         personal: {
-          name: template.fullName?.trim() || "Candidate Name",
+          name: template.fullName?.trim() || fullName.trim() || "Candidate Name",
           title: template.targetRole,
-          email: template.contactInfo?.includes("@")
-            ? template.contactInfo.split("|")[0]?.trim() || "candidate@example.com"
-            : "candidate@example.com",
-          phone: "+91 98765 43210",
-          location: "India",
+          email: parsedEmail,
+          phone: parsedPhone,
+          location: parsedLocation,
           summary: template.summary,
         },
         experiences: builderExperiences,
@@ -518,17 +597,47 @@ export function AiResumeGeneratorClient({ popularRoles }: Props) {
       {template && !loading && (
         <div ref={resultRef} className="mt-10 space-y-6">
           {/* Top Success Bar & Actions */}
-          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 bg-accent/10 border border-accent/30 rounded-2xl p-5 shadow-sm">
+          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 bg-accent/10 border border-accent/30 rounded-2xl p-5 shadow-sm print:hidden">
             <div>
               <p className="text-accent font-bold text-lg flex items-center gap-2">
                 <Check className="w-5 h-5 text-green-400" />
                 {template.targetRole} Resume — Ready to Apply
               </p>
               <p className="text-text-secondary text-xs mt-1">
-                Written with authentic, human-friendly phrasing and calibrated for ATS scanners.
+                Written with authentic, Claude-grade articulate phrasing and 100% ATS-optimized single-column formatting.
               </p>
             </div>
             <div className="flex flex-wrap gap-2.5 flex-shrink-0">
+              <button
+                onClick={handleDownloadPDF}
+                disabled={downloadingPdf}
+                className="flex items-center gap-1.5 px-4 py-2 bg-accent text-white rounded-xl text-xs font-bold hover:bg-accent/90 transition-all shadow-md shadow-accent/20 disabled:opacity-50"
+                title="Download ATS-ready vector PDF directly"
+              >
+                {downloadingPdf ? (
+                  <>
+                    <Loader2 className="w-3.5 h-3.5 animate-spin" /> Generating PDF...
+                  </>
+                ) : (
+                  <>
+                    <FileDown className="w-3.5 h-3.5" /> Download PDF
+                  </>
+                )}
+              </button>
+              <button
+                onClick={handlePrint}
+                className="flex items-center gap-1.5 px-3.5 py-2 border border-border rounded-xl text-xs font-semibold text-text-primary bg-surface hover:border-accent hover:text-accent transition-colors"
+                title="Print or Save as PDF via browser"
+              >
+                <Printer className="w-3.5 h-3.5" /> Print / Save PDF
+              </button>
+              <button
+                onClick={handleTransferToBuilder}
+                className="flex items-center gap-1.5 px-3.5 py-2 border border-accent/40 rounded-xl text-xs font-semibold text-accent bg-accent/10 hover:bg-accent/20 transition-colors"
+                title="Edit each section in full interactive builder"
+              >
+                Open in Full Builder <ArrowRight className="w-3.5 h-3.5" />
+              </button>
               <button
                 onClick={handleCopy}
                 className="flex items-center gap-1.5 px-3.5 py-2 border border-border rounded-xl text-xs font-semibold text-text-primary bg-surface hover:border-accent hover:text-accent transition-colors"
@@ -551,66 +660,81 @@ export function AiResumeGeneratorClient({ popularRoles }: Props) {
               >
                 <Download className="w-3.5 h-3.5" /> Plain Text (.txt)
               </button>
-              <button
-                onClick={handleTransferToBuilder}
-                className="flex items-center gap-1.5 px-4 py-2 bg-accent text-white rounded-xl text-xs font-bold hover:bg-accent/90 transition-all shadow-md shadow-accent/20"
-                title="Edit each section and download as PDF/DOCX"
-              >
-                Open in Full Builder <ArrowRight className="w-3.5 h-3.5" />
-              </button>
             </div>
           </div>
 
-          {/* Formatted Resume Preview Document */}
-          <div className="bg-surface border border-border rounded-2xl p-6 md:p-10 shadow-xl space-y-7">
+          {/* Formatted Claude-Grade ATS Paper Document */}
+          <div
+            id="resume-paper-document"
+            className="bg-white text-gray-900 border border-gray-200/90 rounded-2xl shadow-2xl p-7 sm:p-12 max-w-[850px] mx-auto font-sans space-y-6 print:shadow-none print:border-none print:p-0 print:m-0 print:max-w-none print:text-black"
+          >
             {/* Candidate Header */}
-            <div className="text-center border-b border-border pb-6">
-              <h1 className="text-2xl md:text-3xl font-extrabold text-text-primary tracking-tight">
-                {template.fullName?.trim() || fullName.trim() || "[YOUR NAME]"}
+            <div className="text-center pb-4 border-b-2 border-gray-900">
+              <h1 className="text-2xl sm:text-3xl font-extrabold text-gray-950 tracking-tight uppercase">
+                {template.fullName?.trim() || fullName.trim() || "CANDIDATE NAME"}
               </h1>
-              <p className="text-accent font-semibold text-sm mt-1">
+              <p className="text-sm font-bold text-gray-700 tracking-wider uppercase mt-1">
                 {template.targetRole}
               </p>
-              <p className="text-text-muted text-xs mt-1.5">
-                {template.contactInfo?.trim() || contactInfo.trim() || "email@example.com | +91 98765 43210 | Bengaluru, India | linkedin.com/in/profile"}
+              <p className="text-xs text-gray-600 mt-2 flex flex-wrap items-center justify-center gap-x-2 gap-y-1">
+                {template.contactInfo?.trim() ||
+                  contactInfo.trim() ||
+                  "email@example.com • +91 98765 43210 • City, India • linkedin.com/in/profile"}
               </p>
             </div>
 
             {/* Section: Professional Summary */}
-            <div>
-              <h3 className="text-xs font-bold text-accent uppercase tracking-wider mb-2 border-b border-border pb-1">
+            <div className="space-y-1.5">
+              <h2 className="text-xs font-bold text-gray-950 uppercase tracking-widest border-b border-gray-300 pb-1">
                 Professional Summary
-              </h3>
-              <p className="text-text-primary text-sm leading-relaxed">
+              </h2>
+              <p className="text-xs sm:text-sm text-gray-800 leading-relaxed text-justify">
                 {template.summary}
               </p>
             </div>
 
-            {/* Section: Work Experience */}
-            <div>
-              <h3 className="text-xs font-bold text-accent uppercase tracking-wider mb-4 border-b border-border pb-1">
-                Work Experience
-              </h3>
-              <div className="space-y-5">
+            {/* Section: Core Competencies & Technical Skills */}
+            <div className="space-y-1.5">
+              <h2 className="text-xs font-bold text-gray-950 uppercase tracking-widest border-b border-gray-300 pb-1">
+                Core Competencies & Technical Skills
+              </h2>
+              <div className="space-y-1 text-xs sm:text-sm text-gray-800">
+                <p>
+                  <strong className="text-gray-950 font-semibold">Core Domain Skills:</strong>{" "}
+                  {template.skills.core.join(" • ")}
+                </p>
+                <p>
+                  <strong className="text-gray-950 font-semibold">Tools, Frameworks & Platforms:</strong>{" "}
+                  {template.skills.tools.join(" • ")}
+                </p>
+                <p>
+                  <strong className="text-gray-950 font-semibold">Professional Competencies:</strong>{" "}
+                  {template.skills.soft.join(" • ")}
+                </p>
+              </div>
+            </div>
+
+            {/* Section: Professional Experience */}
+            <div className="space-y-3">
+              <h2 className="text-xs font-bold text-gray-950 uppercase tracking-widest border-b border-gray-300 pb-1">
+                Professional Experience
+              </h2>
+              <div className="space-y-4">
                 {template.experience.map((exp, i) => (
-                  <div key={i} className="space-y-1.5">
-                    <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1">
+                  <div key={i} className="space-y-1">
+                    <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between text-xs sm:text-sm">
                       <div>
-                        <span className="font-bold text-text-primary text-sm">
-                          {exp.title}
-                        </span>
-                        <span className="text-text-secondary text-sm">
-                          {" "}— {exp.company}
-                        </span>
+                        <span className="font-bold text-gray-950">{exp.title}</span>
+                        <span className="text-gray-700 font-semibold"> — {exp.company}</span>
                       </div>
-                      <span className="text-xs font-medium text-text-muted">
+                      <span className="text-xs font-semibold text-gray-600 sm:text-right">
                         {exp.duration}
                       </span>
                     </div>
-                    <ul className="space-y-1.5 pt-1">
+                    <ul className="space-y-1 pt-0.5">
                       {exp.bullets.map((b, j) => (
-                        <li key={j} className="flex gap-2 text-sm text-text-primary leading-relaxed">
-                          <ChevronRight className="w-4 h-4 text-accent flex-shrink-0 mt-0.5" />
+                        <li key={j} className="flex gap-2 text-xs sm:text-sm text-gray-800 leading-relaxed">
+                          <span className="text-gray-950 font-bold select-none">•</span>
                           <span>{b}</span>
                         </li>
                       ))}
@@ -622,27 +746,25 @@ export function AiResumeGeneratorClient({ popularRoles }: Props) {
 
             {/* Section: Key Projects (if present) */}
             {template.projects && template.projects.length > 0 && (
-              <div>
-                <h3 className="text-xs font-bold text-accent uppercase tracking-wider mb-3 border-b border-border pb-1">
+              <div className="space-y-2.5">
+                <h2 className="text-xs font-bold text-gray-950 uppercase tracking-widest border-b border-gray-300 pb-1">
                   Key Projects & Technical Initiatives
-                </h3>
-                <div className="space-y-4">
+                </h2>
+                <div className="space-y-3">
                   {template.projects.map((proj, i) => (
                     <div key={i} className="space-y-1">
-                      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between">
-                        <span className="font-bold text-text-primary text-sm">
-                          {proj.name}
-                        </span>
+                      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between text-xs sm:text-sm">
+                        <span className="font-bold text-gray-950">{proj.name}</span>
                         {proj.technologies && (
-                          <span className="text-xs font-medium text-text-muted">
-                            {proj.technologies}
+                          <span className="text-xs font-medium text-gray-600 italic">
+                            Technologies: {proj.technologies}
                           </span>
                         )}
                       </div>
                       <ul className="space-y-1">
                         {proj.bullets.map((b, j) => (
-                          <li key={j} className="flex gap-2 text-sm text-text-primary leading-relaxed">
-                            <ChevronRight className="w-4 h-4 text-accent flex-shrink-0 mt-0.5" />
+                          <li key={j} className="flex gap-2 text-xs sm:text-sm text-gray-800 leading-relaxed">
+                            <span className="text-gray-950 font-bold select-none">•</span>
                             <span>{b}</span>
                           </li>
                         ))}
@@ -653,96 +775,86 @@ export function AiResumeGeneratorClient({ popularRoles }: Props) {
               </div>
             )}
 
-            {/* Section: Skills & Competencies */}
-            <div>
-              <h3 className="text-xs font-bold text-accent uppercase tracking-wider mb-3 border-b border-border pb-1">
-                Core Competencies & Tools
-              </h3>
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
-                <div className="p-3 bg-background rounded-xl border border-border">
-                  <p className="font-bold text-text-primary mb-1.5">Domain Hard Skills</p>
-                  <p className="text-text-secondary leading-relaxed">
-                    {template.skills.core.join(" • ")}
-                  </p>
-                </div>
-                <div className="p-3 bg-background rounded-xl border border-border">
-                  <p className="font-bold text-text-primary mb-1.5">Software & Platforms</p>
-                  <p className="text-text-secondary leading-relaxed">
-                    {template.skills.tools.join(" • ")}
-                  </p>
-                </div>
-                <div className="p-3 bg-background rounded-xl border border-border">
-                  <p className="font-bold text-text-primary mb-1.5">Leadership & Workflow</p>
-                  <p className="text-text-secondary leading-relaxed">
-                    {template.skills.soft.join(" • ")}
-                  </p>
-                </div>
-              </div>
-            </div>
-
-            {/* Section: Education */}
-            <div>
-              <h3 className="text-xs font-bold text-accent uppercase tracking-wider mb-2 border-b border-border pb-1">
+            {/* Section: Education & Credentials */}
+            <div className="space-y-2">
+              <h2 className="text-xs font-bold text-gray-950 uppercase tracking-widest border-b border-gray-300 pb-1">
                 Education & Credentials
-              </h3>
+              </h2>
               <div className="space-y-1.5">
                 {template.education.map((edu, i) => (
-                  <div key={i} className="flex flex-col sm:flex-row sm:items-center sm:justify-between text-sm">
-                    <span className="font-semibold text-text-primary">
-                      {edu.degree} — <span className="text-text-secondary font-normal">{edu.institution}</span>
+                  <div key={i} className="flex flex-col sm:flex-row sm:items-center sm:justify-between text-xs sm:text-sm">
+                    <span className="font-semibold text-gray-950">
+                      {edu.degree} — <span className="text-gray-700 font-normal">{edu.institution}</span>
                     </span>
-                    <span className="text-xs text-text-muted">{edu.year}</span>
+                    <span className="text-xs font-semibold text-gray-600">{edu.year}</span>
                   </div>
                 ))}
               </div>
             </div>
+          </div>
 
-            {/* Recruiter Strategy Tips & ATS Keywords */}
-            <div className="bg-background border border-border rounded-xl p-5 space-y-4">
-              <div>
-                <p className="text-xs font-bold text-text-primary uppercase tracking-wider mb-2">
-                  Targeted ATS Keywords Embedded:
-                </p>
-                <div className="flex flex-wrap gap-1.5">
-                  {template.atsKeywords.map((kw, i) => (
-                    <span
-                      key={i}
-                      className="px-2.5 py-1 text-xs bg-surface border border-border text-text-primary rounded-lg font-medium"
-                    >
-                      {kw}
-                    </span>
-                  ))}
-                </div>
-              </div>
-
-              <div>
-                <p className="text-xs font-bold text-text-primary uppercase tracking-wider mb-2">
-                  Hiring Manager Recommendations for {template.targetRole}:
-                </p>
-                <ul className="space-y-1 text-xs text-text-secondary">
-                  {template.tipsForThisRole.map((tip, i) => (
-                    <li key={i} className="flex items-start gap-1.5">
-                      <span className="text-accent font-bold">•</span>
-                      <span>{tip}</span>
-                    </li>
-                  ))}
-                </ul>
+          {/* Recruiter Strategy Tips & ATS Keywords */}
+          <div className="bg-surface border border-border rounded-2xl p-6 md:p-8 space-y-4 print:hidden">
+            <div>
+              <p className="text-xs font-bold text-text-primary uppercase tracking-wider mb-2">
+                Targeted ATS Keywords Embedded:
+              </p>
+              <div className="flex flex-wrap gap-1.5">
+                {template.atsKeywords.map((kw, i) => (
+                  <span
+                    key={i}
+                    className="px-2.5 py-1 text-xs bg-background border border-border text-text-primary rounded-lg font-medium"
+                  >
+                    {kw}
+                  </span>
+                ))}
               </div>
             </div>
 
-            {/* Bottom Builder CTA */}
-            <div className="pt-4 flex flex-col sm:flex-row items-center justify-between gap-4 border-t border-border">
+            <div>
+              <p className="text-xs font-bold text-text-primary uppercase tracking-wider mb-2">
+                Hiring Manager Recommendations for {template.targetRole}:
+              </p>
+              <ul className="space-y-1 text-xs text-text-secondary">
+                {template.tipsForThisRole.map((tip, i) => (
+                  <li key={i} className="flex items-start gap-1.5">
+                    <span className="text-accent font-bold">•</span>
+                    <span>{tip}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+
+          {/* Bottom Builder & Download CTA */}
+          <div className="pt-4 flex flex-col sm:flex-row items-center justify-between gap-4 border-t border-border print:hidden">
+            <button
+              onClick={() => {
+                window.scrollTo({ top: 0, behavior: "smooth" });
+              }}
+              className="flex items-center gap-1.5 text-xs font-semibold text-text-muted hover:text-text-primary transition-colors"
+            >
+              <RotateCcw className="w-3.5 h-3.5" /> Edit details & regenerate
+            </button>
+            <div className="flex flex-wrap gap-3 w-full sm:w-auto">
               <button
-                onClick={() => {
-                  window.scrollTo({ top: 0, behavior: "smooth" });
-                }}
-                className="flex items-center gap-1.5 text-xs font-semibold text-text-muted hover:text-text-primary transition-colors"
+                onClick={handleDownloadPDF}
+                disabled={downloadingPdf}
+                className="flex-1 sm:flex-none flex items-center justify-center gap-2 px-5 py-3 bg-surface border border-border font-bold rounded-xl text-text-primary hover:border-accent hover:text-accent transition-all text-xs"
               >
-                <RotateCcw className="w-3.5 h-3.5" /> Edit details & regenerate
+                {downloadingPdf ? (
+                  <>
+                    <Loader2 className="w-4 h-4 animate-spin" /> Generating...
+                  </>
+                ) : (
+                  <>
+                    <FileDown className="w-4 h-4" /> Download PDF
+                  </>
+                )}
               </button>
               <button
                 onClick={handleTransferToBuilder}
-                className="w-full sm:w-auto flex items-center justify-center gap-2 px-6 py-3 bg-accent text-white font-bold rounded-xl hover:bg-accent/90 transition-all shadow-lg shadow-accent/20 text-sm"
+                className="flex-1 sm:flex-none flex items-center justify-center gap-2 px-6 py-3 bg-accent text-white font-bold rounded-xl hover:bg-accent/90 transition-all shadow-lg shadow-accent/20 text-xs sm:text-sm"
               >
                 Open in Full Interactive Builder <ArrowRight className="w-4 h-4" />
               </button>
@@ -750,6 +862,27 @@ export function AiResumeGeneratorClient({ popularRoles }: Props) {
           </div>
         </div>
       )}
+
+      {/* Global Print Styling for Clean 1-Click PDF Generation */}
+      <style jsx global>{`
+        @media print {
+          body {
+            background: #ffffff !important;
+            color: #000000 !important;
+          }
+          nav, footer, header, #generator form, .print\\:hidden {
+            display: none !important;
+          }
+          #resume-paper-document {
+            border: none !important;
+            box-shadow: none !important;
+            padding: 0 !important;
+            margin: 0 !important;
+            max-width: 100% !important;
+            width: 100% !important;
+          }
+        }
+      `}</style>
     </section>
   );
 }
