@@ -199,10 +199,6 @@ function ResumeDocument({ content, candidateName, jobTitle, isWatermarked = fals
             </Text>
           );
         })}
-              {line}
-            </Text>
-          );
-        })}
 
         {/* Conditional Free-Tier Watermark */}
         {isWatermarked && (

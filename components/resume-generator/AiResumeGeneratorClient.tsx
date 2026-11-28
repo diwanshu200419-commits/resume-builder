@@ -864,25 +864,29 @@ export function AiResumeGeneratorClient({ popularRoles }: Props) {
       )}
 
       {/* Global Print Styling for Clean 1-Click PDF Generation */}
-      <style jsx global>{`
-        @media print {
-          body {
-            background: #ffffff !important;
-            color: #000000 !important;
-          }
-          nav, footer, header, #generator form, .print\\:hidden {
-            display: none !important;
-          }
-          #resume-paper-document {
-            border: none !important;
-            box-shadow: none !important;
-            padding: 0 !important;
-            margin: 0 !important;
-            max-width: 100% !important;
-            width: 100% !important;
-          }
-        }
-      `}</style>
+      <style
+        dangerouslySetInnerHTML={{
+          __html: `
+            @media print {
+              body {
+                background: #ffffff !important;
+                color: #000000 !important;
+              }
+              nav, footer, header, #generator form, .print\\:hidden {
+                display: none !important;
+              }
+              #resume-paper-document {
+                border: none !important;
+                box-shadow: none !important;
+                padding: 0 !important;
+                margin: 0 !important;
+                max-width: 100% !important;
+                width: 100% !important;
+              }
+            }
+          `,
+        }}
+      />
     </section>
   );
 }
