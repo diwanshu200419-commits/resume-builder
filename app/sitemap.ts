@@ -55,25 +55,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "linkedin-profile-optimization-india-2026",        // high search volume India
   ];
 
-  // ── Tier 3: Role pages — expanded to top 15 high-volume roles ──────
-  const PHASE1_ROLE_SLUGS = [
-    "software-engineer",
-    "data-scientist",
-    "product-manager",
-    "frontend-developer",
-    "backend-developer",
-    "data-analyst",
-    "marketing-manager",
-    "hr-manager",
-    "business-analyst",
-    "ui-ux-designer",
-    "devops-engineer",
-    "financial-analyst",
-    "project-manager",
-    "cloud-architect",
-    "qa-automation-engineer",
-  ];
-
   // ── Build phase-1 blog URLs ──────────────────────────────────────
   const blogMapped = BLOG_POSTS
     .filter((post) => PHASE1_BLOG_SLUGS.includes(post.slug))
@@ -86,15 +67,13 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.85,
     }));
 
-  // ── Build phase-1 role URLs ──────────────────────────────────────
-  const roleMapped = PHASE1_ROLE_SLUGS
-    .filter((slug) => ROLE_PAGES_DATA[slug])
-    .map((slug) => ({
-      url: `${BASE_URL}/resume/${slug}`,
-      lastModified: LAST_UPDATED,
-      changeFrequency: "weekly" as const,
-      priority: 0.80,
-    }));
+  // ── Tier 3: Role & Degree Pages — all 21 high-volume search magnets ─
+  const roleMapped = Object.keys(ROLE_PAGES_DATA).map((slug) => ({
+    url: `${BASE_URL}/resume/${slug}`,
+    lastModified: LAST_UPDATED,
+    changeFrequency: "weekly" as const,
+    priority: 0.85,
+  }));
 
   // ── Core routes mapped ───────────────────────────────────────────
   const coreMapped = coreRoutes.map((r) => ({
