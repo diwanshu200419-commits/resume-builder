@@ -39,15 +39,21 @@ export default function AdminMfaVerifyPage() {
         const { data: factors, error: factorsError } = await supabase.auth.mfa.listFactors();
         if (factorsError) throw factorsError;
 
-        const allTotp = factors?.totp || [];
-        const totpFactor = allTotp.find((f: any) => f.status === "verified");
+        const allFactors = factors?.all || [];
+        const verifiedTotp =
+          (factors?.totp || []).find((f: any) => f.status === "verified") ||
+          allFactors.find((f: any) => f.factor_type === "totp" && f.status === "verified");
 
-        if (totpFactor) {
-          setFactorId(totpFactor.id);
+        if (verifiedTotp) {
+          setFactorId(verifiedTotp.id);
           setNeedsEnrollment(false);
         } else {
-          // Clean up stale unverified TOTP factors before generating a fresh enrollment QR
-          for (const stale of allTotp.filter((f: any) => f.status === "unverified")) {
+          // Unverified factors only appear in `factors.all` (never `factors.totp`).
+          // Unenroll every stale unverified TOTP factor so re-enrollment never collides on friendlyName.
+          const staleUnverified = allFactors.filter(
+            (f: any) => f.factor_type === "totp" && f.status === "unverified"
+          );
+          for (const stale of staleUnverified) {
             await supabase.auth.mfa.unenroll({ factorId: stale.id }).catch(() => null);
           }
 
@@ -56,6 +62,7 @@ export default function AdminMfaVerifyPage() {
           const { data: enrollData, error: enrollError } = await supabase.auth.mfa.enroll({
             factorType: "totp",
             issuer: "VayloAI Admin",
+            friendlyName: `VayloAI Admin ${Date.now()}`,
           });
 
           if (enrollError) throw enrollError;
