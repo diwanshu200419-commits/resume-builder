@@ -40,6 +40,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { path: "/interview-questions-and-answers", priority: 0.95, changeFreq: "weekly" },
     { path: "/blog",                       priority: 0.85, changeFreq: "daily" },
     { path: "/about",                      priority: 0.60, changeFreq: "monthly" },
+    { path: "/contact",                    priority: 0.60, changeFreq: "monthly" },
+    { path: "/privacy",                    priority: 0.50, changeFreq: "monthly" },
+    { path: "/terms",                      priority: 0.50, changeFreq: "monthly" },
   ];
 
   // ── Tier 2: Top blog posts — highest search intent / word count ──

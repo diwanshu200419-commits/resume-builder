@@ -1,5 +1,7 @@
 ﻿import type { Metadata } from "next";
 import Link from "next/link";
+import { Navbar } from "@/components/shared/Navbar";
+import { Footer } from "@/components/shared/Footer";
 import { ShieldCheck, Mail, ArrowLeft, RefreshCw, AlertCircle } from "lucide-react";
 
 const APP_URL = "https://www.vayloai.online";
@@ -24,10 +26,13 @@ export const metadata: Metadata = {
 
 export default function RefundPage() {
   return (
-    <div className="max-w-4xl mx-auto py-12 px-4 sm:px-6 lg:px-8 space-y-8 text-text-primary">
-      <Link href="/" className="inline-flex items-center gap-1.5 text-xs text-text-muted hover:text-text-primary transition-colors font-medium">
-        <ArrowLeft className="w-3.5 h-3.5" /> Back to Home
-      </Link>
+    <div className="min-h-screen bg-background flex flex-col">
+      <Navbar />
+      <main className="flex-1 pt-24 pb-16">
+        <div className="max-w-4xl mx-auto py-8 px-4 sm:px-6 lg:px-8 space-y-8 text-text-primary">
+          <Link href="/" className="inline-flex items-center gap-1.5 text-xs text-text-muted hover:text-text-primary transition-colors font-medium">
+            <ArrowLeft className="w-3.5 h-3.5" /> Back to Home
+          </Link>
 
       <div className="border-b border-border pb-6 space-y-2">
         <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight">Refund &amp; Cancellation Policy</h1>
@@ -103,10 +108,9 @@ export default function RefundPage() {
           </div>
         </section>
       </div>
-
-      <div className="pt-8 border-t border-border text-center text-xs text-text-muted">
-        <p>© {new Date().getFullYear()} VayloAI. All rights reserved.</p>
-      </div>
+        </div>
+      </main>
+      <Footer />
     </div>
   );
 }

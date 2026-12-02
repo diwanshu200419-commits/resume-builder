@@ -1,16 +1,18 @@
 ﻿import type { Metadata } from "next";
 import Link from "next/link";
-import { ShieldCheck, Mail, ArrowLeft, Lock, Database, Cpu } from "lucide-react";
+import { Navbar } from "@/components/shared/Navbar";
+import { Footer } from "@/components/shared/Footer";
+import { ShieldCheck, Mail, ArrowLeft, Lock, Database, Cpu, Cookie } from "lucide-react";
 
 const APP_URL = "https://www.vayloai.online";
 
 export const metadata: Metadata = {
   title: "Privacy Policy",
-  description: "Privacy policy detailing data collection, AI processing, storage, and protection on VayloAI.",
+  description: "Privacy policy detailing data collection, cookies, Google AdSense advertising, AI processing, storage, and protection on VayloAI.",
   alternates: { canonical: `${APP_URL}/privacy` },
   openGraph: {
     title: "Privacy Policy",
-    description: "Privacy policy detailing data collection, AI processing, storage, and protection on VayloAI.",
+    description: "Privacy policy detailing data collection, cookies, Google AdSense advertising, AI processing, storage, and protection on VayloAI.",
     url: `${APP_URL}/privacy`,
     siteName: "VayloAI",
     type: "website",
@@ -18,21 +20,24 @@ export const metadata: Metadata = {
   twitter: {
     card: "summary_large_image",
     title: "Privacy Policy",
-    description: "Privacy policy detailing data collection, AI processing, storage, and protection on VayloAI.",
+    description: "Privacy policy detailing data collection, cookies, Google AdSense advertising, AI processing, storage, and protection on VayloAI.",
   },
 };
 
 export default function PrivacyPage() {
   return (
-    <div className="max-w-4xl mx-auto py-12 px-4 sm:px-6 lg:px-8 space-y-8 text-text-primary">
-      <Link href="/" className="inline-flex items-center gap-1.5 text-xs text-text-muted hover:text-text-primary transition-colors font-medium">
-        <ArrowLeft className="w-3.5 h-3.5" /> Back to Home
-      </Link>
+    <div className="min-h-screen bg-background flex flex-col">
+      <Navbar />
+      <main className="flex-1 pt-24 pb-16">
+        <div className="max-w-4xl mx-auto py-8 px-4 sm:px-6 lg:px-8 space-y-8 text-text-primary">
+          <Link href="/" className="inline-flex items-center gap-1.5 text-xs text-text-muted hover:text-text-primary transition-colors font-medium">
+            <ArrowLeft className="w-3.5 h-3.5" /> Back to Home
+          </Link>
 
-      <div className="border-b border-border pb-6 space-y-2">
-        <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight">Privacy Policy</h1>
-        <p className="text-xs text-text-muted">Effective Date: July 1, 2026 | Last Updated: August 2026</p>
-      </div>
+          <div className="border-b border-border pb-6 space-y-2">
+            <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight">Privacy Policy</h1>
+            <p className="text-xs text-text-muted">Effective Date: July 1, 2026 | Last Updated: December 2, 2026</p>
+          </div>
 
       <div className="p-4 rounded-xl bg-indigo-500/10 border border-indigo-500/20 text-indigo-300 text-xs leading-relaxed space-y-1">
         <p className="font-bold text-indigo-200 flex items-center gap-1.5">
@@ -85,9 +90,40 @@ export default function PrivacyPage() {
           </p>
         </section>
 
-        {/* 4. Third-Party Processors */}
+        {/* 4. Cookies, Analytics & Google AdSense Advertising */}
         <section className="space-y-3">
-          <h2 className="text-base font-bold text-text-primary">4. Third-Party Service Providers</h2>
+          <h2 className="text-base font-bold text-text-primary flex items-center gap-2">
+            <Cookie className="w-4 h-4 text-amber-400" /> 4. Cookies, Google Analytics &amp; Advertising (Google AdSense)
+          </h2>
+          <p>
+            VayloAI uses essential cookies for authentication and session security, as well as analytics and advertising technologies on public informational pages (such as our Career Blog and Jobs Hub):
+          </p>
+          <ul className="list-disc pl-5 space-y-1.5 text-text-secondary">
+            <li>
+              <strong>Google AdSense &amp; Third-Party Advertising Cookies:</strong> Third-party vendors, including Google, use cookies to serve ads based on a user&apos;s prior visits to VayloAI or other websites. Google&apos;s use of advertising cookies enables it and its partners to serve ads to users based on their visit to our site and/or other sites on the Internet.
+            </li>
+            <li>
+              <strong>Opting Out of Personalized Advertising:</strong> Users may opt out of personalized advertising by visiting{" "}
+              <a href="https://myadcenter.google.com/" target="_blank" rel="noopener noreferrer" className="text-indigo-400 hover:underline">
+                Google Ad Settings (My Ad Center)
+              </a>{" "}
+              or{" "}
+              <a href="https://www.aboutads.info/choices/" target="_blank" rel="noopener noreferrer" className="text-indigo-400 hover:underline">
+                www.aboutads.info
+              </a>.
+            </li>
+            <li>
+              <strong>Google Analytics (GA4):</strong> We use Google Analytics to measure aggregate traffic, page performance, and user flows without reading your private uploaded resume documents.
+            </li>
+            <li>
+              <strong>Affiliate &amp; Partner Links:</strong> Some certification courses or job board partner links on public guides may use referral tracking parameters. Clicking them does not share your uploaded resume content.
+            </li>
+          </ul>
+        </section>
+
+        {/* 5. Third-Party Processors */}
+        <section className="space-y-3">
+          <h2 className="text-base font-bold text-text-primary">5. Third-Party Service Providers</h2>
           <p>We rely on trusted third-party infrastructure providers to operate the platform securely:</p>
           <ul className="list-disc pl-5 space-y-1 text-text-secondary">
             <li><strong>Supabase:</strong> For cloud database hosting, user authentication, and secure encrypted file storage.</li>
@@ -96,45 +132,44 @@ export default function PrivacyPage() {
           </ul>
         </section>
 
-        {/* 5. Data Security */}
+        {/* 6. Data Security */}
         <section className="space-y-3">
-          <h2 className="text-base font-bold text-text-primary">5. Data Security Measures</h2>
+          <h2 className="text-base font-bold text-text-primary">6. Data Security Measures</h2>
           <p>
             VayloAI implements strict technical and organizational security measures, including 256-bit SSL encryption in transit, Supabase Row Level Security (RLS) policies, and server-side authorization guards to prevent unauthorized access to your resume records.
           </p>
         </section>
 
-        {/* 6. Data Retention & Account Deletion */}
+        {/* 7. Data Retention & Account Deletion */}
         <section className="space-y-3">
-          <h2 className="text-base font-bold text-text-primary">6. Data Retention &amp; Account Deletion</h2>
+          <h2 className="text-base font-bold text-text-primary">7. Data Retention &amp; Account Deletion</h2>
           <p>
             We retain your career materials as long as your account remains active. You have the right to request full account and resume data deletion at any time by contacting support or selecting account deletion in Settings.
           </p>
         </section>
 
-        {/* 7. User Rights */}
+        {/* 8. User Rights */}
         <section className="space-y-3">
-          <h2 className="text-base font-bold text-text-primary">7. Your Privacy Rights</h2>
+          <h2 className="text-base font-bold text-text-primary">8. Your Privacy Rights</h2>
           <p>
             Depending on your jurisdiction, you have the right to access, correct, download, or delete your personal data stored on VayloAI.
           </p>
         </section>
 
-        {/* 8. Contact */}
+        {/* 9. Contact */}
         <section className="space-y-2 border-t border-border pt-6">
-          <h2 className="text-base font-bold text-text-primary">8. Privacy Contact Information</h2>
+          <h2 className="text-base font-bold text-text-primary">9. Privacy Contact Information</h2>
           <p>
-            If you have questions regarding this Privacy Policy or wish to exercise your data protection rights, please contact us:
+            If you have questions regarding this Privacy Policy or wish to exercise your data protection rights, please contact us or visit our <Link href="/contact" className="text-indigo-400 hover:underline">Contact Page</Link>:
           </p>
           <div className="flex items-center gap-1.5 font-medium text-indigo-400">
             <Mail className="w-4 h-4" /> support@vayloai.online
           </div>
         </section>
       </div>
-
-      <div className="pt-8 border-t border-border text-center text-xs text-text-muted">
-        <p>© {new Date().getFullYear()} VayloAI. All rights reserved.</p>
-      </div>
+        </div>
+      </main>
+      <Footer />
     </div>
   );
 }

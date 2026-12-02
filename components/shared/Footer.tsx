@@ -109,6 +109,7 @@ export function Footer() {
           <div>
             <h4 className="font-bold text-text-primary text-xs uppercase tracking-wider mb-3">Legal & Security</h4>
             <ul className="space-y-2 text-xs text-text-secondary">
+              <li><Link href="/contact" className="hover:text-accent transition-colors">Contact Us</Link></li>
               <li><Link href="/privacy" className="hover:text-accent transition-colors">Privacy Policy</Link></li>
               <li><Link href="/terms" className="hover:text-accent transition-colors">Terms of Service</Link></li>
               <li><Link href="/refund" className="hover:text-accent transition-colors">Refund & Cancellation</Link></li>

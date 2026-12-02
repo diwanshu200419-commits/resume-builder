@@ -219,7 +219,7 @@ export function BlogIndexClient({ posts }: BlogIndexClientProps) {
             Speak into your microphone and receive instant AI evaluation on your STAR answers, filler words, and technical depth.
           </p>
           <Button asChild className="bg-accent hover:bg-accent-hover text-white font-bold text-xs">
-            <Link href="/interview-prep">
+            <Link href="/interview-preparation">
               Launch Voice Interview Studio <ArrowRight className="w-3.5 h-3.5 ml-1" />
             </Link>
           </Button>

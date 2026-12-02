@@ -24,6 +24,10 @@ export default function robots(): MetadataRoute.Robots {
         disallow: privateRoutes,
       },
       {
+        userAgent: "Mediapartners-Google",
+        allow: "/",
+      },
+      {
         userAgent: "GPTBot",
         allow: "/",
         disallow: privateRoutes,

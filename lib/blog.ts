@@ -56,7 +56,7 @@ export const BLOG_POSTS: BlogPost[] = [
       <p><strong>Model Answer Strategy:</strong> Explain the <em>Expand & Contract Pattern</em>. First, add the new column or table without deleting the old one. Deploy code that writes to both schemas. Backfill historical records asynchronously, then switch reads to the new schema. Finally, deprecate the old column in a subsequent release.</p>
 
       <h2>3. Dynamic Voice Practice with VayloAI</h2>
-      <p>Reading answers isn't enough â€” practicing out loud builds muscle memory. Use <strong>VayloAI STAR Voice Interview Coach</strong> to speak your responses into your microphone and receive instant AI evaluation on filler word density, technical keyword accuracy, and clarity.</p>
+      <p>Reading answers isn't enough — practicing out loud builds muscle memory. Use <strong>VayloAI STAR Voice Interview Coach</strong> to speak your responses into your microphone and receive instant AI evaluation on filler word density, technical keyword accuracy, and clarity.</p>
     `,
   },
 
@@ -418,7 +418,7 @@ FROM daily_sales_summary;</pre>
       <p>VayloAI uses a transparent <strong>100-Point Deterministic Rubric</strong> divided into five objective categories: Hard Keyword Match (30 pts), Impact Action Verbs (25 pts), Quantified Metrics (20 pts), Structural Parseability (15 pts), and Anti-Keyword-Stuffing Context (10 pts).</p>
 
       <h2>3. Run Your Instant Score Check Now</h2>
-      <p>Upload your resume to <strong>VayloAI Free ATS Score Checker</strong> â€” get instant feedback on missing keywords and actionable bullet improvements with zero signup required.</p>
+      <p>Upload your resume to <strong>VayloAI Free ATS Score Checker</strong> — get instant feedback on missing keywords and actionable bullet improvements with zero signup required.</p>
     `,
   },
 
@@ -583,7 +583,7 @@ FROM daily_sales_summary;</pre>
     keywords: ["fresher resume template", "no experience resume ATS", "student CS resume", "ATS resume for freshers", "college project resume"],
     content: `
       <h2>1. The Fresher Project Formula</h2>
-      <p>Recruiters do not expect 5 years of commercial experience from fresh graduates â€” they want proof of hands-on problem-solving, clean GitHub repositories, and core Computer Science fundamentals.</p>
+      <p>Recruiters do not expect 5 years of commercial experience from fresh graduates — they want proof of hands-on problem-solving, clean GitHub repositories, and core Computer Science fundamentals.</p>
 
       <h2>2. Build Your Free Resume on VayloAI</h2>
       <p>Build your first resume for free using <strong>VayloAI Resume Builder</strong> with clean, ATS-compliant recruiter templates designed for freshers.</p>
