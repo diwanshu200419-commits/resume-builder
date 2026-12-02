@@ -5,7 +5,14 @@
 
 import { notFound } from "next/navigation";
 import { createServiceClient } from "@/lib/supabase/server";
-import { generatePortfolioHTML, autoSuggestTemplate, PortfolioData, PortfolioTemplateId } from "@/lib/portfolio-templates";
+import {
+  generatePortfolioHTML,
+  getTrustedPortfolioThemeCss,
+  autoSuggestTemplate,
+  PortfolioData,
+  PortfolioTemplateId,
+} from "@/lib/portfolio-templates";
+import { sanitizePortfolioHtml } from "@/lib/portfolio/sanitize";
 
 export const dynamic = "force-dynamic";
 
@@ -76,13 +83,20 @@ export default async function PublicPortfolioPage({ params }: { params: { subdom
   }
 
   const template: PortfolioTemplateId = autoSuggestTemplate(portfolioData.bio || portfolioData.title || "");
+  const trustedThemeCss = getTrustedPortfolioThemeCss(template);
   const htmlContent = generatePortfolioHTML(portfolioData, template);
+  const safeHtmlContent = sanitizePortfolioHtml(htmlContent);
 
   return (
-    <div
-      dangerouslySetInnerHTML={{ __html: htmlContent }}
-      style={{ width: "100%", height: "100vh", margin: 0, padding: 0 }}
-    />
+    <>
+      {trustedThemeCss ? (
+        <style id="vaylo-portfolio-theme" dangerouslySetInnerHTML={{ __html: trustedThemeCss }} />
+      ) : null}
+      <div
+        dangerouslySetInnerHTML={{ __html: safeHtmlContent }}
+        style={{ width: "100%", height: "100vh", margin: 0, padding: 0 }}
+      />
+    </>
   );
 }
 

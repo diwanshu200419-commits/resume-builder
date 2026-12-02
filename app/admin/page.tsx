@@ -1,6 +1,7 @@
 ﻿"use client";
 
 import { Fragment, useState, useEffect } from "react";
+import Link from "next/link";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -35,6 +36,7 @@ import {
   Radio,
   Send,
   Tag,
+  FileText,
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { CouponsManager } from "@/components/admin/CouponsManager";
@@ -191,6 +193,15 @@ export default function AdminPage() {
 
       const res = await fetch(`/api/admin/users?${queryParams.toString()}`);
       if (res.status === 403 || res.status === 401) {
+        const errBody = await res.json().catch(() => null);
+        if (
+          errBody?.code === "MFA_REQUIRED" ||
+          errBody?.code === "MFA_ENROLLMENT_REQUIRED" ||
+          errBody?.code === "MFA_CHECK_FAILED"
+        ) {
+          window.location.href = "/admin/mfa-verify";
+          return;
+        }
         setUnauthorized(true);
         return;
       }
@@ -521,6 +532,11 @@ export default function AdminPage() {
               Last updated: {lastUpdated}
             </span>
           )}
+          <Link href="/admin/blog">
+            <Button variant="outline" size="sm" className="gap-1.5 text-xs font-bold border-indigo-500/40 text-indigo-400 hover:bg-indigo-500/10">
+              <FileText className="w-3.5 h-3.5" /> Editorial Blog CMS
+            </Button>
+          </Link>
           <Button variant="outline" size="sm" onClick={fetchData} disabled={loading} className="gap-1.5 text-xs font-bold">
             <RefreshCw className={`w-3.5 h-3.5 ${loading ? "animate-spin" : ""}`} /> Refresh
           </Button>

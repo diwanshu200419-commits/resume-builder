@@ -1,5 +1,5 @@
 import type { MetadataRoute } from "next";
-import { BLOG_POSTS } from "@/lib/blog";
+import { getCategoryCounts, getPublishedBlogPosts } from "@/lib/blog/queries";
 import { ROLE_PAGES_DATA } from "@/lib/seo/role-pages";
 
 const BASE_URL = "https://www.vayloai.online";
@@ -19,7 +19,7 @@ const LAST_UPDATED = new Date("2026-12-02");
 //   Phase 1: Core product + top blog + top role pages + technical MCQ
 // ─────────────────────────────────────────────────────────────────
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // ── Tier 1: Core product pages — highest commercial intent ──────
   const coreRoutes = [
     { path: "",                            priority: 1.0, changeFreq: "daily" },
@@ -41,6 +41,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { path: "/blog",                       priority: 0.85, changeFreq: "daily" },
     { path: "/about",                      priority: 0.60, changeFreq: "monthly" },
     { path: "/contact",                    priority: 0.60, changeFreq: "monthly" },
+    { path: "/editorial-policy",           priority: 0.55, changeFreq: "monthly" },
     { path: "/privacy",                    priority: 0.50, changeFreq: "monthly" },
     { path: "/terms",                      priority: 0.50, changeFreq: "monthly" },
   ];
@@ -63,17 +64,32 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "fresher-off-campus-tech-jobs-guide-india-2026",   // fresher jobs intent
   ];
 
-  // ── Build phase-1 blog URLs ──────────────────────────────────────
-  const blogMapped = BLOG_POSTS
-    .filter((post) => PHASE1_BLOG_SLUGS.includes(post.slug))
-    .map((post) => ({
-      url: `${BASE_URL}/blog/${post.slug}`,
-      lastModified: (post as { date?: string }).date
-        ? new Date((post as { date?: string }).date!)
-        : LAST_UPDATED,
-      changeFrequency: "weekly" as const,
+  // ── Build published blog URLs & non-empty category archives ──────
+  const [publishedPosts, categoryCounts] = await Promise.all([
+    getPublishedBlogPosts(),
+    getCategoryCounts(),
+  ]);
+
+  const categoryMapped = categoryCounts
+    .filter((cat) => cat.count > 0)
+    .map((cat) => ({
+      url: `${BASE_URL}/blog/${cat.slug}`,
+      lastModified: LAST_UPDATED,
+      changeFrequency: "daily" as const,
       priority: 0.85,
     }));
+
+  const blogMapped = publishedPosts
+    .filter((post) => post.source === "cms" || PHASE1_BLOG_SLUGS.includes(post.slug))
+    .map((post) => {
+      const parsedDate = post.dateModified ? new Date(post.dateModified) : LAST_UPDATED;
+      return {
+        url: `${BASE_URL}/blog/${post.slug}`,
+        lastModified: Number.isNaN(parsedDate.getTime()) ? LAST_UPDATED : parsedDate,
+        changeFrequency: "weekly" as const,
+        priority: 0.85,
+      };
+    });
 
   // ── Tier 3: Role & Degree Pages — all 21 high-volume search magnets ─
   const roleMapped = Object.keys(ROLE_PAGES_DATA).map((slug) => ({
@@ -92,6 +108,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
   }));
 
   // Phase 1 total: 8 core + up to 5 blog + up to 5 role = ~18 pages
-  return [...coreMapped, ...blogMapped, ...roleMapped];
+  return [...coreMapped, ...categoryMapped, ...blogMapped, ...roleMapped];
 }
 

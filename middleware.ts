@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createServerClient } from "@supabase/ssr";
+import { evaluateAdminAccess } from "@/lib/admin/mfa-policy";
 
 const PROTECTED_ROUTES = [
   "/dashboard",
@@ -109,28 +110,62 @@ export async function middleware(request: NextRequest) {
   const isAdm = isAdminRoute(pathname);
   const isAdmApi = pathname === "/api/admin" || pathname.startsWith("/api/admin/");
 
-  // 1. Edge Layer: Protect Admin API Routes
+  // 1. Edge Layer: Protect Admin API Routes (Session + DB Role + Verified AAL2 MFA)
   if (isAdmApi) {
-    if (!user) {
-      return NextResponse.json({ error: "Unauthorized: Authentication required" }, { status: 401 });
+    if (error || !user) {
+      return NextResponse.json(
+        { error: "Unauthorized: Authentication required", code: "UNAUTHENTICATED" },
+        { status: 401 }
+      );
     }
 
-    const { data: profile } = await supabase
+    const { data: profile, error: profileError } = await supabase
       .from("profiles")
-      .select("role")
+      .select("id, role, email, full_name")
       .eq("id", user.id)
       .maybeSingle();
 
-    if (!profile || profile.role !== "admin") {
-      return NextResponse.json({ error: "Forbidden: Admin privileges required" }, { status: 403 });
+    const mfaEnabled = process.env.ENABLE_ADMIN_MFA !== "false";
+    let aal: { currentLevel?: string | null; nextLevel?: string | null } | null = null;
+    let aalError = false;
+
+    if (mfaEnabled && !profileError && profile?.role?.toLowerCase() === "admin") {
+      try {
+        const { data: aalData, error: mfaErr } =
+          await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+        if (mfaErr || !aalData) {
+          aalError = true;
+        } else {
+          aal = { currentLevel: aalData.currentLevel, nextLevel: aalData.nextLevel };
+        }
+      } catch {
+        aalError = true;
+      }
+    }
+
+    const decision = evaluateAdminAccess({
+      authenticated: true,
+      sessionError: false,
+      profile,
+      profileError: Boolean(profileError),
+      mfaEnabled,
+      aal,
+      aalError,
+    });
+
+    if (!decision.allowed) {
+      return NextResponse.json(
+        { error: decision.message, code: decision.reason },
+        { status: decision.status }
+      );
     }
 
     return response;
   }
 
-  // 2. Edge Layer: Protect Admin UI Console
+  // 2. Edge Layer: Protect Admin UI Console (Session + DB Role + Fail-Closed AAL2 MFA)
   if (isAdm) {
-    if (!user) {
+    if (error || !user) {
       // Cloaked redirect: Never reveal ?next=/admin in URL query parameters
       const redirectUrl = request.nextUrl.clone();
       redirectUrl.pathname = "/login";
@@ -140,33 +175,75 @@ export async function middleware(request: NextRequest) {
 
     const { data: profile, error: profileError } = await supabase
       .from("profiles")
-      .select("id, role")
+      .select("id, role, email, full_name")
       .eq("id", user.id)
-      .eq("role", "admin")
       .maybeSingle();
 
-    if (profileError || !profile) {
-      // Non-admin user attempting to access /admin -> silently redirect to user dashboard
-      const redirectUrl = request.nextUrl.clone();
-      redirectUrl.pathname = "/dashboard";
-      redirectUrl.search = "";
-      return NextResponse.redirect(redirectUrl);
-    }
+    const mfaEnabled = process.env.ENABLE_ADMIN_MFA !== "false";
+    const isMfaPath =
+      pathname === "/admin/mfa-verify" || pathname.startsWith("/admin/mfa-verify/");
 
-    // 3. Admin MFA Enforcement (AAL2 Check)
-    const isMfaPath = pathname.startsWith("/admin/mfa");
-    if (!isMfaPath && process.env.ENABLE_ADMIN_MFA !== "false") {
+    let aal: { currentLevel?: string | null; nextLevel?: string | null } | null = null;
+    let aalError = false;
+
+    if (mfaEnabled && !profileError && profile?.role?.toLowerCase() === "admin") {
       try {
-        const { data: aalData } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
-        if (aalData && aalData.currentLevel === "aal1" && aalData.nextLevel === "aal2") {
-          const redirectUrl = request.nextUrl.clone();
-          redirectUrl.pathname = "/admin/mfa-verify";
-          redirectUrl.search = "";
-          return NextResponse.redirect(redirectUrl);
+        const { data: aalData, error: mfaErr } =
+          await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+        if (mfaErr || !aalData) {
+          aalError = true;
+        } else {
+          aal = { currentLevel: aalData.currentLevel, nextLevel: aalData.nextLevel };
         }
       } catch {
-        // Continue if MFA endpoint is unavailable
+        aalError = true;
       }
+    }
+
+    const decision = evaluateAdminAccess({
+      authenticated: true,
+      sessionError: false,
+      profile,
+      profileError: Boolean(profileError),
+      mfaEnabled,
+      aal,
+      aalError,
+    });
+
+    if (!decision.allowed) {
+      // Non-admin or profile error -> exit admin area cleanly
+      if (decision.action === "redirect_dashboard") {
+        const redirectUrl = request.nextUrl.clone();
+        redirectUrl.pathname = "/dashboard";
+        redirectUrl.search = "";
+        return NextResponse.redirect(redirectUrl);
+      }
+
+      if (decision.action === "redirect_login") {
+        const redirectUrl = request.nextUrl.clone();
+        redirectUrl.pathname = "/login";
+        redirectUrl.search = "";
+        return NextResponse.redirect(redirectUrl);
+      }
+
+      // Admin at AAL1, unenrolled, or MFA check failed:
+      // Allow /admin/mfa-verify to render (prevent redirect loop); redirect all other /admin/* paths there.
+      if (decision.action === "redirect_mfa_verify" && !isMfaPath) {
+        const redirectUrl = request.nextUrl.clone();
+        redirectUrl.pathname = "/admin/mfa-verify";
+        redirectUrl.search = "";
+        return NextResponse.redirect(redirectUrl);
+      }
+
+      return response;
+    }
+
+    // Already AAL2 verified: skip MFA prompt if landing back on /admin/mfa-verify
+    if (isMfaPath) {
+      const redirectUrl = request.nextUrl.clone();
+      redirectUrl.pathname = "/admin";
+      redirectUrl.search = "";
+      return NextResponse.redirect(redirectUrl);
     }
 
     return response;

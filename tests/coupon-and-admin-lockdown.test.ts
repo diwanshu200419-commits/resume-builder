@@ -1,5 +1,9 @@
 import fs from "fs";
 import path from "path";
+import { register } from "node:module";
+import type { DBCoupon } from "../lib/coupons";
+
+register("../scripts/ts-loader.mjs", import.meta.url);
 
 // Load .env.local if present
 try {
@@ -17,16 +21,14 @@ try {
   }
 } catch {}
 
-import {
-  calculateCouponDiscount,
-  validateCouponForUser,
-  redeemCouponAtomic,
-  getCouponByCode,
-  type DBCoupon,
-} from "../lib/coupons";
-import { checkAdminRateLimit } from "../lib/admin/rate-limit";
-
 async function runTests() {
+  const {
+    calculateCouponDiscount,
+    validateCouponForUser,
+    redeemCouponAtomic,
+    getCouponByCode,
+  } = await import("../lib/coupons");
+  const { checkAdminRateLimit } = await import("../lib/admin/rate-limit");
   console.log("================================================================================");
   console.log("🚀 STARTING E2E VERIFICATION: DASHBOARD NAV + COUPONS + ADMIN LOCKDOWN");
   console.log("================================================================================\n");

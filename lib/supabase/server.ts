@@ -1,3 +1,4 @@
+import "server-only";
 import { createServerClient as createSupabaseServerClient } from "@supabase/ssr";
 import { createClient as createSupabaseJsClient } from "@supabase/supabase-js";
 import { cookies } from "next/headers";
@@ -9,9 +10,15 @@ const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY || "";
 export async function createClient() {
   const cookieStore = cookies();
 
+  if (!supabaseUrl || !supabaseAnonKey) {
+    throw new Error(
+      "[Supabase SSR] Missing NEXT_PUBLIC_SUPABASE_URL or NEXT_PUBLIC_SUPABASE_ANON_KEY."
+    );
+  }
+
   return createSupabaseServerClient(
     supabaseUrl,
-    supabaseAnonKey || serviceRoleKey,
+    supabaseAnonKey,
     {
       cookies: {
         getAll() {
@@ -30,6 +37,12 @@ export async function createClient() {
 }
 
 export async function createServiceClient() {
+  if (!supabaseUrl || !serviceRoleKey) {
+    throw new Error(
+      "[Supabase Service] Missing NEXT_PUBLIC_SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY."
+    );
+  }
+
   return createSupabaseJsClient(supabaseUrl, serviceRoleKey, {
     auth: {
       persistSession: false,

@@ -54,6 +54,10 @@ export async function POST(request: NextRequest) {
 }
 
 export async function GET(request: NextRequest) {
+  if (process.env.NODE_ENV === "production") {
+    return NextResponse.json({ error: "Not available" }, { status: 403 });
+  }
+
   const token = request.cookies.get("mock-session-id")?.value;
   const result = mockAuthAction("getUser", { token });
   return NextResponse.json(result);

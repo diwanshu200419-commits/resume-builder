@@ -30,15 +30,27 @@ export default function AdminMfaVerifyPage() {
           return;
         }
 
+        const { data: aalData } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+        if (aalData?.currentLevel === "aal2") {
+          router.replace("/admin");
+          return;
+        }
+
         const { data: factors, error: factorsError } = await supabase.auth.mfa.listFactors();
         if (factorsError) throw factorsError;
 
-        const totpFactor = (factors?.totp || []).find((f: any) => f.status === "verified");
+        const allTotp = factors?.totp || [];
+        const totpFactor = allTotp.find((f: any) => f.status === "verified");
 
         if (totpFactor) {
           setFactorId(totpFactor.id);
           setNeedsEnrollment(false);
         } else {
+          // Clean up stale unverified TOTP factors before generating a fresh enrollment QR
+          for (const stale of allTotp.filter((f: any) => f.status === "unverified")) {
+            await supabase.auth.mfa.unenroll({ factorId: stale.id }).catch(() => null);
+          }
+
           // Admin needs to enroll TOTP
           setNeedsEnrollment(true);
           const { data: enrollData, error: enrollError } = await supabase.auth.mfa.enroll({
@@ -123,10 +135,13 @@ export default function AdminMfaVerifyPage() {
                   <div className="bg-white p-2 rounded-lg">
                     <img src={qrCodeUri} alt="TOTP QR Code" className="w-44 h-44" />
                   </div>
-                  <div className="text-xs text-text-muted">
+                  <div className="text-xs text-text-muted space-y-2">
                     <p className="font-semibold text-text-primary">Scan with your authenticator</p>
                     <p className="mt-1 font-mono text-[11px] select-all bg-background px-2 py-1 rounded border border-border">
                       Secret: {secret}
+                    </p>
+                    <p className="text-[11px] text-amber-400/90 leading-relaxed">
+                      Save this setup key in your password manager as a backup. If you lose your authenticator device, reset the MFA factor in Supabase Auth Users Dashboard before signing back in.
                     </p>
                   </div>
                 </div>

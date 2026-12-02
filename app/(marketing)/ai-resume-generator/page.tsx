@@ -69,7 +69,6 @@ export default function AiResumeGeneratorPage() {
         "url": "https://www.vayloai.online/ai-resume-generator",
         "description": "AI-powered resume generator that creates ATS-optimised resume templates for any career field in seconds.",
         "offers": { "@type": "Offer", "price": "0", "priceCurrency": "INR" },
-        "aggregateRating": { "@type": "AggregateRating", "ratingValue": "4.9", "reviewCount": "1480" },
         "featureList": [
           "AI-generated resume templates for 100+ career fields",
           "Real ATS keyword injection",

@@ -207,6 +207,20 @@ function getInitials(name: string = "User"): string {
     .toUpperCase() || "VA";
 }
 
+const SAFE_RASTER_DATA_IMAGE_RE =
+  /^data:image\/(?:png|jpeg|jpg|webp|gif|avif);base64,[A-Za-z0-9+/=]+$/i;
+
+function sanitizeMediaUrl(url?: string): string | null {
+  if (!url || typeof url !== "string") return null;
+  const clean = url.replace(/[\u0000-\u001F\u007F]+/g, "").trim();
+  if (!clean) return null;
+  const lower = clean.toLowerCase();
+  if (lower.startsWith("https://") || lower.startsWith("http://")) return clean;
+  if (clean.startsWith("/") && !clean.startsWith("//")) return clean;
+  if (SAFE_RASTER_DATA_IMAGE_RE.test(clean)) return clean;
+  return null;
+}
+
 export function renderAvatar(
   avatarUrl?: string,
   name: string = "User",
@@ -214,9 +228,10 @@ export function renderAvatar(
 ): string {
   const safeName = escapeHtml(name);
   const initials = getInitials(name);
+  const validAvatar = sanitizeMediaUrl(avatarUrl);
 
-  if (avatarUrl && avatarUrl.trim()) {
-    const safeUrl = escapeHtml(avatarUrl.trim());
+  if (validAvatar) {
+    const safeUrl = escapeHtml(validAvatar);
     return `<div class="avatar-wrap avatar-${style}">
       <img src="${safeUrl}" alt="${safeName}" class="avatar-img" />
     </div>`;
@@ -228,9 +243,18 @@ export function renderAvatar(
 }
 
 function formatUrl(url: string): string {
-  const clean = (url || "").trim();
+  const clean = (url || "").replace(/[\u0000-\u001F\u007F]+/g, "").trim();
   if (!clean) return "";
-  if (clean.startsWith("http://") || clean.startsWith("https://")) {
+  const lower = clean.toLowerCase();
+  if (
+    lower.startsWith("javascript:") ||
+    lower.startsWith("vbscript:") ||
+    lower.startsWith("data:") ||
+    lower.startsWith("file:")
+  ) {
+    return "";
+  }
+  if (lower.startsWith("http://") || lower.startsWith("https://")) {
     return clean;
   }
   return `https://${clean}`;
@@ -240,7 +264,8 @@ function renderSeoHead(data: PortfolioData): string {
   const safeName = escapeHtml(data.name || "Professional");
   const safeTitle = escapeHtml(data.title || "Portfolio");
   const safeBio = escapeHtml(data.bio || `Explore the portfolio and projects of ${data.name}.`);
-  const safeAvatar = data.avatarUrl ? escapeHtml(data.avatarUrl) : "https://www.vayloai.online/og-default.png";
+  const validAvatar = sanitizeMediaUrl(data.avatarUrl);
+  const safeAvatar = validAvatar ? escapeHtml(validAvatar) : "https://www.vayloai.online/og-default.png";
   
   // Clean unescaped values for JSON-LD (JSON.stringify handles string escaping; unicode replacement prevents HTML script injection)
   const schemaJson = JSON.stringify({
@@ -364,9 +389,9 @@ function renderTechnicalTemplate(data: PortfolioData): string {
     .map(
       (p) => `
       <div class="project-card">
-        ${p.imageUrl ? `
+        ${sanitizeMediaUrl(p.imageUrl) ? `
         <div class="proj-img-box">
-          <img src="${escapeHtml(p.imageUrl)}" alt="${escapeHtml(p.title)}" loading="lazy" />
+          <img src="${escapeHtml(sanitizeMediaUrl(p.imageUrl))}" alt="${escapeHtml(p.title)}" loading="lazy" />
         </div>` : ""}
         <div class="project-header">
           <h3 class="project-title">${escapeHtml(p.title)}</h3>
@@ -632,9 +657,9 @@ function renderMinimalTemplate(data: PortfolioData): string {
     .map(
       (p) => `
       <div class="bento-card">
-        ${p.imageUrl ? `
+        ${sanitizeMediaUrl(p.imageUrl) ? `
         <div class="proj-img-box" style="background: #f1f5f9; border-color: #e2e8f0;">
-          <img src="${escapeHtml(p.imageUrl)}" alt="${escapeHtml(p.title)}" loading="lazy" />
+          <img src="${escapeHtml(sanitizeMediaUrl(p.imageUrl))}" alt="${escapeHtml(p.title)}" loading="lazy" />
         </div>` : ""}
         <div class="card-tag">Case Study</div>
         <h3 class="card-title">${escapeHtml(p.title)}</h3>
@@ -868,9 +893,9 @@ function renderExecutiveTemplate(data: PortfolioData): string {
     .map(
       (p) => `
       <div class="exec-card">
-        ${p.imageUrl ? `
+        ${sanitizeMediaUrl(p.imageUrl) ? `
         <div class="proj-img-box" style="background: #0f172a; border-color: #334155;">
-          <img src="${escapeHtml(p.imageUrl)}" alt="${escapeHtml(p.title)}" loading="lazy" />
+          <img src="${escapeHtml(sanitizeMediaUrl(p.imageUrl))}" alt="${escapeHtml(p.title)}" loading="lazy" />
         </div>` : ""}
         <div class="exec-card-head">
           <h3 class="exec-card-title">${escapeHtml(p.title)}</h3>
@@ -1090,9 +1115,9 @@ function renderVibrantTemplate(data: PortfolioData): string {
     .map(
       (p) => `
       <div class="vib-card">
-        ${p.imageUrl ? `
+        ${sanitizeMediaUrl(p.imageUrl) ? `
         <div class="proj-img-box" style="background: #180d2e; border-color: #4c1d95;">
-          <img src="${escapeHtml(p.imageUrl)}" alt="${escapeHtml(p.title)}" loading="lazy" />
+          <img src="${escapeHtml(sanitizeMediaUrl(p.imageUrl))}" alt="${escapeHtml(p.title)}" loading="lazy" />
         </div>` : ""}
         <div class="vib-tag">Campaign</div>
         <h3 class="vib-card-title">${escapeHtml(p.title)}</h3>
@@ -1294,9 +1319,9 @@ function renderEditorialTemplate(data: PortfolioData): string {
     .map(
       (p) => `
       <article class="edit-card">
-        ${p.imageUrl ? `
+        ${sanitizeMediaUrl(p.imageUrl) ? `
         <div class="proj-img-box" style="background: #f5f5f4; border-color: #e7e5e4;">
-          <img src="${escapeHtml(p.imageUrl)}" alt="${escapeHtml(p.title)}" loading="lazy" />
+          <img src="${escapeHtml(sanitizeMediaUrl(p.imageUrl))}" alt="${escapeHtml(p.title)}" loading="lazy" />
         </div>` : ""}
         <div class="edit-tag">${escapeHtml(p.tech)}</div>
         <h3 class="edit-card-title">${escapeHtml(p.title)}</h3>
@@ -1476,9 +1501,9 @@ function renderAuroraTemplate(data: PortfolioData): string {
     .map(
       (p) => `
       <div class="aurora-card">
-        ${p.imageUrl ? `
+        ${sanitizeMediaUrl(p.imageUrl) ? `
         <div class="proj-img-box" style="background: #020617; border-color: rgba(6, 182, 212, 0.35);">
-          <img src="${escapeHtml(p.imageUrl)}" alt="${escapeHtml(p.title)}" loading="lazy" />
+          <img src="${escapeHtml(sanitizeMediaUrl(p.imageUrl))}" alt="${escapeHtml(p.title)}" loading="lazy" />
         </div>` : ""}
         <div class="aurora-tag">Neural Pipeline</div>
         <h3 class="aurora-card-title">${escapeHtml(p.title)}</h3>
@@ -1681,4 +1706,23 @@ export function generatePortfolioHTML(data: PortfolioData, template: PortfolioTe
     default:
       return renderTechnicalTemplate(data);
   }
+}
+
+const STATIC_THEME_SEED: PortfolioData = {
+  name: "Theme Preview",
+  title: "Portfolio",
+  bio: "",
+  skills: [],
+  projects: [],
+  experience: [],
+};
+
+/**
+ * Extracts only the static hardcoded CSS for one of the 6 built-in themes.
+ * Contains zero user-controlled data.
+ */
+export function getTrustedPortfolioThemeCss(template: PortfolioTemplateId = "technical"): string {
+  const staticDoc = generatePortfolioHTML(STATIC_THEME_SEED, template);
+  const match = staticDoc.match(/<style>([\s\S]*?)<\/style>/i);
+  return match ? match[1].replace(/<\/style/gi, "").trim() : "";
 }

@@ -3,9 +3,17 @@ import path from "path";
 import { evaluateATSV2 } from "../lib/ats-v2.ts";
 import {
   generatePortfolioHTML,
+  getTrustedPortfolioThemeCss,
   escapeHtml,
   validatePortfolioInput,
+  PORTFOLIO_THEMES,
 } from "../lib/portfolio-templates.ts";
+import {
+  sanitizePortfolioCss,
+  sanitizePortfolioHtml,
+} from "../lib/portfolio/sanitize.ts";
+import { sanitizeArticleHtml, slugify, calculateReadingTime } from "../lib/blog/sanitize.ts";
+import { evaluateAdminAccess } from "../lib/admin/mfa-policy.ts";
 import { INTERVIEWER_PERSONAS } from "../lib/interview/voice-personas.ts";
 import {
   isCivilServiceOrGovtRole,
@@ -1369,6 +1377,193 @@ const tests = [
 
       return true;
     }
+  },
+  {
+    name: "Suite #41: Portfolio Public HTML Sanitization & XSS Prevention (Script/SVG/Iframe/URL)",
+    test: () => {
+      for (const payload of [
+        `<div class="bio"><script>alert(1)</script>Safe bio text</div>`,
+        `<style>.box{color:red}</style><script>fetch('https://evil.com')</script><p>Bio</p>`,
+        `<noscript><script>alert('xss')</script></noscript><p>Clean</p>`,
+      ]) {
+        const out = sanitizePortfolioHtml(payload);
+        if (/<script\b/i.test(out) || out.includes("alert(")) {
+          throw new Error(`Script payload leaked through portfolio sanitizer: ${out}`);
+        }
+      }
+
+      const eventClean = sanitizePortfolioHtml(
+        `<div class="hero" onclick="alert(1)"><img src="https://example.com/a.png" alt="A" onerror="alert(2)" /><a href="https://github.com/x" onmouseover="alert(3)">Git</a></div>`
+      );
+      if (/\bon[a-z]+\s*=/i.test(eventClean)) {
+        throw new Error(`Event handler leaked: ${eventClean}`);
+      }
+
+      const urlClean = sanitizePortfolioHtml(
+        `<a href="javascript:alert(1)">J1</a><a href="  JaVaScRiPt\t:alert(2)">J2</a><a href="vbscript:x">V</a><img src="javascript:alert(3)" alt="bad" /><a href="https://www.vayloai.online">OK</a>`
+      );
+      if (/javascript:|vbscript:|bad/i.test(urlClean) || !urlClean.includes("https://www.vayloai.online")) {
+        throw new Error(`URL scheme validation failed: ${urlClean}`);
+      }
+
+      for (const svgPayload of [
+        `<svg onload="alert(1)"><circle cx="50" cy="50" r="40" /></svg>`,
+        `<svg><foreignObject><script>alert(1)</script></foreignObject></svg>`,
+        `<img src="data:image/svg+xml;base64,PHN2Zz4=" alt="SVG" />`,
+      ]) {
+        const out = sanitizePortfolioHtml(svgPayload);
+        if (/<svg\b|data:image\/svg\+xml|foreignObject|alert\(/i.test(out)) {
+          throw new Error(`SVG payload leaked: ${out}`);
+        }
+      }
+
+      const frameClean = sanitizePortfolioHtml(
+        `<iframe src="https://evil.example"></iframe><object data="x"></object><embed src="y" /><p>Portfolio OK</p>`
+      );
+      if (/<iframe\b|<object\b|<embed\b/i.test(frameClean) || !frameClean.includes("Portfolio OK")) {
+        throw new Error(`Frame/object payload failed: ${frameClean}`);
+      }
+
+      const dirtyCss = sanitizePortfolioCss(`@import url(x); color: #fff; background: expression(alert(1)); position: fixed`);
+      if (/@import|expression\s*\(|position/i.test(dirtyCss) || !dirtyCss.includes("color: #fff")) {
+        throw new Error(`CSS sanitization failed: ${dirtyCss}`);
+      }
+
+      const styleBlockOut = sanitizePortfolioHtml(
+        `<style>body { background: url(javascript:alert(1)); }</style><p style="color: #fff; width: expression(alert(1))">Safe</p>`
+      );
+      if (/<style\b|expression|javascript/i.test(styleBlockOut) || !/color:\s*#fff/i.test(styleBlockOut)) {
+        throw new Error(`User-controlled <style> removal failed: ${styleBlockOut}`);
+      }
+
+      for (const theme of PORTFOLIO_THEMES) {
+        const trustedCss = getTrustedPortfolioThemeCss(theme.id);
+        const html = generatePortfolioHTML(
+          {
+            name: "Aarav Mehta",
+            title: "Staff Engineer",
+            bio: "Distributed systems",
+            avatarUrl:
+              "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==",
+            skills: ["TypeScript", "Go"],
+            projects: [{ title: "Mesh", description: "Backbone", tech: "Go", link: "https://example.com" }],
+            experience: [],
+          },
+          theme.id
+        );
+        const sanitized = sanitizePortfolioHtml(html);
+        if (
+          !trustedCss.includes("max-width: 100vw") ||
+          /<style\b|<script\b/i.test(sanitized) ||
+          !sanitized.includes("Aarav Mehta")
+        ) {
+          throw new Error(`Theme separation or sanitization failed for ${theme.id}`);
+        }
+      }
+
+      const subdomainPage = fs.readFileSync(path.join(process.cwd(), "app", "p", "[subdomain]", "page.tsx"), "utf-8");
+      if (!subdomainPage.includes("sanitizePortfolioHtml(") || !subdomainPage.includes("getTrustedPortfolioThemeCss(")) {
+        throw new Error("app/p/[subdomain]/page.tsx must separate trusted theme CSS and sanitize user HTML");
+      }
+
+      return true;
+    },
+  },
+  {
+    name: "Suite #42: Editorial Blog CMS Security, Article Sanitizer, Upload Magic Bytes & AdSense CSP Integrity",
+    test: () => {
+      const cleanedBlogHtml = sanitizeArticleHtml(
+        `<h2>Heading</h2><script>alert(1)</script><iframe src="https://evil.com"></iframe><p onclick="x()">Text</p><a href="javascript:alert(1)">Bad</a><a href="https://openai.com">Good</a>`
+      );
+      if (/<script\b|<iframe\b|onclick=|javascript:/i.test(cleanedBlogHtml)) {
+        throw new Error(`Blog HTML sanitizer allowed unsafe markup: ${cleanedBlogHtml}`);
+      }
+      if (!cleanedBlogHtml.includes("<h2>Heading</h2>") || !cleanedBlogHtml.includes('rel="noopener noreferrer"')) {
+        throw new Error("Blog sanitizer broke legitimate formatting or external link rel protection");
+      }
+      if (slugify("ChatGPT vs Claude (2026)!") !== "chatgpt-vs-claude-2026" || calculateReadingTime("<p>word ".repeat(250) + "</p>") !== 2) {
+        throw new Error("Blog slugify or reading time calculation failed");
+      }
+
+      const uploadRoute = fs.readFileSync(path.join(process.cwd(), "app", "api", "admin", "blog", "upload", "route.ts"), "utf-8");
+      const postsRoute = fs.readFileSync(path.join(process.cwd(), "app", "api", "admin", "blog", "posts", "route.ts"), "utf-8");
+      const migrationSql = fs.readFileSync(path.join(process.cwd(), "supabase", "migrations", "20261202_editorial_blog_cms.sql"), "utf-8");
+      const phase5Sql = fs.readFileSync(path.join(process.cwd(), "supabase", "migrations", "20261202_phase5_draft_articles.sql"), "utf-8");
+
+      if (!uploadRoute.includes("requireAdmin()") || !uploadRoute.includes("verifyImageMagicBytes")) {
+        throw new Error("Admin blog upload route missing admin auth or magic byte check");
+      }
+      if (!postsRoute.includes("requireAdmin()") || !postsRoute.includes("sanitizeArticleHtml")) {
+        throw new Error("Admin blog posts route missing admin auth or HTML sanitization");
+      }
+      if (!migrationSql.includes("ENABLE ROW LEVEL SECURITY") || !phase5Sql.includes("'draft'")) {
+        throw new Error("Blog CMS migration missing RLS or Phase 5 draft-only status");
+      }
+
+      const nextConfig = fs.readFileSync(path.join(process.cwd(), "next.config.mjs"), "utf-8");
+      if (!nextConfig.includes("https://pagead2.googlesyndication.com") || !nextConfig.includes("https://googleads.g.doubleclick.net")) {
+        throw new Error("next.config.mjs missing required Google AdSense CSP directives");
+      }
+
+      return true;
+    },
+  },
+  {
+    name: "Suite #43: Admin MFA Fail-Closed Enforcement, Authoritative Role & Zero API Bypass",
+    test: () => {
+      // Unauthenticated & expired
+      if (evaluateAdminAccess({ authenticated: false, profile: null, mfaEnabled: true, aal: null }).status !== 401) {
+        throw new Error("Unauthenticated check did not return 401");
+      }
+      if (evaluateAdminAccess({ authenticated: true, sessionError: true, profile: null, mfaEnabled: true, aal: null }).status !== 401) {
+        throw new Error("Expired session check did not return 401");
+      }
+      // Normal user & revoked role
+      if (evaluateAdminAccess({ authenticated: true, profile: { id: "u1", role: "user" }, mfaEnabled: true, aal: { currentLevel: "aal2", nextLevel: "aal2" } }).status !== 403) {
+        throw new Error("Non-admin user check did not return 403");
+      }
+      // Unenrolled admin & AAL1 admin & MFA service error MUST fail closed
+      const unenrolled = evaluateAdminAccess({ authenticated: true, profile: { id: "a1", role: "admin" }, mfaEnabled: true, aal: { currentLevel: "aal1", nextLevel: "aal1" } });
+      if (unenrolled.allowed || unenrolled.status !== 403) {
+        throw new Error("Unenrolled admin must be denied API access until MFA enrollment finishes");
+      }
+      const aal1 = evaluateAdminAccess({ authenticated: true, profile: { id: "a1", role: "admin" }, mfaEnabled: true, aal: { currentLevel: "aal1", nextLevel: "aal2" } });
+      if (aal1.allowed || aal1.status !== 403) {
+        throw new Error("AAL1 admin must be denied API access");
+      }
+      const mfaErr = evaluateAdminAccess({ authenticated: true, profile: { id: "a1", role: "admin" }, mfaEnabled: true, aal: null, aalError: true });
+      if (mfaErr.allowed || mfaErr.status !== 403) {
+        throw new Error("MFA check error must fail closed");
+      }
+      // Verified AAL2 admin succeeds
+      const ok = evaluateAdminAccess({ authenticated: true, profile: { id: "a1", role: "admin" }, mfaEnabled: true, aal: { currentLevel: "aal2", nextLevel: "aal2" } });
+      if (!ok.allowed || ok.status !== 200) {
+        throw new Error("Verified AAL2 admin must be allowed");
+      }
+
+      // Every /api/admin/**/route.ts must enforce requireAdmin()
+      const adminApiDir = path.join(process.cwd(), "app", "api", "admin");
+      const checkDir = (dir) => {
+        for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+          const full = path.join(dir, entry.name);
+          if (entry.isDirectory()) checkDir(full);
+          else if (entry.name === "route.ts") {
+            const content = fs.readFileSync(full, "utf-8");
+            if (!content.includes("requireAdmin(")) {
+              throw new Error(`Admin route missing requireAdmin(): ${full}`);
+            }
+          }
+        }
+      };
+      checkDir(adminApiDir);
+
+      const authFile = fs.readFileSync(path.join(process.cwd(), "lib", "admin", "auth.ts"), "utf-8");
+      if (authFile.includes("ADMIN_EMAILS")) {
+        throw new Error("lib/admin/auth.ts must not contain ADMIN_EMAILS bypass");
+      }
+
+      return true;
+    },
   },
 ];
 

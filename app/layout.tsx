@@ -2,7 +2,6 @@ import type { Metadata, Viewport } from "next";
 import { Inter } from "next/font/google";
 import Script from "next/script";
 import "./globals.css";
-import { FloatingAICopilot } from "@/components/shared/FloatingAICopilot";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -137,99 +136,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         "@id": `${APP_URL}/#website`,
         url: APP_URL,
         name: "VayloAI",
-        description: "AI Resume Builder, ATS Checker & Career Copilot for Indian job seekers",
+        description: "AI Resume Builder, ATS Checker & Career Copilot for job seekers",
         publisher: { "@id": `${APP_URL}/#organization` }
-      },
-      {
-        "@type": "SoftwareApplication",
-        name: "VayloAI",
-        applicationCategory: "BusinessApplication",
-        operatingSystem: "Web",
-        aggregateRating: {
-          "@type": "AggregateRating",
-          ratingValue: "4.9",
-          ratingCount: "1480",
-          reviewCount: "1480",
-          bestRating: "5",
-          worstRating: "1"
-        },
-        featureList: [
-          "100-Point Deterministic ATS Resume Checker",
-          "AI Resume Builder with Live Autosave & Multi-Position Editing",
-          "Google X-Y-Z Bullet Point Optimization",
-          "AI Voice Interview Coach with STAR Framework",
-          "Naukri.com and LinkedIn Compatible Formatting",
-          "Cover Letter Generator"
-        ],
-        offers: [
-          { "@type": "Offer", name: "Free", price: "0", priceCurrency: "INR" },
-          { "@type": "Offer", name: "Pro", price: "99", priceCurrency: "INR" },
-          { "@type": "Offer", name: "Premium", price: "299", priceCurrency: "INR" },
-          { "@type": "Offer", name: "Career Pack", price: "499", priceCurrency: "INR" }
-        ]
-      },
-      {
-        "@type": "HowTo",
-        name: "How to Build an ATS-Friendly Resume and Beat Screening Filters",
-        description: "Step-by-step guide to testing your ATS score and generating an interview-winning resume with VayloAI.",
-        step: [
-          {
-            "@type": "HowToStep",
-            name: "Check Your Initial ATS Score",
-            text: "Upload your current PDF or DOCX resume to VayloAI's free ATS scanner to inspect keyword matches and formatting compliance.",
-            url: `${APP_URL}/free-ats-resume-checker`
-          },
-          {
-            "@type": "HowToStep",
-            name: "Optimize Bullet Points with Google X-Y-Z Formula",
-            text: "Use the AI Resume Builder to rewrite passive duty descriptions into quantified metric achievements.",
-            url: `${APP_URL}/ai-resume-builder`
-          },
-          {
-            "@type": "HowToStep",
-            name: "Export ATS-Verified PDF",
-            text: "Download your clean single-column PDF or DOCX file ready to apply directly on Naukri, LinkedIn, and company career portals.",
-            url: `${APP_URL}/ai-resume-builder`
-          }
-        ]
-      },
-      {
-        "@type": "FAQPage",
-        "@id": `${APP_URL}/#faq`,
-        mainEntity: [
-          {
-            "@type": "Question",
-            name: "What is VayloAI and how does it help job seekers?",
-            acceptedAnswer: {
-              "@type": "Answer",
-              text: "VayloAI is an AI-powered resume builder, ATS score checker, and career copilot built specifically for Indian job seekers, college freshers, and engineers. It generates ATS-compliant single-column resumes, checks resumes against job descriptions, and provides voice interview preparation."
-            }
-          },
-          {
-            "@type": "Question",
-            name: "Is VayloAI's ATS resume checker free?",
-            acceptedAnswer: {
-              "@type": "Answer",
-              text: "Yes, VayloAI offers a 100% free ATS resume checker with no credit card required. You can upload a PDF or DOCX resume to get an instant 100-point score, keyword gap analysis, and formatting suggestions."
-            }
-          },
-          {
-            "@type": "Question",
-            name: "Why is VayloAI better than Canva or generic resume builders for ATS?",
-            acceptedAnswer: {
-              "@type": "Answer",
-              text: "Canva and graphic builders use multi-column tables, floating text boxes, and icons that confuse ATS software like Greenhouse, Workday, and Naukri's resume parser. VayloAI strictly enforces single-column ATS layouts, selectable text, and Google X-Y-Z metric-driven bullet points that pass automated screening."
-            }
-          },
-          {
-            "@type": "Question",
-            name: "Can freshers from BTech, BCA, or MCA use VayloAI to build an ATS resume?",
-            acceptedAnswer: {
-              "@type": "Answer",
-              text: "Yes. VayloAI has dedicated engines for BTech, BCA, and MCA freshers that highlight college projects, DSA skills, LeetCode ratings, and technical coursework in high-scoring ATS formats."
-            }
-          }
-        ]
       }
     ]
   };
@@ -291,7 +199,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       </head>
       <body className={`${inter.variable} font-sans antialiased`}>
         {children}
-        <FloatingAICopilot />
       </body>
     </html>
   );
