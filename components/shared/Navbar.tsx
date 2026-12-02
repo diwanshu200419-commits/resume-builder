@@ -129,6 +129,9 @@ export function Navbar() {
             <Link href="/technical-interview-mcq" className="text-sm text-text-secondary hover:text-text-primary transition-colors font-medium">
               Technical MCQs
             </Link>
+            <Link href="/jobs" className="text-sm text-text-secondary hover:text-text-primary transition-colors font-medium">
+              AI &amp; Tech Jobs
+            </Link>
             <Link href="/blog" className="text-sm text-text-secondary hover:text-text-primary transition-colors font-medium">
               Blog & Guides
             </Link>
@@ -271,6 +274,9 @@ export function Navbar() {
             </Link>
             <Link href="/technical-interview-mcq" className="block text-sm text-text-secondary hover:text-text-primary py-1" onClick={() => setOpen(false)}>
               Technical MCQ Practice
+            </Link>
+            <Link href="/jobs" className="block text-sm font-semibold text-emerald-400 hover:text-emerald-300 py-1" onClick={() => setOpen(false)}>
+              💼 AI &amp; Tech Jobs Hub
             </Link>
             <Link href="/blog" className="block text-sm text-text-secondary hover:text-text-primary py-1" onClick={() => setOpen(false)}>
               Blog & Career Guides

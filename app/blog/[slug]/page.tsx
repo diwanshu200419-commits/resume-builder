@@ -9,6 +9,8 @@ import { ArrowLeft, BookOpen, Clock, Tag, Calendar, User, Sparkles, ShieldCheck,
 import type { Metadata } from "next";
 import sanitizeHtml from "sanitize-html";
 import { CareerSponsorBanner } from "@/components/monetization/CareerSponsorBanner";
+import { AdSenseSlot } from "@/components/monetization/AdSenseSlot";
+import { MONETIZATION_CONFIG } from "@/lib/monetization/affiliate-config";
 
 const APP_URL = "https://www.vayloai.online";
 
@@ -188,8 +190,16 @@ export default function BlogPostPage({ params }: { params: { slug: string } }) {
             />
           </article>
 
-          {/* High-Intent Career Certification & Skill Bridge Sponsor */}
-          <CareerSponsorBanner variant="skill-sponsor" missingKeywords={post.keywords} className="my-8" />
+          {/* High-Intent Pro Upsell + Partner Certification / Job Board Sponsor */}
+          <CareerSponsorBanner
+            variant="dual-banner"
+            postCategory={post.category}
+            missingKeywords={post.keywords}
+            className="my-8"
+          />
+
+          {/* Optional AdSense Display Slot (renders only when env vars are set) */}
+          <AdSenseSlot slotId={MONETIZATION_CONFIG.adsenseSlots.blogInArticle} />
 
           {/* Frequently Asked Questions Section */}
           {post.faqs && post.faqs.length > 0 && (
@@ -233,6 +243,11 @@ export default function BlogPostPage({ params }: { params: { slug: string } }) {
               <Link href="/interview-preparation">
                 <Button variant="outline" className="border-slate-700 bg-slate-900 hover:bg-slate-800 text-slate-300 text-xs rounded-xl">
                   Practice Voice Interviews
+                </Button>
+              </Link>
+              <Link href="/jobs">
+                <Button variant="outline" className="border-indigo-500/40 bg-indigo-950/40 hover:bg-indigo-900/50 text-indigo-200 text-xs rounded-xl">
+                  Explore AI &amp; Tech Jobs →
                 </Button>
               </Link>
             </div>

@@ -8,7 +8,7 @@ export interface BlogPost {
   title: string;
   description: string;
   tag: string;
-  category?: "interviews" | "ats" | "system-design" | "coding" | "salary";
+  category?: "interviews" | "ats" | "system-design" | "coding" | "salary" | "ai" | "jobs";
   author: string;
   date: string;
   dateModified?: string;
@@ -1524,6 +1524,212 @@ FROM daily_sales_summary;</pre>
 
       <h2>Build Confidence Through Repetition</h2>
       <p>The most durable solution to interview anxiety is repeated exposure under low-stakes conditions. The more times you practice speaking interview answers out loud — to a friend, in front of a mirror, or into <a href="/interview-preparation">VayloAI's Voice Coach</a> — the less cognitively and emotionally unfamiliar the interview environment becomes. Familiarity is the antidote to anxiety.</p>
+    `,
+  },
+
+  {
+    slug: "how-to-become-ai-engineer-india-2026",
+    title: "How to Become an AI & GenAI Engineer in 2026: Skills, Projects, Salary & ATS Resume Guide",
+    description: "Complete roadmap to landing AI Engineer and LLM Developer jobs in 2026. Learn the exact RAG, LangChain, Python, and evaluation stack recruiters screen for, plus India & remote salary bands.",
+    tag: "AI Careers",
+    category: "ai",
+    author: "VayloAI AI Engineering Team",
+    date: "November 24, 2026",
+    dateModified: "December 1, 2026",
+    readTime: "12 min read",
+    keywords: [
+      "AI engineer roadmap 2026",
+      "GenAI engineer jobs India",
+      "LLM developer resume keywords",
+      "RAG LangChain projects for resume",
+      "AI engineer salary India",
+    ],
+    faqs: [
+      {
+        question: "Do I need a PhD or heavy math to get an AI Engineer job in 2026?",
+        answer: "No. Most applied AI Engineer roles in 2026 focus on building production LLM applications: RAG pipelines, tool calling / AI agents, vector databases, prompt evaluation, latency optimization, and API orchestration in Python or TypeScript.",
+      },
+      {
+        question: "What projects stand out most on an AI Engineer resume?",
+        answer: "Skip basic ChatGPT wrapper clones. Recruiters look for production-grade projects with measurable metrics: e.g., a hybrid-search RAG system with reranking and evaluation benchmarks, or a multi-step agent workflow with guardrails and cost tracking.",
+      },
+      {
+        question: "What is the average salary for an AI Engineer in India in 2026?",
+        answer: "Freshers with strong GenAI projects typically start at ₹8–14 LPA at startups and GCCs, 2–4 year engineers earn ₹18–35 LPA, and senior applied AI engineers at product companies or remote US startups earn ₹40 LPA to $90k–$160k USD.",
+      },
+    ],
+    content: `
+      <h2>Why Applied AI &amp; GenAI Engineering Is the Highest-Growth Career Track</h2>
+      <p>Hiring in 2026 has split into two clear camps: traditional ML research (small, PhD-heavy) and <strong>Applied AI / GenAI Engineering</strong> (massive demand across SaaS startups, Indian GCCs, and remote US companies). Companies want engineers who can ship reliable LLM features into production.</p>
+
+      <h2>The 2026 Production AI Engineer Tech Stack</h2>
+      <ul>
+        <li><strong>Core Languages &amp; APIs:</strong> Python (FastAPI, Pydantic, async) and TypeScript/Next.js for full-stack AI apps.</li>
+        <li><strong>LLM Orchestration &amp; Agents:</strong> Structured outputs, function/tool calling, LangGraph / workflow orchestration, and MCP integrations.</li>
+        <li><strong>RAG &amp; Retrieval Systems:</strong> Chunking strategies, hybrid search (BM25 + dense embeddings), vector databases (pgvector, Pinecone, Qdrant), and rerankers.</li>
+        <li><strong>Evaluation &amp; Guardrails:</strong> Automated evals (faithfulness, relevance, latency p95, token cost per request), prompt injection defense, and caching.</li>
+      </ul>
+
+      <h2>3 Portfolio Projects That Pass ATS &amp; Technical Screens</h2>
+      <ol>
+        <li><strong>Domain-Specific RAG Assistant with Eval Dashboard:</strong> Index 1,000+ technical docs, compare chunk sizes, and publish retrieval precision/recall numbers on GitHub.</li>
+        <li><strong>Automated Document / Resume Workflow Agent:</strong> Build a multi-step pipeline that parses PDFs, validates schemas with Pydantic/Zod, and logs token cost + failure retries.</li>
+        <li><strong>Voice or Real-Time AI Support Copilot:</strong> Streaming responses, fallback routing between fast/cheap and reasoning models, and latency metrics.</li>
+      </ol>
+
+      <h2>Exact ATS Keywords for AI Engineer Resumes</h2>
+      <p>Include verified experience with: <code>LLMs</code>, <code>RAG</code>, <code>Vector Databases</code>, <code>Prompt Engineering</code>, <code>Python</code>, <code>FastAPI</code>, <code>Embeddings</code>, <code>Evaluation Metrics</code>, <code>Fine-Tuning (LoRA)</code>, and <code>Docker / AWS</code>. Check your match score right now with the <a href="/free-ats-resume-checker">VayloAI Free ATS Checker</a> or explore the full <a href="/resume/ai-engineer">AI Engineer Resume Guide</a> and <a href="/jobs">AI &amp; Tech Jobs Hub</a>.</p>
+    `,
+  },
+
+  {
+    slug: "top-ai-tools-and-certifications-to-boost-resume-2026",
+    title: "Best AI Tools, LLM Skills & Certifications That Actually Increase Your Salary in 2026",
+    description: "Which AI certifications and workflow skills do hiring managers actually respect? Learn how to showcase AI productivity, cloud AI certs, and measurable outcomes on your resume.",
+    tag: "AI Skills & ROI",
+    category: "ai",
+    author: "VayloAI Editorial",
+    date: "November 26, 2026",
+    dateModified: "December 1, 2026",
+    readTime: "9 min read",
+    keywords: [
+      "best AI certifications 2026",
+      "Generative AI course for resume",
+      "AI skills for software engineers",
+      "prompt engineering certification value",
+      "AI career salary boost",
+    ],
+    faqs: [
+      {
+        question: "Do online AI certificates actually help get shortlisted?",
+        answer: "Certificates alone won't replace real projects, but recognized credentials (like DeepLearning.AI, AWS Machine Learning / AI Practitioner, or Google Cloud AI) help pass HR keyword filters when transitioning from traditional backend, QA, or analytics roles into AI.",
+      },
+      {
+        question: "How should non-AI engineers show AI skills on their resume?",
+        answer: "Quantify how you integrated AI into your workflow or product—for example, reducing QA test authoring time by 40% with automated LLM test generation or shipping an internal RAG search tool.",
+      },
+    ],
+    content: `
+      <h2>Why "AI Fluency" Now Separates Shortlisted Candidates</h2>
+      <p>Even for non-ML roles—Frontend, Backend, Data Analyst, Product Management, and Marketing—recruiters increasingly filter for candidates who know how to build with or automate workflows using modern AI models.</p>
+
+      <h2>Certifications &amp; Learning Tracks Worth Putting on a Resume</h2>
+      <ul>
+        <li><strong>DeepLearning.AI — Generative AI &amp; LLM Specializations:</strong> Widely recognized by tech recruiters for practical grounding in transformers, RAG, and agentic workflows.</li>
+        <li><strong>AWS Certified AI Practitioner / Solutions Architect:</strong> Signals you can deploy and scale AI workloads securely in production cloud environments.</li>
+        <li><strong>Google AI Essentials &amp; Data Analytics:</strong> Great bridge credentials for analysts, freshers, and operations/product candidates entering AI-enabled teams.</li>
+      </ul>
+
+      <h2>How to Frame AI Skills Without Sounding Generic</h2>
+      <p>Never just write "ChatGPT" in your skills section. Instead, use impact bullets following the Google X-Y-Z formula:</p>
+      <ul>
+        <li><strong>Weak:</strong> "Used AI tools for customer support and coding."</li>
+        <li><strong>Strong:</strong> "Built an internal RAG support copilot using Python, pgvector, and Gemini API, cutting median ticket resolution time by 42% across 12,000 monthly queries."</li>
+      </ul>
+      <p>Want AI to rewrite your weak bullets automatically? Try the <a href="/ai-resume-builder">VayloAI Resume Builder</a> or scan your current CV on our <a href="/free-ats-resume-checker">Free ATS Checker</a> before applying on the <a href="/jobs">Tech Jobs Hub</a>.</p>
+    `,
+  },
+
+  {
+    slug: "high-paying-ai-and-remote-tech-jobs-india-2026",
+    title: "High-Paying AI & Remote Tech Jobs for Indian Engineers in 2026 (Where to Apply & Resume Checklist)",
+    description: "Discover the best hiring channels for AI Engineer, Full-Stack, and Data roles in India and global remote USD companies—plus the exact ATS checklist needed before applying.",
+    tag: "Jobs & Hiring",
+    category: "jobs",
+    author: "VayloAI Career Research",
+    date: "November 28, 2026",
+    dateModified: "December 1, 2026",
+    readTime: "11 min read",
+    keywords: [
+      "AI jobs India 2026",
+      "remote tech jobs India USD",
+      "high paying software jobs India",
+      "where to apply for AI jobs",
+      "ATS resume for remote jobs",
+    ],
+    faqs: [
+      {
+        question: "Which job boards give the highest response rate for AI and startup roles?",
+        answer: "Direct startup platforms like Wellfound, YC Work at a Startup, RemoteOK, and targeted LinkedIn outreach to hiring managers consistently beat blind-applying on generic portals.",
+      },
+      {
+        question: "Why do qualified Indian engineers get rejected from remote USD jobs at the resume stage?",
+        answer: "Three main reasons: multi-column graphic CVs that fail Greenhouse/Lever ATS parsing, missing quantified metrics (scale/latency/revenue), and lack of live GitHub/deployed demo proof.",
+      },
+    ],
+    content: `
+      <h2>The 4 Highest-Paying Job Categories Hiring Right Now</h2>
+      <p>Across India (Bengaluru, Hyderabad, Pune, NCR) and global remote hiring, four job tracks show the strongest compensation and interview volume:</p>
+      <ul>
+        <li><strong>Applied AI / LLM Engineer (₹14–45 LPA | $70k–$150k Remote):</strong> RAG systems, Python/TypeScript backends, agent workflows, and evaluation pipelines.</li>
+        <li><strong>Full-Stack Product Engineer (₹10–35 LPA | $60k–$130k Remote):</strong> Next.js, React, TypeScript, Node.js/Go, PostgreSQL, and cloud deployment.</li>
+        <li><strong>Data &amp; Analytics Engineer (₹8–28 LPA):</strong> SQL, Python, dbt, BigQuery/Snowflake, and BI dashboards tied to business KPIs.</li>
+        <li><strong>Cloud / DevOps &amp; Platform Engineer (₹12–38 LPA):</strong> AWS/GCP, Kubernetes, Terraform, CI/CD, and observability.</li>
+      </ul>
+
+      <h2>Where to Apply (Ranked by Reply Rate)</h2>
+      <ol>
+        <li><strong>Curated Startup &amp; Remote Boards:</strong> Use <a href="/jobs">VayloAI&apos;s AI &amp; Tech Jobs Hub</a> to browse direct startup boards like Wellfound, YC Work at a Startup, and RemoteOK.</li>
+        <li><strong>Global Capability Centers (GCCs) in India:</strong> US/EU tech giants expanding AI &amp; platform teams in Bengaluru and Hyderabad offer top-tier stability and compensation.</li>
+        <li><strong>Direct Hiring Manager Outreach:</strong> Pair every application with a tailored cover letter and a clean portfolio link.</li>
+      </ol>
+
+      <h2>Pre-Apply 60-Second ATS Checklist</h2>
+      <p>Before submitting a single application, verify your resume passes Greenhouse, Workday, and Lever parsers:</p>
+      <ul>
+        <li>Single-column clean layout (no tables, text boxes, or skill bars)</li>
+        <li>80%+ match against the job description&apos;s core stack keywords</li>
+        <li>Quantified impact in at least 70% of bullet points</li>
+      </ul>
+      <p>Run a <a href="/free-ats-resume-checker">Free 10-Second ATS Check</a> now, or check open role tracks on our <a href="/jobs">Jobs Hub</a>.</p>
+    `,
+  },
+
+  {
+    slug: "fresher-off-campus-tech-jobs-guide-india-2026",
+    title: "Off-Campus & Fresher Tech Jobs in India (2026): Product Startups vs GCCs Hiring Playbook",
+    description: "Practical off-campus job hunting strategy for B.Tech, BCA, MCA, and career switchers in 2026. Learn how to pass fresher ATS screening, build proof-of-work, and crack interviews.",
+    tag: "Fresher Jobs",
+    category: "jobs",
+    author: "VayloAI Career Advisory",
+    date: "November 30, 2026",
+    dateModified: "December 1, 2026",
+    readTime: "10 min read",
+    keywords: [
+      "off campus jobs India 2026",
+      "fresher tech jobs India",
+      "BTech fresher resume ATS",
+      "how to get off campus placement",
+      "entry level AI software jobs",
+    ],
+    faqs: [
+      {
+        question: "How can a fresher stand out in off-campus hiring with zero full-time experience?",
+        answer: "Replace generic college mini-projects with 2 deployed, documented projects (with GitHub READMEs, live URLs, and measurable benchmarks) plus internships, open-source PRs, or hackathon wins.",
+      },
+      {
+        question: "What ATS score should freshers aim for before applying off-campus?",
+        answer: "Aim for 75%+ on VayloAI's ATS checker against the target job description. Freshers often get auto-filtered simply for omitting exact skill names listed in the JD.",
+      },
+    ],
+    content: `
+      <h2>Why Off-Campus Applications Get Ignored (And How to Fix It)</h2>
+      <p>Every off-campus fresher job posting in India receives 2,000 to 10,000+ applications within 48 hours. Companies rely heavily on automated ATS keyword ranking and quick 6-second recruiter scans to filter down to the top 3%.</p>
+
+      <h2>Product Startups vs. IT Services vs. GCCs</h2>
+      <ul>
+        <li><strong>Early-Stage Startups (₹5–12 LPA):</strong> Care most about live deployed projects, GitHub activity, and speed of execution (Next.js, React, Python, AI APIs).</li>
+        <li><strong>Global Capability Centers / MNCs (₹7–16 LPA):</strong> Screen strictly via ATS keywords, DSA/SQL fundamentals, and clean academic/internship formatting.</li>
+        <li><strong>IT Services &amp; Consulting (₹3.5–7 LPA):</strong> Focus on core CS MCQs (DBMS, OS, OOP, SQL), aptitude, and clear communication.</li>
+      </ul>
+
+      <h2>4-Step Daily Off-Campus Routine</h2>
+      <ol>
+        <li>Customize your resume keywords for the exact role using the <a href="/resume/fresher">Fresher ATS Resume Guide</a>.</li>
+        <li>Apply within the first 24 hours of a job going live on <a href="/jobs">VayloAI Jobs Hub</a>, LinkedIn, and Wellfound.</li>
+        <li>Practice 15 minutes of <a href="/technical-interview-mcq">Technical Interview MCQs</a> daily to clear online assessments.</li>
+        <li>Rehearse project explanations out loud with <a href="/interview-preparation">VayloAI Voice Interview Coach</a>.</li>
+      </ol>
     `,
   },
 ];

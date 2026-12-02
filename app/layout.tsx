@@ -282,6 +282,12 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
         <meta name="impact-site-verification" content="8f0354f6-df2e-44b1-82ff-02c5ad0978f5" {...({ value: "8f0354f6-df2e-44b1-82ff-02c5ad0978f5" } as any)} />
+        <meta name="google-adsense-account" content={process.env.NEXT_PUBLIC_ADSENSE_PUBLISHER_ID || "ca-pub-4843768711870638"} />
+        <script
+          async
+          src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${process.env.NEXT_PUBLIC_ADSENSE_PUBLISHER_ID || "ca-pub-4843768711870638"}`}
+          crossOrigin="anonymous"
+        />
       </head>
       <body className={`${inter.variable} font-sans antialiased`}>
         {children}

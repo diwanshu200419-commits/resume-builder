@@ -1,5 +1,6 @@
 import { BLOG_POSTS } from "@/lib/blog";
 import { BlogIndexClient } from "@/components/blog/BlogIndexClient";
+import { CareerSponsorBanner } from "@/components/monetization/CareerSponsorBanner";
 import { Navbar } from "@/components/shared/Navbar";
 import { Footer } from "@/components/shared/Footer";
 import type { Metadata } from "next";
@@ -82,8 +83,13 @@ export default function BlogIndexPage() {
       />
       <Navbar />
       <main className="flex-1 pt-28 pb-16 px-4 sm:px-6 lg:px-8">
-        <div className="max-w-7xl mx-auto">
+        <div className="max-w-7xl mx-auto space-y-12">
           <BlogIndexClient posts={BLOG_POSTS} />
+          <CareerSponsorBanner
+            variant="dual-banner"
+            postCategory="ai"
+            missingKeywords={["AI", "LLM", "Jobs"]}
+          />
         </div>
       </main>
       <Footer />

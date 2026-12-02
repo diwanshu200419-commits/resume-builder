@@ -14,15 +14,17 @@ import { getRecommendedOffer, type AffiliateOffer } from "@/lib/monetization/aff
 interface Props {
   variant?: "pro-upsell" | "skill-sponsor" | "dual-banner" | "sidebar-compact";
   missingKeywords?: string[];
+  postCategory?: string;
   className?: string;
 }
 
 export function CareerSponsorBanner({
   variant = "dual-banner",
   missingKeywords = [],
+  postCategory,
   className = "",
 }: Props) {
-  const offer = getRecommendedOffer(missingKeywords);
+  const offer = getRecommendedOffer(missingKeywords, postCategory);
 
   if (variant === "pro-upsell") {
     return (

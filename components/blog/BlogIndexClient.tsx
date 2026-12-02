@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useState, useMemo } from "react";
 import Link from "next/link";
@@ -22,6 +22,8 @@ import {
   HelpCircle,
   TrendingUp,
   MessageSquare,
+  Bot,
+  Briefcase,
 } from "lucide-react";
 
 interface BlogIndexClientProps {
@@ -34,6 +36,8 @@ export function BlogIndexClient({ posts }: BlogIndexClientProps) {
 
   const categories = [
     { id: "all", label: "All Guides & Questions", icon: BookOpen },
+    { id: "ai", label: "AI & GenAI Careers", icon: Bot },
+    { id: "jobs", label: "Tech Jobs & Hiring", icon: Briefcase },
     { id: "interviews", label: "Real Interview Questions & STAR", icon: MessageSquare },
     { id: "system-design", label: "System Design & Architecture", icon: Cpu },
     { id: "coding", label: "Coding & DSA Patterns", icon: Code2 },
