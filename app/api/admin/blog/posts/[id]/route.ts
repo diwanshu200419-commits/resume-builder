@@ -4,6 +4,7 @@ import { checkAdminRateLimit } from "@/lib/admin/rate-limit";
 import { createServiceClient } from "@/lib/supabase/server";
 import { calculateReadingTime, sanitizeArticleHtml } from "@/lib/blog/sanitize";
 import { resolveSafeSlug, UpdateBlogPostSchema } from "@/lib/blog/validation";
+import { notifyIndexNow } from "@/lib/seo/indexnow";
 
 export const dynamic = "force-dynamic";
 
@@ -163,6 +164,10 @@ export async function PATCH(
         { error: isDuplicate ? "Slug already in use." : updateErr.message },
         { status: isDuplicate ? 409 : 400 }
       );
+    }
+
+    if (updated?.status === "published" && updated?.slug) {
+      await notifyIndexNow([`/blog/${updated.slug}`, "/blog", "/sitemap.xml"]);
     }
 
     return NextResponse.json({ success: true, post: updated });

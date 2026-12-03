@@ -8,6 +8,7 @@ import {
   migrateStaticBlogPostsToSupabase,
   seedPhase5DraftsToSupabase,
 } from "@/lib/blog/migration-mapper";
+import { notifyIndexNow } from "@/lib/seo/indexnow";
 
 export const dynamic = "force-dynamic";
 
@@ -170,6 +171,10 @@ export async function POST(request: NextRequest) {
         },
         { status: isDuplicate ? 409 : 400 }
       );
+    }
+
+    if (created?.status === "published" && created?.slug) {
+      await notifyIndexNow([`/blog/${created.slug}`, "/blog", "/sitemap.xml"]);
     }
 
     return NextResponse.json({ success: true, post: created }, { status: 201 });
