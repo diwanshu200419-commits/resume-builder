@@ -26,18 +26,31 @@ export default function LandingPage() {
     "@context": "https://schema.org",
     "@graph": [
       {
+        "@type": "WebPage",
+        "@id": `${APP_URL}/#webpage`,
+        url: APP_URL,
+        name: "VayloAI — AI Resume Builder, Free ATS Checker & Career Copilot",
+        inLanguage: "en",
+        isPartOf: { "@id": `${APP_URL}/#website` },
+        speakable: {
+          "@type": "SpeakableSpecification",
+          cssSelector: ["h1", "h2"],
+        },
+      },
+      {
         "@type": "SoftwareApplication",
         name: "VayloAI",
         applicationCategory: "BusinessApplication",
         operatingSystem: "Web",
+        inLanguage: "en",
         url: APP_URL,
         featureList: [
           "100-Point Deterministic ATS Resume Checker",
           "AI Resume Builder with Live Autosave & Multi-Position Editing",
           "Google X-Y-Z Bullet Point Optimization",
+          "Workday, Greenhouse, Lever, iCIMS & Naukri Parser Compatibility",
           "AI Voice Interview Coach with STAR Framework",
-          "Naukri.com and LinkedIn Compatible Formatting",
-          "Cover Letter Generator",
+          "Cover Letter Generator & Portfolio Studio",
         ],
         offers: [
           { "@type": "Offer", name: "Free", price: "0", priceCurrency: "INR" },

@@ -38,14 +38,26 @@ export async function generateMetadata({
     description:
       "Independent global technology publication covering AI tools, software engineering, system architecture, objective comparisons, and career tutorials.",
     keywords: [
-      "AI tools",
-      "software engineering",
-      "technology publication",
-      "system design",
-      "developer tutorials",
-      "VayloAI blog",
+      "AI tools 2026",
+      "best AI tools for small business",
+      "ChatGPT vs Claude vs Gemini",
+      "AI coding assistants",
+      "Zapier vs Make vs n8n",
+      "AI agents tutorial",
+      "software engineering guides",
+      "system design interview blueprints",
+      "generative engine optimization GEO",
+      "answer engine optimization AEO",
+      "ATS resume optimization",
+      "VayloAI publication",
     ],
-    alternates: { canonical },
+    alternates: {
+      canonical,
+      languages: {
+        en: canonical,
+        "x-default": canonical,
+      },
+    },
     robots: query ? { index: false, follow: true } : undefined,
     openGraph: {
       title: "VayloAI Publication — Discover Better AI. Build Smarter.",
@@ -113,6 +125,11 @@ export default async function BlogIndexPage({
 
   const leadCover = leadStory ? resolveArticleImage(leadStory) : null;
 
+  const visiblePostsForSchema = [
+    ...(leadStory ? [leadStory] : []),
+    ...pagedPosts,
+  ];
+
   const jsonLd = {
     "@context": "https://schema.org",
     "@graph": [
@@ -124,6 +141,15 @@ export default async function BlogIndexPage({
         description:
           "Discover Better AI. Build Smarter. Guides and analysis on AI tools, software engineering, technology systems, comparisons, and tutorials.",
         publisher: { "@id": `${APP_URL}/#organization` },
+      },
+      {
+        "@type": "ItemList",
+        itemListElement: visiblePostsForSchema.map((p, idx) => ({
+          "@type": "ListItem",
+          position: idx + 1,
+          url: `${APP_URL}/blog/${p.slug}`,
+          name: p.title,
+        })),
       },
       {
         "@type": "BreadcrumbList",

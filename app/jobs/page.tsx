@@ -9,24 +9,30 @@ import { Sparkles } from "lucide-react";
 const APP_URL = "https://www.vayloai.online";
 
 export const metadata: Metadata = {
-  title: "AI & Tech Jobs Hub India (2026) — Remote USD, GenAI & Fresher Hiring Blueprints",
+  title: "Global AI & Remote Tech Jobs Hub (2026) — GenAI, Full-Stack & Hiring Blueprints",
   description:
-    "Explore high-paying AI Engineer, Full-Stack, Data Analyst, and Fresher tech job tracks in India & remote USD startups. Match ATS keywords and apply faster.",
+    "Explore high-paying AI Engineer, Full-Stack, Data Analyst, Remote USD, and global/India tech hiring tracks. Match ATS keywords and apply smarter.",
   keywords: [
-    "AI jobs India 2026",
+    "AI engineer jobs 2026",
     "GenAI engineer jobs",
-    "remote tech jobs India",
+    "global remote tech jobs",
+    "remote USD software engineer jobs",
+    "AI jobs India 2026",
     "fresher off campus tech jobs",
     "ATS resume for AI jobs",
     "VayloAI jobs hub",
   ],
   alternates: {
     canonical: `${APP_URL}/jobs`,
+    languages: {
+      en: `${APP_URL}/jobs`,
+      "x-default": `${APP_URL}/jobs`,
+    },
   },
   openGraph: {
-    title: "VayloAI AI & Tech Jobs Hub — Hiring Tracks & ATS Keyword Match",
+    title: "VayloAI Global AI & Tech Jobs Hub — Hiring Tracks & ATS Keyword Match",
     description:
-      "Browse high-demand AI, remote USD, and Indian tech career tracks with salary bands, ATS keywords, and direct startup job boards.",
+      "Browse high-demand AI, remote USD, and global tech career tracks with compensation benchmarks, ATS keywords, and startup job boards.",
     url: `${APP_URL}/jobs`,
     siteName: "VayloAI",
     type: "website",

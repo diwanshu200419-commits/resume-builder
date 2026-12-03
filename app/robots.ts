@@ -16,6 +16,29 @@ export default function robots(): MetadataRoute.Robots {
     "/share/",
   ];
 
+  const aiAndSearchCrawlers = [
+    "Googlebot",
+    "Google-Extended",
+    "GoogleOther",
+    "Bingbot",
+    "GPTBot",
+    "OAI-SearchBot",
+    "ChatGPT-User",
+    "PerplexityBot",
+    "Perplexity-User",
+    "ClaudeBot",
+    "Claude-Web",
+    "anthropic-ai",
+    "Applebot",
+    "Applebot-Extended",
+    "DuckAssistBot",
+    "Meta-ExternalAgent",
+    "YouBot",
+    "cohere-ai",
+    "Amazonbot",
+    "CCBot",
+  ];
+
   return {
     rules: [
       {
@@ -27,57 +50,13 @@ export default function robots(): MetadataRoute.Robots {
         userAgent: "Mediapartners-Google",
         allow: "/",
       },
-      {
-        userAgent: "GPTBot",
+      ...aiAndSearchCrawlers.map((userAgent) => ({
+        userAgent,
         allow: "/",
         disallow: privateRoutes,
-      },
-      {
-        userAgent: "PerplexityBot",
-        allow: "/",
-        disallow: privateRoutes,
-      },
-      {
-        userAgent: "ClaudeBot",
-        allow: "/",
-        disallow: privateRoutes,
-      },
-      {
-        userAgent: "anthropic-ai",
-        allow: "/",
-        disallow: privateRoutes,
-      },
-      {
-        userAgent: "Google-Extended",
-        allow: "/",
-        disallow: privateRoutes,
-      },
-      {
-        userAgent: "CCBot",
-        allow: "/",
-        disallow: privateRoutes,
-      },
-      {
-        userAgent: "OAI-SearchBot",
-        allow: "/",
-        disallow: privateRoutes,
-      },
-      {
-        userAgent: "Applebot-Extended",
-        allow: "/",
-        disallow: privateRoutes,
-      },
-      {
-        userAgent: "cohere-ai",
-        allow: "/",
-        disallow: privateRoutes,
-      },
-      {
-        userAgent: "Amazonbot",
-        allow: "/",
-        disallow: privateRoutes,
-      },
+      })),
     ],
+    host: "https://www.vayloai.online",
     sitemap: "https://www.vayloai.online/sitemap.xml",
   };
 }

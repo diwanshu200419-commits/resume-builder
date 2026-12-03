@@ -2,7 +2,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
-import { ArrowLeft, ArrowUpRight, ChevronRight, Clock, Calendar, RefreshCw } from "lucide-react";
+import { ArrowLeft, ArrowUpRight, ChevronRight, Clock, Calendar, RefreshCw, Sparkles } from "lucide-react";
 import { BLOG_POSTS } from "@/lib/blog";
 import {
   getPublishedBlogPostBySlug,
@@ -102,6 +102,12 @@ export default async function BlogPostPage({
   const { htmlWithIds, headings } = extractHeadingsAndInjectIds(cleanHtml);
   const relatedPosts = getRelatedPublishedPosts(post, allPublished, 3);
   const showUpdatedDate = Boolean(post.dateModified && post.dateModified !== post.date);
+  const wordCount = cleanHtml
+    .replace(/<[^>]+>/g, " ")
+    .replace(/\s+/g, " ")
+    .trim()
+    .split(" ")
+    .filter(Boolean).length;
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -126,6 +132,18 @@ export default async function BlogPostPage({
         description: post.description,
         url: articleUrl,
         inLanguage: "en",
+        isAccessibleForFree: true,
+        wordCount,
+        timeRequired: `PT${Math.max(1, post.readingTimeMinutes || 5)}M`,
+        keywords: post.keywords.join(", "),
+        about: post.keywords.slice(0, 6).map((kw) => ({
+          "@type": "Thing",
+          name: kw,
+        })),
+        speakable: {
+          "@type": "SpeakableSpecification",
+          cssSelector: ["h1", ".aeo-direct-answer"],
+        },
         image: [ogImageUrl],
         datePublished: new Date(post.date).toISOString(),
         dateModified: new Date(post.dateModified || post.date).toISOString(),
@@ -292,6 +310,32 @@ export default async function BlogPostPage({
 
             {/* Main Reading Column (~68ch) */}
             <article className="lg:col-span-8 min-w-0">
+              {/* AEO / GEO Direct Answer Summary */}
+              <aside
+                aria-label="Quick Summary"
+                className="aeo-direct-answer max-w-[68ch] mb-8 p-5 sm:p-6 rounded-2xl border border-accent/30 bg-surface space-y-3"
+              >
+                <p className="text-[11px] font-bold uppercase tracking-widest text-accent flex items-center gap-1.5">
+                  <Sparkles className="w-3.5 h-3.5" /> Quick Answer &amp; Key Summary
+                </p>
+                <p className="text-sm sm:text-base text-text-primary leading-relaxed font-medium">
+                  {post.description}
+                </p>
+                {post.keywords.length > 0 && (
+                  <div className="flex flex-wrap items-center gap-1.5 pt-1">
+                    {post.keywords.slice(0, 6).map((kw) => (
+                      <Link
+                        key={kw}
+                        href={`/blog?q=${encodeURIComponent(kw)}`}
+                        className="px-2.5 py-1 rounded-full bg-surface-elevated border border-border text-[11px] font-medium text-text-secondary hover:border-accent/50 hover:text-text-primary transition-colors"
+                      >
+                        {kw}
+                      </Link>
+                    ))}
+                  </div>
+                )}
+              </aside>
+
               <div
                 className="max-w-[68ch] text-text-secondary text-base leading-[1.75] space-y-5
                   [&_h1]:text-3xl [&_h1]:font-black [&_h1]:text-text-primary [&_h1]:pt-6 [&_h1]:tracking-tight

@@ -9,26 +9,32 @@ import { CheckCircle2, AlertTriangle, Sparkles, FileText, Zap, ShieldCheck, Arro
 const APP_URL = "https://www.vayloai.online";
 
 export const metadata: Metadata = {
-  title: "Free ATS Resume Checker India | Instant Score — VayloAI",
+  title: "Free ATS Resume Checker | Instant 100-Point Score — VayloAI",
   description:
-    "Get your free ATS score in 30 seconds. Scan your resume against Indian and global ATS filters, find missing keywords, and get hired faster.",
+    "Test your resume ATS score free in 30 seconds. Scan for missing keywords, formatting errors, and Workday, Greenhouse, Lever & Naukri compatibility.",
   keywords: [
-    "free ATS resume checker India",
-    "ATS score checker online",
+    "free ATS resume checker",
+    "ATS score checker online free",
     "check resume ATS compatibility free",
+    "Workday Greenhouse Lever ATS checker",
     "is my resume ATS friendly",
+    "ATS resume optimizer",
+    "free ATS resume checker India",
     "ATS resume checker for freshers",
-    "AI resume checker India",
-    "ATS score",
-    "VayloAI"
+    "AI resume checker",
+    "VayloAI",
   ],
   alternates: {
     canonical: `${APP_URL}/free-ats-resume-checker`,
+    languages: {
+      en: `${APP_URL}/free-ats-resume-checker`,
+      "x-default": `${APP_URL}/free-ats-resume-checker`,
+    },
   },
   openGraph: {
-    title: "Free ATS Resume Checker India | Instant Score — VayloAI",
+    title: "Free ATS Resume Checker | Instant 100-Point Score — VayloAI",
     description:
-      "Get your free ATS score in 30 seconds. Scan your resume against Indian and global ATS filters, find missing keywords, and get hired faster.",
+      "Test your resume ATS score free in 30 seconds. Scan against Workday, Greenhouse, Lever, and global hiring filters.",
     url: `${APP_URL}/free-ats-resume-checker`,
     siteName: "VayloAI",
     locale: "en_US",
@@ -36,9 +42,9 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Free ATS Resume Checker India | Instant Score — VayloAI",
+    title: "Free ATS Resume Checker | Instant 100-Point Score — VayloAI",
     description:
-      "Get your free ATS score in 30 seconds. Scan your resume against Indian and global ATS filters, find missing keywords, and get hired faster.",
+      "Get your free 100-point ATS resume score in 30 seconds and fix missing keywords immediately.",
     creator: "@vayloai",
   },
 };

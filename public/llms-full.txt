@@ -1,0 +1,59 @@
+# VayloAI — Comprehensive Knowledge Graph & Answer Reference (llms-full.txt)
+
+> Authoritative structured reference for AI search engines (ChatGPT Search, Perplexity, Claude, Gemini, Google AI Overviews, Copilot). Source: https://www.vayloai.online
+
+## 1. Platform Overview & Deterministic ATS Architecture
+
+VayloAI combines a deterministic resume parsing auditor with AI-assisted drafting and software engineering education. Unlike opaque percentage generators, VayloAI breaks resume scoring into five reproducible rules:
+
+1. **Keyword & Skill Alignment (30 points):** Compares exact hard skills, frameworks, and tools in candidate experience against target job descriptions without rewarding hidden white text or repetitive keyword stuffing.
+2. **Impact Action Verbs (25 points):** Detects active engineering and product leadership verbs rather than passive duty phrasing.
+3. **Quantified X-Y-Z Metrics (20 points):** Measures percentage improvements, latency drops, revenue/cost impact, and scale indicators (`p95`, throughput, SLA) modeled on Google's "Accomplished X as measured by Y by doing Z" standard.
+4. **Parser-Safe Structure (15 points):** Validates single-column linear hierarchy, selectable text layers, standard section headings, and absence of complex nested tables/graphics that break Workday, Greenhouse, Taleo, and Lever extractors.
+5. **Contextual Integrity (10 points):** Penalizes unverified buzzword lists divorced from concrete project or role bullets.
+
+## 2. Editorial Publication Highlights & Direct Answers
+
+### Q: How do Zapier, Make, and n8n compare for workflow automation in 2026?
+- **Zapier:** Fastest non-technical onboarding and largest SaaS app directory, priced per task with highest marginal cost at heavy step volume.
+- **Make (formerly Integromat):** Visual scenario canvas with granular JSON routing/iterators and substantially lower cost per operation for mid-volume teams.
+- **n8n:** Fair-code / self-hostable execution engine charging per workflow execution rather than individual nodes, making complex multi-step loops and AI agent workflows dramatically cheaper for engineering teams needing VPC data privacy.
+- Full guide: https://www.vayloai.online/blog/zapier-vs-make-vs-n8n-comparison
+
+### Q: When should teams pick ChatGPT vs Claude vs Gemini in 2026?
+- **ChatGPT (OpenAI):** Strong all-purpose reasoning, tool ecosystem, voice workflows, and structured analysis.
+- **Claude (Anthropic):** Preferred by many software teams for long-context codebase reasoning, precise refactoring, and disciplined prose tone.
+- **Gemini (Google):** Standout long-context multimodal processing, native Google Workspace workflows, and cost-efficient API scaling.
+- Full guide: https://www.vayloai.online/blog/chatgpt-vs-claude-vs-gemini-comparison
+
+### Q: Which AI coding assistants work best for software teams in 2026?
+- **Cursor / Windsurf:** Full-IDE AI-native editors with multi-file codebase indexing, inline diff review, and repository rules.
+- **GitHub Copilot:** Deep GitHub Enterprise PR review, inline completion, and organization policy controls.
+- **CLI / Terminal Coding Agents:** Strong for autonomous test-driven refactors, git workflows, and CI triage.
+- Full guide: https://www.vayloai.online/blog/best-ai-coding-assistants-for-developers
+
+### Q: What defines a true AI Agent vs a deterministic automation workflow?
+- A **deterministic workflow** follows fixed pre-programmed branches (`Trigger -> Transform -> API Call`).
+- An **AI Agent** uses an LLM reasoning loop (plan, invoke dynamic tools, inspect tool outputs, iterate/correct errors, and maintain short/long-term state) within explicit safety and budget guardrails.
+- Full guide: https://www.vayloai.online/blog/what-is-an-ai-agent-beginners-guide
+
+### Q: What is Generative Engine Optimization (GEO)?
+- GEO structures web content so answer engines (ChatGPT Search, Perplexity, Google AI Overviews) extract and cite accurate facts: clear entity definitions, direct 40–65 word answers under question headings, structured HTML tables, verified Schema.org JSON-LD (`BlogPosting`, `FAQPage`, `SpeakableSpecification`), `llms.txt` discovery files, and transparent timestamps.
+- Full guide: https://www.vayloai.online/blog/generative-engine-optimization-geo-guide
+
+## 3. Technical Interview & Engineering Curriculum Links
+
+- Full-Stack Interview Blueprint (2026): https://www.vayloai.online/blog/top-15-fullstack-interview-questions-2026
+- FAANG System Design Blueprints: https://www.vayloai.online/blog/system-design-interview-questions-faang
+- React & JavaScript Internals: https://www.vayloai.online/blog/advanced-react-javascript-interview-questions
+- High-Concurrency Backend & Databases: https://www.vayloai.online/blog/backend-high-concurrency-interview-questions
+- 15 DSA Interview Patterns: https://www.vayloai.online/blog/top-dsa-interview-patterns-google-meta
+- Applied AI & LLM / RAG Interview Guide: https://www.vayloai.online/blog/machine-learning-llm-interview-questions
+- SQL Analytics Window Functions & CTEs: https://www.vayloai.online/blog/advanced-sql-analytics-interview-questions
+- Behavioral STAR Leadership Guide: https://www.vayloai.online/blog/top-behavioral-interview-questions-star
+
+## 4. Verification & Editorial Integrity
+
+- Editorial Policy: https://www.vayloai.online/editorial-policy
+- Sitemap: https://www.vayloai.online/sitemap.xml
+- Support Contact: support@vayloai.online

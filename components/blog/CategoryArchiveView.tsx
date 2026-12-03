@@ -24,7 +24,22 @@ export function buildCategoryMetadata(
   return {
     title: pageNum > 1 ? `${meta.name} (Page ${pageNum}) | VayloAI` : meta.seoTitle,
     description: meta.seoDescription,
-    alternates: { canonical },
+    keywords: [
+      meta.name,
+      `${meta.name} guides`,
+      `${meta.name} 2026`,
+      "VayloAI publication",
+      "AI tools",
+      "software engineering",
+      "technical tutorials",
+    ],
+    alternates: {
+      canonical,
+      languages: {
+        en: canonical,
+        "x-default": canonical,
+      },
+    },
     openGraph: {
       title: meta.seoTitle,
       description: meta.seoDescription,
@@ -77,6 +92,15 @@ export async function CategoryArchivePageView({
         url: `${APP_URL}/blog/${meta.slug}`,
         inLanguage: "en",
         isPartOf: { "@id": `${APP_URL}/#website` },
+        mainEntity: {
+          "@type": "ItemList",
+          itemListElement: items.map((post, idx) => ({
+            "@type": "ListItem",
+            position: idx + 1,
+            url: `${APP_URL}/blog/${post.slug}`,
+            name: post.title,
+          })),
+        },
       },
       {
         "@type": "BreadcrumbList",

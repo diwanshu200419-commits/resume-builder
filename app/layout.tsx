@@ -21,24 +21,36 @@ const APP_URL = "https://www.vayloai.online";
 export const metadata: Metadata = {
   metadataBase: new URL(APP_URL),
   title: {
-    default: "AI Resume Builder for India | VayloAI — Beat ATS Filters",
+    default: "VayloAI — AI Resume Builder, Free ATS Checker & Global AI Guides",
     template: "%s | VayloAI",
   },
   description:
-    "Get your free ATS score in 30 seconds. AI-powered resume builder built for Indian job seekers — no credit card required. Try VayloAI free.",
+    "Free 100-point ATS resume checker, AI resume builder, STAR interview coach, and deep research guides on AI tools, software engineering, and system design for global tech careers.",
   keywords: [
-    "AI resume builder India",
+    "AI resume builder",
     "free ATS resume checker",
-    "resume builder for freshers India",
-    "ATS score checker",
-    "AI career copilot",
-    "resume builder for Indian job seekers",
-    "ATS resume checker for Naukri & LinkedIn",
-    "VayloAI"
+    "ATS score checker online",
+    "resume score checker",
+    "ATS resume optimizer",
+    "Workday Greenhouse Lever ATS checker",
+    "AI interview coach",
+    "technical interview preparation",
+    "best AI tools",
+    "ChatGPT vs Claude vs Gemini",
+    "best AI coding assistants",
+    "Zapier vs Make vs n8n",
+    "AI agent guide",
+    "software engineering guides",
+    "system design interview questions",
+    "generative engine optimization GEO",
+    "answer engine optimization AEO",
+    "AI resume builder India",
+    "VayloAI",
   ],
-  authors: [{ name: "VayloAI" }],
+  authors: [{ name: "VayloAI", url: `${APP_URL}/about` }],
   creator: "VayloAI",
   publisher: "VayloAI",
+  category: "Technology",
   formatDetection: {
     email: false,
     address: false,
@@ -46,27 +58,33 @@ export const metadata: Metadata = {
   },
   alternates: {
     canonical: APP_URL,
+    languages: {
+      en: APP_URL,
+      "x-default": APP_URL,
+    },
   },
   openGraph: {
     type: "website",
     locale: "en_US",
     url: APP_URL,
     siteName: "VayloAI",
-    title: "AI Resume Builder for India | VayloAI — Beat ATS Filters",
-    description: "Get your free ATS score in 30 seconds. AI-powered resume builder built for Indian job seekers — no credit card required. Try VayloAI free.",
+    title: "VayloAI — AI Resume Builder, Free ATS Checker & Global AI Guides",
+    description:
+      "Free 100-point ATS resume checker, AI resume builder, STAR interview coach, and research-backed guides on AI tools, software engineering, and system design.",
     images: [
       {
         url: `${APP_URL}/og-image.png`,
         width: 1200,
         height: 630,
-        alt: "VayloAI - AI Resume Builder & ATS Checker for India",
+        alt: "VayloAI - AI Resume Builder, Free ATS Checker & Technology Publication",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "AI Resume Builder for India | VayloAI — Beat ATS Filters",
-    description: "Get your free ATS score in 30 seconds. AI-powered resume builder built for Indian job seekers — no credit card required. Try VayloAI free.",
+    title: "VayloAI — AI Resume Builder, Free ATS Checker & Global AI Guides",
+    description:
+      "Free 100-point ATS resume checker, AI resume builder, STAR interview coach, and practical guides on AI tools and software engineering.",
     creator: "@vayloai",
     images: [`${APP_URL}/og-image.png`],
   },
@@ -124,20 +142,56 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         "@id": `${APP_URL}/#organization`,
         name: "VayloAI",
         url: APP_URL,
-        logo: `${APP_URL}/icon.png`,
-        description: "AI-powered resume builder, ATS checker, and career copilot for Indian job seekers.",
+        logo: {
+          "@type": "ImageObject",
+          url: `${APP_URL}/icon.png`,
+          width: 512,
+          height: 512,
+        },
+        description:
+          "Global AI career platform and technology publication providing deterministic ATS resume scoring, AI resume building, technical interview prep, and AI tools analysis.",
         founder: { "@id": `${APP_URL}/#founder` },
+        areaServed: ["Worldwide", "US", "IN", "GB", "CA", "DE", "SG", "AU"],
+        knowsAbout: [
+          "Applicant Tracking Systems (ATS)",
+          "Artificial Intelligence Tools",
+          "Large Language Models",
+          "Software Engineering",
+          "System Design",
+          "Workflow Automation",
+          "Technical Interview Preparation",
+          "Generative Engine Optimization (GEO)",
+          "Answer Engine Optimization (AEO)",
+        ],
+        contactPoint: {
+          "@type": "ContactPoint",
+          contactType: "customer support",
+          email: "support@vayloai.online",
+          availableLanguage: ["English"],
+        },
         sameAs: [
-          "https://github.com/diwanshu200419-commits/resume-builder"
-        ]
+          `${APP_URL}/about`,
+          `${APP_URL}/editorial-policy`,
+          "https://github.com/diwanshu200419-commits/resume-builder",
+        ],
       },
       {
         "@type": "WebSite",
         "@id": `${APP_URL}/#website`,
         url: APP_URL,
         name: "VayloAI",
-        description: "AI Resume Builder, ATS Checker & Career Copilot for job seekers",
-        publisher: { "@id": `${APP_URL}/#organization` }
+        inLanguage: "en",
+        description:
+          "AI Resume Builder, 100-Point ATS Score Checker, Career Copilot & Global Technology Publication",
+        publisher: { "@id": `${APP_URL}/#organization` },
+        potentialAction: {
+          "@type": "SearchAction",
+          target: {
+            "@type": "EntryPoint",
+            urlTemplate: `${APP_URL}/blog?q={search_term_string}`,
+          },
+          "query-input": "required name=search_term_string",
+        },
       }
     ]
   };
