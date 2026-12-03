@@ -205,20 +205,32 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <link rel="dns-prefetch" href="https://www.googletagmanager.com" />
         <meta name="google-site-verification" content="googlea1966f76a89819c1" />
         <meta name="google-site-verification" content="0w0LWASRueXYjlydirI9OkfyFuaSVfHtymdPVEY5ad0" />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        />
+        <meta name="impact-site-verification" content="8f0354f6-df2e-44b1-82ff-02c5ad0978f5" {...({ value: "8f0354f6-df2e-44b1-82ff-02c5ad0978f5" } as any)} />
+        <meta name="google-adsense-account" content={process.env.NEXT_PUBLIC_ADSENSE_PUBLISHER_ID || "ca-pub-4843768711870638"} />
+        <script
+          async
+          src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${process.env.NEXT_PUBLIC_ADSENSE_PUBLISHER_ID || "ca-pub-4843768711870638"}`}
+          crossOrigin="anonymous"
+        />
+      </head>
+      <body className={`${inter.variable} font-sans antialiased`}>
         <Script
           src="https://www.googletagmanager.com/gtag/js?id=G-ENLDX3KQQ7"
-          strategy="lazyOnload"
+          strategy="afterInteractive"
         />
-        <Script id="google-analytics" strategy="lazyOnload">
+        <Script id="google-analytics" strategy="afterInteractive">
           {`
-            // Prevent analytics pollution from automated tests (Playwright/Puppeteer/Selenium), localhost, and test runners
+            // Prevent analytics pollution from automated tests (Playwright/Puppeteer/Selenium), localhost, and preview runners
             var isAutomatedTest = !!(navigator.webdriver || window.__playwright || window._phantom || window.callPhantom);
             var isLocalOrPreview = window.location.hostname === 'localhost' || 
                                    window.location.hostname === '127.0.0.1' || 
                                    window.location.hostname.endsWith('.vercel.app');
             
             if (isAutomatedTest || isLocalOrPreview) {
-              // Opt-out / disable GA4 measurement for synthetic and local traffic
               window['ga-disable-G-ENLDX3KQQ7'] = true;
             }
 
@@ -237,19 +249,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             }
           `}
         </Script>
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-        />
-        <meta name="impact-site-verification" content="8f0354f6-df2e-44b1-82ff-02c5ad0978f5" {...({ value: "8f0354f6-df2e-44b1-82ff-02c5ad0978f5" } as any)} />
-        <meta name="google-adsense-account" content={process.env.NEXT_PUBLIC_ADSENSE_PUBLISHER_ID || "ca-pub-4843768711870638"} />
-        <script
-          async
-          src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${process.env.NEXT_PUBLIC_ADSENSE_PUBLISHER_ID || "ca-pub-4843768711870638"}`}
-          crossOrigin="anonymous"
-        />
-      </head>
-      <body className={`${inter.variable} font-sans antialiased`}>
         {children}
       </body>
     </html>
