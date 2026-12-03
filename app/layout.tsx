@@ -117,6 +117,7 @@ export const metadata: Metadata = {
     google: ["googlea1966f76a89819c1", "0w0LWASRueXYjlydirI9OkfyFuaSVfHtymdPVEY5ad0"],
     other: {
       "impact-site-verification": "8f0354f6-df2e-44b1-82ff-02c5ad0978f5",
+      "msvalidate.01": "23EE7F42D449BE71B61444F75105FE39",
     },
   },
 };
@@ -204,9 +205,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <link rel="dns-prefetch" href="https://www.googletagmanager.com" />
         <meta name="google-site-verification" content="googlea1966f76a89819c1" />
         <meta name="google-site-verification" content="0w0LWASRueXYjlydirI9OkfyFuaSVfHtymdPVEY5ad0" />
-        {/* TODO: Replace empty string below with your real msvalidate.01 code from https://www.bing.com/webmasters */}
-        {/* Steps: Sign in → Add Site → Verify via HTML Meta Tag → copy the content value */}
-        {/* Leave empty until you have the real code — an invalid code is worse than none */}
         <Script
           src="https://www.googletagmanager.com/gtag/js?id=G-ENLDX3KQQ7"
           strategy="lazyOnload"
