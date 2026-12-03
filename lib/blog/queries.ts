@@ -4,6 +4,7 @@ import { BLOG_POSTS, getBlogPostBySlug, type BlogPost } from "@/lib/blog";
 import { mapLegacyPostToCategory } from "@/lib/blog/migration-mapper";
 import { calculateReadingTime, sanitizeArticleHtml } from "@/lib/blog/sanitize";
 import { EDITORIAL_CATEGORY_LIST, getCategoryMeta } from "@/lib/blog/categories";
+import { ARTICLE_COVER_MAP, GENERIC_CATEGORY_COVER_PATHS } from "@/lib/blog/covers";
 import type { PublicBlogPostView } from "@/lib/blog/types";
 
 const CATEGORY_LABELS: Record<string, string> = {
@@ -200,6 +201,17 @@ export function isPostPubliclyVisible(
 }
 
 export function resolveArticleImage(post: PublicBlogPostView): { src: string; alt: string } {
+  const isCustomUploadedImage = Boolean(post.image && !GENERIC_CATEGORY_COVER_PATHS.has(post.image));
+  if (isCustomUploadedImage && post.image) {
+    return { src: post.image, alt: post.imageAlt || post.title };
+  }
+  const uniqueCover = ARTICLE_COVER_MAP[post.slug];
+  if (uniqueCover) {
+    return {
+      src: uniqueCover,
+      alt: post.imageAlt || `${post.title} — ${post.categoryName} editorial cover`,
+    };
+  }
   if (post.image) {
     return { src: post.image, alt: post.imageAlt || post.title };
   }
