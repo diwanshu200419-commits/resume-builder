@@ -11,6 +11,16 @@ export const GENERIC_CATEGORY_COVER_PATHS = new Set<string>([
 ]);
 
 export const ARTICLE_COVER_MAP: Record<string, string> = {
+  // 2026 Trending AI Infrastructure, Hiring & Engineering Guides
+  "model-context-protocol-mcp-explained-ai-engineers-2026":
+    "/images/blog/posts/model-context-protocol-mcp-explained-ai-engineers-2026.png",
+  "vibe-coding-vs-software-engineering-hiring-shift-2026":
+    "/images/blog/posts/vibe-coding-vs-software-engineering-hiring-shift-2026.png",
+  "context-engineering-replacing-prompt-engineering-2026":
+    "/images/blog/posts/context-engineering-replacing-prompt-engineering-2026.png",
+  "agentic-ai-engineer-roadmap-skills-resume-2026":
+    "/images/blog/posts/agentic-ai-engineer-roadmap-skills-resume-2026.png",
+
   // Phase 5 CMS Articles
   "best-ai-tools-for-small-businesses":
     "/images/blog/posts/best-ai-tools-for-small-businesses.png",

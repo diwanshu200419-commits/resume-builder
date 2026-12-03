@@ -27,6 +27,10 @@
 
 ## Flagship Global Guides (2026)
 
+- [Model Context Protocol (MCP) Explained (2026)](https://www.vayloai.online/blog/model-context-protocol-mcp-explained-ai-engineers-2026): Stateless Streamable HTTP architecture, OAuth 2.1 security, MCP Gateways, and AI engineering hiring demand.
+- [Vibe Coding vs Real Software Engineering (2026)](https://www.vayloai.online/blog/vibe-coding-vs-software-engineering-hiring-shift-2026): How Cursor, Claude Code, Bolt.new, and Lovable changed junior vs senior engineering hiring and interviews.
+- [Context Engineering vs Prompt Engineering (2026)](https://www.vayloai.online/blog/context-engineering-replacing-prompt-engineering-2026): Preventing context rot with hybrid RAG, dynamic tool routing, and memory compaction.
+- [Agentic AI Engineer Roadmap (2026)](https://www.vayloai.online/blog/agentic-ai-engineer-roadmap-skills-resume-2026): 4-stage AI engineering stack, high-signal portfolio projects, and ATS resume bullets.
 - [Best AI Tools for Small Businesses (2026)](https://www.vayloai.online/blog/best-ai-tools-for-small-businesses): Practical breakdown of AI assistants, workflow stacks, pricing, and guardrails for lean teams.
 - [ChatGPT vs Claude vs Gemini (2026 Comparison)](https://www.vayloai.online/blog/chatgpt-vs-claude-vs-gemini-comparison): Coding, writing, multimodal, context-window, and pricing breakdown across frontier models.
 - [Best AI Coding Assistants for Developers (2026)](https://www.vayloai.online/blog/best-ai-coding-assistants-for-developers): Cursor vs GitHub Copilot vs Windsurf vs Claude Code workflows, context limits, and enterprise adoption.
