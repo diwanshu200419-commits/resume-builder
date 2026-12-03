@@ -1,5 +1,6 @@
 import Link from "next/link";
 import Image from "next/image";
+import { ArrowRight, Calendar, Clock } from "lucide-react";
 import { resolveArticleImage } from "@/lib/blog/queries";
 import type { PublicBlogPostView } from "@/lib/blog/types";
 
@@ -15,44 +16,57 @@ export function EditorialArticleCard({
   const cover = resolveArticleImage(post);
 
   return (
-    <article className="group flex flex-col justify-between rounded-2xl border border-neutral-200 bg-white overflow-hidden transition-colors hover:border-neutral-400">
+    <article className="group flex flex-col justify-between rounded-2xl border border-border bg-surface overflow-hidden transition-all duration-200 hover:border-accent/50 hover:shadow-lg hover:shadow-accent/5">
       <div>
         <Link
           href={`/blog/${post.slug}`}
-          className="block relative aspect-[16/9] w-full overflow-hidden bg-neutral-100 border-b border-neutral-200"
+          className="block relative aspect-[16/9] w-full overflow-hidden bg-surface-elevated border-b border-border"
         >
           <Image
             src={cover.src}
             alt={cover.alt}
-            width={1200}
-            height={675}
+            fill
             priority={priorityImage}
             loading={priorityImage ? undefined : "lazy"}
             sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-            className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
+            className="!h-full !w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
           />
-          <span className="absolute top-3 left-3 inline-block rounded-full bg-white/95 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-neutral-900 border border-neutral-200">
+          <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/55 via-black/10 to-transparent" />
+          <span className="absolute top-3 left-3 inline-flex items-center rounded-full bg-background/85 backdrop-blur-md px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-text-primary border border-border">
             {post.categoryName}
           </span>
         </Link>
 
-        <div className="p-5 sm:p-6 space-y-2.5">
-          <h3 className="text-lg font-bold tracking-tight text-neutral-950 leading-snug group-hover:text-neutral-700 transition-colors">
+        <div className="p-5 sm:p-6">
+          <div className="flex flex-wrap items-center gap-3 text-xs text-text-muted mb-2.5">
+            <span className="inline-flex items-center gap-1">
+              <Calendar className="w-3.5 h-3.5" />
+              {post.date}
+            </span>
+            <span className="inline-flex items-center gap-1">
+              <Clock className="w-3.5 h-3.5" />
+              {post.readTime}
+            </span>
+          </div>
+
+          <h3 className="text-lg font-bold tracking-tight text-text-primary leading-snug group-hover:text-accent transition-colors">
             <Link href={`/blog/${post.slug}`}>{post.title}</Link>
           </h3>
-          <p className="text-sm text-neutral-600 leading-relaxed line-clamp-3">
+
+          <p className="mt-2.5 text-sm text-text-secondary leading-relaxed line-clamp-3">
             {post.description}
           </p>
         </div>
       </div>
 
-      <div className="px-5 sm:px-6 pb-5 pt-3 border-t border-neutral-100 flex items-center justify-between text-xs text-neutral-500">
-        <span className="font-medium text-neutral-700 truncate max-w-[55%]">{post.author}</span>
-        <div className="flex items-center gap-2 shrink-0">
-          <span>{post.readTime}</span>
-          <span>·</span>
-          <time dateTime={post.date}>{post.date}</time>
-        </div>
+      <div className="px-5 sm:px-6 pb-5 pt-3 border-t border-border/70 flex items-center justify-between gap-3 text-xs">
+        <span className="font-medium text-text-muted truncate">{post.author}</span>
+        <Link
+          href={`/blog/${post.slug}`}
+          className="inline-flex items-center gap-1 font-semibold text-accent group-hover:gap-1.5 transition-all shrink-0"
+        >
+          Read article <ArrowRight className="w-3.5 h-3.5" />
+        </Link>
       </div>
     </article>
   );

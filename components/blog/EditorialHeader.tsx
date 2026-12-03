@@ -3,24 +3,26 @@
 import { useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { Menu, Search, X, ArrowUpRight } from "lucide-react";
+import { Search, X, ShieldCheck } from "lucide-react";
 import { EDITORIAL_CATEGORY_LIST } from "@/lib/blog/categories";
 
 interface EditorialHeaderProps {
   initialQuery?: string;
 }
 
+/**
+ * Integrated publication navigation strip rendered inside blog pages
+ * beneath the shared VayloAI Navbar. Uses VayloAI design tokens so both
+ * dark and light modes match the rest of the SaaS.
+ */
 export function EditorialHeader({ initialQuery = "" }: EditorialHeaderProps) {
   const pathname = usePathname();
   const router = useRouter();
-  const [mobileOpen, setMobileOpen] = useState(false);
-  const [searchOpen, setSearchOpen] = useState(Boolean(initialQuery));
   const [query, setQuery] = useState(initialQuery);
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     const trimmed = query.trim();
-    setMobileOpen(false);
     if (trimmed) {
       router.push(`/blog?q=${encodeURIComponent(trimmed)}`);
     } else {
@@ -28,31 +30,27 @@ export function EditorialHeader({ initialQuery = "" }: EditorialHeaderProps) {
     }
   };
 
-  return (
-    <header className="sticky top-0 z-50 border-b border-neutral-200 bg-white/95 backdrop-blur supports-[backdrop-filter]:bg-white/85">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex h-16 items-center justify-between gap-4">
-          {/* Brand */}
-          <div className="flex items-center gap-4 min-w-0">
-            <Link
-              href="/blog"
-              className="flex flex-col leading-none group shrink-0"
-              aria-label="Vaylo AI Publication Home"
-            >
-              <span className="text-lg sm:text-xl font-black tracking-tight text-neutral-950">
-                VAYLO <span className="font-semibold text-neutral-500">AI</span>
-              </span>
-              <span className="hidden sm:block text-[10px] font-medium tracking-wide text-neutral-500 mt-0.5">
-                Discover Better AI. Build Smarter.
-              </span>
-            </Link>
-          </div>
+  const isAllActive = pathname === "/blog";
 
-          {/* Desktop Category Nav */}
+  return (
+    <div className="border-b border-border bg-surface/60 backdrop-blur-sm">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5">
+        <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+          {/* Category Filter Strip */}
           <nav
             aria-label="Publication Categories"
-            className="hidden lg:flex items-center gap-6"
+            className="flex items-center gap-1.5 overflow-x-auto pb-1 lg:pb-0 no-scrollbar"
           >
+            <Link
+              href="/blog"
+              className={`shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold transition-colors border ${
+                isAllActive
+                  ? "bg-accent text-white border-accent shadow-sm shadow-accent/25"
+                  : "bg-surface-elevated/70 text-text-secondary border-border hover:border-accent/40 hover:text-text-primary"
+              }`}
+            >
+              All Articles
+            </Link>
             {EDITORIAL_CATEGORY_LIST.map((cat) => {
               const href = `/blog/${cat.slug}`;
               const active = pathname === href;
@@ -60,127 +58,59 @@ export function EditorialHeader({ initialQuery = "" }: EditorialHeaderProps) {
                 <Link
                   key={cat.slug}
                   href={href}
-                  className={`text-sm font-medium transition-colors whitespace-nowrap ${
+                  className={`shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold transition-colors border whitespace-nowrap ${
                     active
-                      ? "text-neutral-950 underline decoration-2 underline-offset-8"
-                      : "text-neutral-600 hover:text-neutral-950"
+                      ? "bg-accent text-white border-accent shadow-sm shadow-accent/25"
+                      : "bg-surface-elevated/70 text-text-secondary border-border hover:border-accent/40 hover:text-text-primary"
                   }`}
                 >
                   {cat.name}
                 </Link>
               );
             })}
+            <Link
+              href="/editorial-policy"
+              className={`shrink-0 hidden sm:inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-medium transition-colors border ${
+                pathname === "/editorial-policy"
+                  ? "bg-accent/15 text-accent border-accent/40"
+                  : "bg-transparent text-text-muted border-transparent hover:text-text-primary"
+              }`}
+            >
+              <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
+              Editorial Policy
+            </Link>
           </nav>
 
-          {/* Right Actions */}
-          <div className="flex items-center gap-2.5">
-            {searchOpen ? (
-              <form
-                onSubmit={handleSearchSubmit}
-                className="hidden md:flex items-center relative"
-              >
-                <Search className="w-3.5 h-3.5 text-neutral-400 absolute left-3 pointer-events-none" />
-                <input
-                  type="search"
-                  value={query}
-                  onChange={(e) => setQuery(e.target.value)}
-                  placeholder="Search articles..."
-                  aria-label="Search articles"
-                  className="h-9 w-56 rounded-full border border-neutral-300 bg-neutral-50 pl-8 pr-8 text-xs text-neutral-900 placeholder:text-neutral-400 focus:border-neutral-900 focus:bg-white focus:outline-none"
-                />
-                <button
-                  type="button"
-                  onClick={() => {
-                    setQuery("");
-                    setSearchOpen(false);
-                    if (initialQuery) router.push("/blog");
-                  }}
-                  aria-label="Close search"
-                  className="absolute right-2.5 text-neutral-400 hover:text-neutral-700"
-                >
-                  <X className="w-3.5 h-3.5" />
-                </button>
-              </form>
-            ) : (
+          {/* Compact Search Bar */}
+          <form
+            onSubmit={handleSearchSubmit}
+            className="flex items-center relative w-full lg:w-72 shrink-0"
+          >
+            <Search className="w-3.5 h-3.5 text-text-muted absolute left-3.5 pointer-events-none" />
+            <input
+              type="search"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Search AI tools, code, guides..."
+              aria-label="Search articles"
+              className="h-9 w-full rounded-full border border-border bg-background pl-9 pr-9 text-xs text-text-primary placeholder:text-text-muted focus:border-accent focus:outline-none transition-colors"
+            />
+            {query && (
               <button
                 type="button"
-                onClick={() => setSearchOpen(true)}
-                aria-label="Open article search"
-                className="hidden md:inline-flex items-center gap-1.5 h-9 px-3 rounded-full border border-neutral-200 text-xs font-medium text-neutral-700 hover:border-neutral-400 hover:text-neutral-950 transition-colors"
+                onClick={() => {
+                  setQuery("");
+                  if (initialQuery) router.push("/blog");
+                }}
+                aria-label="Clear search"
+                className="absolute right-3 text-text-muted hover:text-text-primary transition-colors"
               >
-                <Search className="w-3.5 h-3.5" /> Search
+                <X className="w-3.5 h-3.5" />
               </button>
             )}
-
-            <Link
-              href="/free-ats-resume-checker"
-              className="hidden sm:inline-flex items-center gap-1 h-9 px-4 rounded-full bg-neutral-950 text-white text-xs font-semibold hover:bg-neutral-800 transition-colors whitespace-nowrap"
-            >
-              Try Vaylo AI <ArrowUpRight className="w-3.5 h-3.5" />
-            </Link>
-
-            <button
-              type="button"
-              onClick={() => setMobileOpen(!mobileOpen)}
-              aria-label="Toggle publication menu"
-              className="lg:hidden p-2 rounded-lg text-neutral-700 hover:bg-neutral-100"
-            >
-              {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
-            </button>
-          </div>
+          </form>
         </div>
-
-        {/* Mobile Drawer */}
-        {mobileOpen && (
-          <div className="lg:hidden border-t border-neutral-200 py-4 space-y-4">
-            <form onSubmit={handleSearchSubmit} className="relative">
-              <Search className="w-4 h-4 text-neutral-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-              <input
-                type="search"
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder="Search titles, topics, categories..."
-                aria-label="Search articles"
-                className="h-10 w-full rounded-lg border border-neutral-300 bg-neutral-50 pl-9 pr-3 text-sm text-neutral-900 focus:border-neutral-900 focus:bg-white focus:outline-none"
-              />
-            </form>
-
-            <nav aria-label="Mobile Publication Categories" className="grid grid-cols-2 gap-2">
-              {EDITORIAL_CATEGORY_LIST.map((cat) => (
-                <Link
-                  key={cat.slug}
-                  href={`/blog/${cat.slug}`}
-                  onClick={() => setMobileOpen(false)}
-                  className={`px-3 py-2 rounded-lg text-sm font-medium border ${
-                    pathname === `/blog/${cat.slug}`
-                      ? "border-neutral-900 bg-neutral-950 text-white"
-                      : "border-neutral-200 text-neutral-700 hover:bg-neutral-50"
-                  }`}
-                >
-                  {cat.name}
-                </Link>
-              ))}
-            </nav>
-
-            <div className="flex items-center gap-2 pt-2 border-t border-neutral-100">
-              <Link
-                href="/free-ats-resume-checker"
-                onClick={() => setMobileOpen(false)}
-                className="flex-1 text-center py-2.5 rounded-lg bg-neutral-950 text-white text-xs font-semibold"
-              >
-                Try Vaylo AI Free
-              </Link>
-              <Link
-                href="/jobs"
-                onClick={() => setMobileOpen(false)}
-                className="flex-1 text-center py-2.5 rounded-lg border border-neutral-300 text-neutral-800 text-xs font-semibold"
-              >
-                AI &amp; Tech Jobs
-              </Link>
-            </div>
-          </div>
-        )}
       </div>
-    </header>
+    </div>
   );
 }

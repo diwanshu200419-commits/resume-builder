@@ -1,7 +1,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import type { Metadata } from "next";
-import { ArrowRight, BookOpen, Clock, Search } from "lucide-react";
+import { ArrowRight, BookOpen, Clock, Search, Sparkles } from "lucide-react";
 import {
   filterPublishedPosts,
   getCategoryCounts,
@@ -9,8 +9,9 @@ import {
   paginatePosts,
   resolveArticleImage,
 } from "@/lib/blog/queries";
+import { Navbar } from "@/components/shared/Navbar";
+import { Footer } from "@/components/shared/Footer";
 import { EditorialHeader } from "@/components/blog/EditorialHeader";
-import { EditorialFooter } from "@/components/blog/EditorialFooter";
 import { EditorialArticleCard } from "@/components/blog/EditorialArticleCard";
 import { PaginationControls } from "@/components/blog/PaginationControls";
 
@@ -135,30 +136,34 @@ export default async function BlogIndexPage({
   };
 
   return (
-    <div className="min-h-screen bg-white text-neutral-950 flex flex-col">
+    <div className="min-h-screen bg-background text-text-primary flex flex-col">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
-      <EditorialHeader initialQuery={query} />
+      <Navbar />
 
-      <main className="flex-1 py-10 sm:py-14 px-4 sm:px-6 lg:px-8">
-        <div className="max-w-7xl mx-auto space-y-16">
+      <div className="pt-16">
+        <EditorialHeader initialQuery={query} />
+      </div>
+
+      <main className="flex-1 py-10 sm:py-12 px-4 sm:px-6 lg:px-8">
+        <div className="max-w-7xl mx-auto space-y-14">
           {/* Search Status Banner */}
           {query && (
-            <section className="border-b border-neutral-200 pb-8 space-y-4">
+            <section className="border-b border-border pb-8 space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-4">
                 <div>
-                  <p className="text-xs font-bold uppercase tracking-widest text-neutral-500 flex items-center gap-1.5">
+                  <p className="text-xs font-bold uppercase tracking-widest text-accent flex items-center gap-1.5">
                     <Search className="w-3.5 h-3.5" /> Search Results
                   </p>
-                  <h1 className="text-2xl sm:text-4xl font-black tracking-tight text-neutral-950 mt-1">
+                  <h1 className="text-2xl sm:text-4xl font-black tracking-tight text-text-primary mt-1">
                     {filtered.length} {filtered.length === 1 ? "article" : "articles"} matching &ldquo;{query}&rdquo;
                   </h1>
                 </div>
                 <Link
                   href="/blog"
-                  className="px-4 py-2 rounded-full border border-neutral-300 text-xs font-semibold text-neutral-800 hover:bg-neutral-100"
+                  className="px-4 py-2 rounded-full border border-border bg-surface text-xs font-semibold text-text-primary hover:border-accent/50 transition-colors"
                 >
                   Reset Search
                 </Link>
@@ -166,72 +171,72 @@ export default async function BlogIndexPage({
             </section>
           )}
 
-          {/* B. Featured Editorial Section */}
+          {/* Featured Editorial Story */}
           {leadStory && leadCover && (
-            <section aria-labelledby="featured-heading" className="border-b border-neutral-200 pb-14">
-              <div className="flex items-center justify-between mb-6">
+            <section aria-labelledby="featured-heading" className="border-b border-border pb-12">
+              <div className="flex items-center justify-between mb-5">
                 <p
                   id="featured-heading"
-                  className="text-xs font-bold uppercase tracking-widest text-neutral-500"
+                  className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-widest text-accent"
                 >
-                  Featured Story
+                  <Sparkles className="w-3.5 h-3.5" /> Featured Story
                 </p>
-                <span className="text-xs text-neutral-500 hidden sm:inline">
-                  VAYLO AI · Discover Better AI. Build Smarter.
+                <span className="text-xs text-text-muted hidden sm:inline">
+                  VayloAI Publication · Discover Better AI. Build Smarter.
                 </span>
               </div>
 
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center rounded-2xl border border-border bg-surface p-4 sm:p-6">
                 <Link
                   href={`/blog/${leadStory.slug}`}
-                  className="lg:col-span-7 block relative aspect-[16/9] overflow-hidden rounded-2xl border border-neutral-200 bg-neutral-100 group"
+                  className="lg:col-span-7 block relative aspect-[16/9] overflow-hidden rounded-xl border border-border bg-surface-elevated group"
                 >
                   <Image
                     src={leadCover.src}
                     alt={leadCover.alt}
-                    width={1200}
-                    height={675}
+                    fill
                     priority
                     sizes="(max-width: 1024px) 100vw, 60vw"
-                    className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.015]"
+                    className="!h-full !w-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
                   />
+                  <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-transparent" />
                 </Link>
 
                 <div className="lg:col-span-5 space-y-5">
                   <div className="flex flex-wrap items-center gap-3 text-xs">
                     <Link
                       href={`/blog/${leadStory.categorySlug}`}
-                      className="px-3 py-1 rounded-full bg-neutral-950 text-white font-semibold uppercase tracking-wider text-[10px]"
+                      className="px-3 py-1 rounded-full bg-accent/15 text-accent border border-accent/30 font-semibold uppercase tracking-wider text-[10px] hover:bg-accent/25 transition-colors"
                     >
                       {leadStory.categoryName}
                     </Link>
-                    <span className="text-neutral-500 flex items-center gap-1">
+                    <span className="text-text-muted flex items-center gap-1">
                       <Clock className="w-3.5 h-3.5" /> {leadStory.readTime}
                     </span>
                   </div>
 
-                  <h1 className="text-2xl sm:text-4xl font-black tracking-tight text-neutral-950 leading-[1.15]">
+                  <h1 className="text-2xl sm:text-3xl xl:text-4xl font-black tracking-tight text-text-primary leading-[1.15]">
                     <Link
                       href={`/blog/${leadStory.slug}`}
-                      className="hover:text-neutral-700 transition-colors"
+                      className="hover:text-accent transition-colors"
                     >
                       {leadStory.title}
                     </Link>
                   </h1>
 
-                  <p className="text-sm sm:text-base text-neutral-600 leading-relaxed">
+                  <p className="text-sm sm:text-base text-text-secondary leading-relaxed">
                     {leadStory.description}
                   </p>
 
-                  <div className="flex flex-wrap items-center justify-between gap-4 pt-3 border-t border-neutral-200 text-xs text-neutral-500">
+                  <div className="flex flex-wrap items-center justify-between gap-4 pt-4 border-t border-border text-xs text-text-muted">
                     <div>
-                      <span className="font-semibold text-neutral-900">{leadStory.author}</span>
+                      <span className="font-semibold text-text-primary">{leadStory.author}</span>
                       <span className="mx-2">·</span>
                       <time dateTime={leadStory.date}>{leadStory.date}</time>
                     </div>
                     <Link
                       href={`/blog/${leadStory.slug}`}
-                      className="inline-flex items-center gap-1.5 font-bold text-neutral-950 hover:underline"
+                      className="inline-flex items-center gap-1.5 font-bold text-accent hover:text-accent-hover transition-colors"
                     >
                       Read Article <ArrowRight className="w-4 h-4" />
                     </Link>
@@ -241,23 +246,23 @@ export default async function BlogIndexPage({
             </section>
           )}
 
-          {/* C. Latest Articles */}
-          <section aria-labelledby="latest-heading" className="space-y-8">
+          {/* Latest Articles */}
+          <section aria-labelledby="latest-heading" className="space-y-7">
             <div className="flex flex-wrap items-end justify-between gap-4">
               <div>
                 <h2
                   id="latest-heading"
-                  className="text-2xl sm:text-3xl font-black tracking-tight text-neutral-950"
+                  className="text-2xl sm:text-3xl font-black tracking-tight text-text-primary"
                 >
                   {query ? "Matching Articles" : "Latest Articles"}
                 </h2>
-                <p className="text-sm text-neutral-600 mt-1">
+                <p className="text-sm text-text-secondary mt-1">
                   {query
                     ? "Filtered across titles, excerpts, categories, and keywords."
                     : "Practical engineering guides, AI evaluations, and career blueprints."}
                 </p>
               </div>
-              <span className="text-xs font-medium text-neutral-500">
+              <span className="text-xs font-medium text-text-muted px-3 py-1 rounded-full bg-surface border border-border">
                 Page {currentPage} of {totalPages}
               </span>
             </div>
@@ -274,20 +279,20 @@ export default async function BlogIndexPage({
                   basePath="/blog"
                   currentPage={currentPage}
                   totalPages={totalPages}
-                  query={query || undefined}
+                  extraQuery={query ? { q: query } : undefined}
                 />
               </>
             ) : (
-              <div className="p-12 rounded-2xl border border-neutral-200 bg-neutral-50 text-center space-y-3">
-                <p className="text-base font-bold text-neutral-900">
+              <div className="p-12 rounded-2xl border border-border bg-surface text-center space-y-3">
+                <p className="text-base font-bold text-text-primary">
                   No articles matched &ldquo;{query}&rdquo;
                 </p>
-                <p className="text-sm text-neutral-600">
-                  Try searching for &ldquo;AI&rdquo;, &ldquo;System Design&rdquo;, &ldquo;React&rdquo;, or &ldquo;ATS&rdquo;.
+                <p className="text-sm text-text-secondary">
+                  Try searching for &ldquo;AI&rdquo;, &ldquo;System Design&rdquo;, &ldquo;Cursor&rdquo;, or &ldquo;ATS&rdquo;.
                 </p>
                 <Link
                   href="/blog"
-                  className="inline-block mt-2 px-5 py-2.5 rounded-full bg-neutral-950 text-white text-xs font-semibold"
+                  className="inline-block mt-2 px-5 py-2.5 rounded-full bg-accent hover:bg-accent-hover text-white text-xs font-semibold transition-colors"
                 >
                   Clear Search
                 </Link>
@@ -295,17 +300,17 @@ export default async function BlogIndexPage({
             )}
           </section>
 
-          {/* D. Explore Categories */}
-          <section aria-labelledby="categories-heading" className="pt-8 border-t border-neutral-200 space-y-6">
+          {/* Explore Categories */}
+          <section aria-labelledby="categories-heading" className="pt-8 border-t border-border space-y-6">
             <div className="flex flex-wrap items-end justify-between gap-4">
               <div>
                 <h2
                   id="categories-heading"
-                  className="text-2xl font-black tracking-tight text-neutral-950"
+                  className="text-2xl font-black tracking-tight text-text-primary"
                 >
                   Explore Categories
                 </h2>
-                <p className="text-sm text-neutral-600 mt-1">
+                <p className="text-sm text-text-secondary mt-1">
                   Five focused editorial desks built for engineers, analysts, and technology leaders.
                 </p>
               </div>
@@ -316,34 +321,36 @@ export default async function BlogIndexPage({
                 <Link
                   key={cat.slug}
                   href={`/blog/${cat.slug}`}
-                  className="group p-5 rounded-2xl border border-neutral-200 bg-neutral-50 hover:bg-white hover:border-neutral-900 transition-colors flex flex-col justify-between space-y-4"
+                  className="group p-5 rounded-2xl border border-border bg-surface hover:bg-surface-elevated hover:border-accent/50 transition-all flex flex-col justify-between space-y-4"
                 >
                   <div className="space-y-2">
                     <div className="flex items-center justify-between text-xs">
-                      <span className="font-mono font-semibold text-neutral-500">
+                      <span className="font-mono font-semibold text-accent">
                         {cat.count} {cat.count === 1 ? "guide" : "guides"}
                       </span>
-                      <ArrowRight className="w-3.5 h-3.5 text-neutral-400 group-hover:text-neutral-950 transition-colors" />
+                      <ArrowRight className="w-3.5 h-3.5 text-text-muted group-hover:text-accent transition-colors" />
                     </div>
-                    <h3 className="text-base font-bold text-neutral-950">{cat.name}</h3>
-                    <p className="text-xs text-neutral-600 leading-relaxed">{cat.tagline}</p>
+                    <h3 className="text-base font-bold text-text-primary group-hover:text-accent transition-colors">
+                      {cat.name}
+                    </h3>
+                    <p className="text-xs text-text-secondary leading-relaxed">{cat.tagline}</p>
                   </div>
                 </Link>
               ))}
             </div>
           </section>
 
-          {/* E. In-Depth Guides (Sorted by Transparent Reading Depth — No Fake View Counts) */}
-          <section aria-labelledby="depth-heading" className="pt-8 border-t border-neutral-200 space-y-6">
+          {/* In-Depth Guides (Sorted by Transparent Reading Depth — No Fake View Counts) */}
+          <section aria-labelledby="depth-heading" className="pt-8 border-t border-border space-y-6">
             <div className="flex flex-wrap items-end justify-between gap-2">
               <div>
                 <h2
                   id="depth-heading"
-                  className="text-2xl font-black tracking-tight text-neutral-950 flex items-center gap-2"
+                  className="text-2xl font-black tracking-tight text-text-primary flex items-center gap-2"
                 >
-                  <BookOpen className="w-5 h-5 text-neutral-900" /> Most Comprehensive Guides
+                  <BookOpen className="w-5 h-5 text-accent" /> Most Comprehensive Guides
                 </h2>
-                <p className="text-sm text-neutral-600 mt-1">
+                <p className="text-sm text-text-secondary mt-1">
                   Ranked strictly by editorial depth and reading time — never fabricated traffic numbers.
                 </p>
               </div>
@@ -354,18 +361,18 @@ export default async function BlogIndexPage({
                 <Link
                   key={guide.slug}
                   href={`/blog/${guide.slug}`}
-                  className="p-5 rounded-2xl border border-neutral-200 bg-white hover:border-neutral-900 transition-colors flex items-start gap-4"
+                  className="group p-5 rounded-2xl border border-border bg-surface hover:bg-surface-elevated hover:border-accent/50 transition-all flex items-start gap-4"
                 >
-                  <span className="text-2xl font-black text-neutral-300 tabular-nums leading-none pt-0.5">
+                  <span className="text-2xl font-black text-accent/40 group-hover:text-accent tabular-nums leading-none pt-0.5 transition-colors">
                     0{index + 1}
                   </span>
                   <div className="space-y-1.5 min-w-0">
-                    <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wider text-neutral-500">
-                      <span>{guide.categoryName}</span>
+                    <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wider text-text-muted">
+                      <span className="text-accent">{guide.categoryName}</span>
                       <span>·</span>
                       <span>{guide.readTime}</span>
                     </div>
-                    <h3 className="text-sm sm:text-base font-bold text-neutral-950 leading-snug">
+                    <h3 className="text-sm sm:text-base font-bold text-text-primary leading-snug group-hover:text-accent transition-colors">
                       {guide.title}
                     </h3>
                   </div>
@@ -376,7 +383,7 @@ export default async function BlogIndexPage({
         </div>
       </main>
 
-      <EditorialFooter />
+      <Footer />
     </div>
   );
 }

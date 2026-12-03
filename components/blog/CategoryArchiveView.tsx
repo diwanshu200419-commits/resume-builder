@@ -1,7 +1,8 @@
 import Link from "next/link";
 import type { Metadata } from "next";
+import { Navbar } from "@/components/shared/Navbar";
+import { Footer } from "@/components/shared/Footer";
 import { EditorialHeader } from "@/components/blog/EditorialHeader";
-import { EditorialFooter } from "@/components/blog/EditorialFooter";
 import { EditorialArticleCard } from "@/components/blog/EditorialArticleCard";
 import { PaginationControls } from "@/components/blog/PaginationControls";
 import { EDITORIAL_CATEGORY_LIST, getCategoryMeta } from "@/lib/blog/categories";
@@ -94,37 +95,41 @@ export async function CategoryArchivePageView({
   };
 
   return (
-    <div className="min-h-screen bg-white text-neutral-950 flex flex-col">
+    <div className="min-h-screen bg-background text-text-primary flex flex-col">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
-      <EditorialHeader />
+      <Navbar />
 
-      <main className="flex-1 py-10 sm:py-14 px-4 sm:px-6 lg:px-8">
+      <div className="pt-16">
+        <EditorialHeader />
+      </div>
+
+      <main className="flex-1 py-10 sm:py-12 px-4 sm:px-6 lg:px-8">
         <div className="max-w-7xl mx-auto space-y-10">
           {/* Breadcrumbs */}
-          <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-xs text-neutral-500">
-            <Link href="/" className="hover:text-neutral-900">
+          <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-xs text-text-muted">
+            <Link href="/" className="hover:text-text-primary transition-colors">
               Home
             </Link>
             <ChevronRight className="w-3.5 h-3.5" />
-            <Link href="/blog" className="hover:text-neutral-900">
+            <Link href="/blog" className="hover:text-text-primary transition-colors">
               Blog
             </Link>
             <ChevronRight className="w-3.5 h-3.5" />
-            <span className="font-semibold text-neutral-900">{meta.name}</span>
+            <span className="font-semibold text-text-primary">{meta.name}</span>
           </nav>
 
           {/* Category Hero */}
-          <header className="border-b border-neutral-200 pb-8 max-w-3xl space-y-3">
-            <p className="text-xs font-bold uppercase tracking-widest text-neutral-500">
+          <header className="border-b border-border pb-8 max-w-3xl space-y-3">
+            <span className="inline-flex items-center px-3 py-1 rounded-full bg-accent/10 border border-accent/25 text-[11px] font-bold uppercase tracking-widest text-accent">
               Section · {totalItems} Published {totalItems === 1 ? "Article" : "Articles"}
-            </p>
-            <h1 className="text-3xl sm:text-5xl font-black tracking-tight text-neutral-950">
+            </span>
+            <h1 className="text-3xl sm:text-5xl font-black tracking-tight text-text-primary">
               {meta.name}
             </h1>
-            <p className="text-base sm:text-lg text-neutral-600 leading-relaxed">
+            <p className="text-base sm:text-lg text-text-secondary leading-relaxed">
               {meta.description}
             </p>
           </header>
@@ -149,16 +154,16 @@ export async function CategoryArchivePageView({
               />
             </>
           ) : (
-            <div className="p-10 rounded-2xl border border-neutral-200 bg-neutral-50 text-center space-y-3">
-              <h2 className="text-lg font-bold text-neutral-900">
+            <div className="p-10 rounded-2xl border border-border bg-surface text-center space-y-3">
+              <h2 className="text-lg font-bold text-text-primary">
                 New {meta.name} articles are in editorial review
               </h2>
-              <p className="text-sm text-neutral-600 max-w-lg mx-auto">
+              <p className="text-sm text-text-secondary max-w-lg mx-auto">
                 We only publish thoroughly researched guides. Browse our other active sections below in the meantime.
               </p>
               <Link
                 href="/blog"
-                className="inline-block mt-2 px-5 py-2.5 rounded-full bg-neutral-950 text-white text-xs font-semibold"
+                className="inline-block mt-2 px-5 py-2.5 rounded-full bg-accent hover:bg-accent-hover text-white text-xs font-semibold transition-colors"
               >
                 Explore All Articles
               </Link>
@@ -166,16 +171,16 @@ export async function CategoryArchivePageView({
           )}
 
           {/* Other Categories */}
-          <section className="pt-8 border-t border-neutral-200 space-y-4">
-            <h2 className="text-sm font-bold uppercase tracking-wider text-neutral-500">
-              More Sections on Vaylo AI
+          <section className="pt-8 border-t border-border space-y-4">
+            <h2 className="text-xs font-bold uppercase tracking-wider text-text-muted">
+              More Sections on VayloAI
             </h2>
             <div className="flex flex-wrap gap-2.5">
               {EDITORIAL_CATEGORY_LIST.filter((c) => c.slug !== slug).map((cat) => (
                 <Link
                   key={cat.slug}
                   href={`/blog/${cat.slug}`}
-                  className="px-4 py-2 rounded-full border border-neutral-200 bg-neutral-50 hover:border-neutral-900 text-xs font-semibold text-neutral-800 transition-colors"
+                  className="px-4 py-2 rounded-full border border-border bg-surface hover:border-accent/50 text-xs font-semibold text-text-secondary hover:text-text-primary transition-colors"
                 >
                   {cat.name}
                 </Link>
@@ -185,7 +190,7 @@ export async function CategoryArchivePageView({
         </div>
       </main>
 
-      <EditorialFooter />
+      <Footer />
     </div>
   );
 }

@@ -12,8 +12,9 @@ import {
 } from "@/lib/blog/queries";
 import { sanitizeArticleHtml } from "@/lib/blog/sanitize";
 import { extractHeadingsAndInjectIds } from "@/lib/blog/toc";
+import { Navbar } from "@/components/shared/Navbar";
+import { Footer } from "@/components/shared/Footer";
 import { EditorialHeader } from "@/components/blog/EditorialHeader";
-import { EditorialFooter } from "@/components/blog/EditorialFooter";
 import { EditorialArticleCard } from "@/components/blog/EditorialArticleCard";
 import { AdSenseSlot } from "@/components/monetization/AdSenseSlot";
 import { MONETIZATION_CONFIG } from "@/lib/monetization/affiliate-config";
@@ -161,12 +162,16 @@ export default async function BlogPostPage({
   };
 
   return (
-    <div className="min-h-screen bg-white text-neutral-950 flex flex-col">
+    <div className="min-h-screen bg-background text-text-primary flex flex-col">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
-      <EditorialHeader />
+      <Navbar />
+
+      <div className="pt-16">
+        <EditorialHeader />
+      </div>
 
       <main className="flex-1 py-8 sm:py-12 px-4 sm:px-6 lg:px-8">
         <div className="max-w-6xl mx-auto space-y-10">
@@ -174,24 +179,27 @@ export default async function BlogPostPage({
           <div className="flex flex-wrap items-center justify-between gap-4">
             <nav
               aria-label="Breadcrumb"
-              className="flex flex-wrap items-center gap-1.5 text-xs text-neutral-500"
+              className="flex flex-wrap items-center gap-1.5 text-xs text-text-muted"
             >
-              <Link href="/" className="hover:text-neutral-900">
+              <Link href="/" className="hover:text-text-primary transition-colors">
                 Home
               </Link>
               <ChevronRight className="w-3.5 h-3.5" />
-              <Link href="/blog" className="hover:text-neutral-900">
+              <Link href="/blog" className="hover:text-text-primary transition-colors">
                 Blog
               </Link>
               <ChevronRight className="w-3.5 h-3.5" />
-              <Link href={`/blog/${post.categorySlug}`} className="hover:text-neutral-900">
+              <Link
+                href={`/blog/${post.categorySlug}`}
+                className="hover:text-text-primary transition-colors"
+              >
                 {post.categoryName}
               </Link>
             </nav>
 
             <Link
               href={`/blog/${post.categorySlug}`}
-              className="inline-flex items-center gap-1.5 text-xs font-semibold text-neutral-700 hover:text-neutral-950"
+              className="inline-flex items-center gap-1.5 text-xs font-semibold text-accent hover:text-accent-hover transition-colors"
             >
               <ArrowLeft className="w-3.5 h-3.5" /> More in {post.categoryName}
             </Link>
@@ -202,38 +210,38 @@ export default async function BlogPostPage({
             <div className="flex flex-wrap items-center gap-3 text-xs">
               <Link
                 href={`/blog/${post.categorySlug}`}
-                className="px-3 py-1 rounded-full bg-neutral-950 text-white font-semibold uppercase tracking-wider text-[10px]"
+                className="px-3 py-1 rounded-full bg-accent/15 text-accent border border-accent/30 font-semibold uppercase tracking-wider text-[10px] hover:bg-accent/25 transition-colors"
               >
                 {post.categoryName}
               </Link>
-              <span className="text-neutral-500 flex items-center gap-1">
+              <span className="text-text-muted flex items-center gap-1">
                 <Clock className="w-3.5 h-3.5" /> {post.readTime}
               </span>
             </div>
 
-            <h1 className="text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight text-neutral-950 leading-[1.12]">
+            <h1 className="text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight text-text-primary leading-[1.12]">
               {post.title}
             </h1>
 
-            <p className="text-base sm:text-xl text-neutral-600 leading-relaxed">
+            <p className="text-base sm:text-xl text-text-secondary leading-relaxed">
               {post.description}
             </p>
 
             {/* Author & Dates Row */}
-            <div className="flex flex-wrap items-center justify-between gap-4 py-4 border-y border-neutral-200 text-xs text-neutral-600">
+            <div className="flex flex-wrap items-center justify-between gap-4 py-4 border-y border-border text-xs text-text-secondary">
               <div className="flex items-center gap-3">
-                <div className="w-9 h-9 rounded-full bg-neutral-950 text-white flex items-center justify-center font-bold text-sm">
+                <div className="w-9 h-9 rounded-full bg-accent text-white flex items-center justify-center font-bold text-sm shadow-sm shadow-accent/30">
                   {post.author.slice(0, 1)}
                 </div>
                 <div>
-                  <p className="font-bold text-neutral-950">{post.author}</p>
-                  <p className="text-[11px] text-neutral-500">
+                  <p className="font-bold text-text-primary">{post.author}</p>
+                  <p className="text-[11px] text-text-muted">
                     {post.authorRole || "VayloAI Editorial"}
                   </p>
                 </div>
               </div>
 
-              <div className="flex flex-wrap items-center gap-4 text-xs text-neutral-500">
+              <div className="flex flex-wrap items-center gap-4 text-xs text-text-muted">
                 <span className="flex items-center gap-1.5">
                   <Calendar className="w-3.5 h-3.5" />
                   Published: <time dateTime={post.date}>{post.date}</time>
@@ -250,15 +258,14 @@ export default async function BlogPostPage({
 
           {/* Featured Cover Image */}
           <figure className="max-w-4xl">
-            <div className="relative aspect-[16/9] w-full overflow-hidden rounded-2xl border border-neutral-200 bg-neutral-100">
+            <div className="relative aspect-[16/9] w-full overflow-hidden rounded-2xl border border-border bg-surface-elevated">
               <Image
                 src={cover.src}
                 alt={cover.alt}
-                width={1200}
-                height={675}
+                fill
                 priority
                 sizes="(max-width: 1024px) 100vw, 896px"
-                className="h-full w-full object-cover"
+                className="!h-full !w-full object-cover"
               />
             </div>
           </figure>
@@ -267,14 +274,14 @@ export default async function BlogPostPage({
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
             {/* Mobile Collapsible TOC */}
             {headings.length > 0 && (
-              <details className="lg:hidden rounded-xl border border-neutral-200 bg-neutral-50 p-4">
-                <summary className="text-xs font-bold uppercase tracking-wider text-neutral-900 cursor-pointer">
+              <details className="lg:hidden rounded-xl border border-border bg-surface p-4">
+                <summary className="text-xs font-bold uppercase tracking-wider text-text-primary cursor-pointer">
                   Table of Contents ({headings.length})
                 </summary>
-                <ul className="mt-3 space-y-2 text-xs text-neutral-700 border-t border-neutral-200 pt-3">
+                <ul className="mt-3 space-y-2 text-xs text-text-secondary border-t border-border pt-3">
                   {headings.map((h) => (
-                    <li key={h.id} className={h.level === 3 ? "pl-3 text-neutral-500" : "font-medium"}>
-                      <a href={`#${h.id}`} className="hover:text-neutral-950 hover:underline">
+                    <li key={h.id} className={h.level === 3 ? "pl-3 text-text-muted" : "font-medium"}>
+                      <a href={`#${h.id}`} className="hover:text-accent hover:underline">
                         {h.text}
                       </a>
                     </li>
@@ -286,29 +293,29 @@ export default async function BlogPostPage({
             {/* Main Reading Column (~68ch) */}
             <article className="lg:col-span-8 min-w-0">
               <div
-                className="max-w-[68ch] text-neutral-800 text-base leading-[1.75] space-y-5
-                  [&_h1]:text-3xl [&_h1]:font-black [&_h1]:text-neutral-950 [&_h1]:pt-6 [&_h1]:tracking-tight
-                  [&_h2]:text-2xl [&_h2]:font-extrabold [&_h2]:text-neutral-950 [&_h2]:pt-8 [&_h2]:pb-2 [&_h2]:border-b [&_h2]:border-neutral-200 [&_h2]:tracking-tight [&_h2]:scroll-mt-24
-                  [&_h3]:text-lg [&_h3]:font-bold [&_h3]:text-neutral-900 [&_h3]:pt-4 [&_h3]:scroll-mt-24
-                  [&_p]:text-neutral-700 [&_p]:leading-[1.8]
-                  [&_a]:text-neutral-950 [&_a]:underline [&_a]:decoration-neutral-400 [&_a:hover]:decoration-neutral-950 [&_a]:font-medium
-                  [&_ul]:list-disc [&_ul]:pl-6 [&_ul]:space-y-2 [&_ul]:text-neutral-700
-                  [&_ol]:list-decimal [&_ol]:pl-6 [&_ol]:space-y-2 [&_ol]:text-neutral-700
-                  [&_strong]:font-bold [&_strong]:text-neutral-950
-                  [&_blockquote]:border-l-4 [&_blockquote]:border-neutral-900 [&_blockquote]:bg-neutral-50 [&_blockquote]:px-5 [&_blockquote]:py-3 [&_blockquote]:italic [&_blockquote]:text-neutral-700 [&_blockquote]:rounded-r-xl
-                  [&_pre]:bg-neutral-950 [&_pre]:text-neutral-100 [&_pre]:p-4 [&_pre]:rounded-xl [&_pre]:overflow-x-auto [&_pre]:text-xs [&_pre]:leading-relaxed
-                  [&_code]:font-mono [&_code]:text-[0.875em] [&_:not(pre)>code]:bg-neutral-100 [&_:not(pre)>code]:px-1.5 [&_:not(pre)>code]:py-0.5 [&_:not(pre)>code]:rounded [&_:not(pre)>code]:text-neutral-900
+                className="max-w-[68ch] text-text-secondary text-base leading-[1.75] space-y-5
+                  [&_h1]:text-3xl [&_h1]:font-black [&_h1]:text-text-primary [&_h1]:pt-6 [&_h1]:tracking-tight
+                  [&_h2]:text-2xl [&_h2]:font-extrabold [&_h2]:text-text-primary [&_h2]:pt-8 [&_h2]:pb-2 [&_h2]:border-b [&_h2]:border-border [&_h2]:tracking-tight [&_h2]:scroll-mt-24
+                  [&_h3]:text-lg [&_h3]:font-bold [&_h3]:text-text-primary [&_h3]:pt-4 [&_h3]:scroll-mt-24
+                  [&_p]:text-text-secondary [&_p]:leading-[1.8]
+                  [&_a]:text-accent [&_a]:underline [&_a]:decoration-accent/40 [&_a:hover]:decoration-accent [&_a]:font-medium
+                  [&_ul]:list-disc [&_ul]:pl-6 [&_ul]:space-y-2 [&_ul]:text-text-secondary
+                  [&_ol]:list-decimal [&_ol]:pl-6 [&_ol]:space-y-2 [&_ol]:text-text-secondary
+                  [&_strong]:font-bold [&_strong]:text-text-primary
+                  [&_blockquote]:border-l-4 [&_blockquote]:border-accent [&_blockquote]:bg-surface [&_blockquote]:px-5 [&_blockquote]:py-3 [&_blockquote]:italic [&_blockquote]:text-text-secondary [&_blockquote]:rounded-r-xl
+                  [&_pre]:bg-[#0B0F19] [&_pre]:text-slate-100 [&_pre]:border [&_pre]:border-border [&_pre]:p-4 [&_pre]:rounded-xl [&_pre]:overflow-x-auto [&_pre]:text-xs [&_pre]:leading-relaxed
+                  [&_code]:font-mono [&_code]:text-[0.875em] [&_:not(pre)>code]:bg-surface-elevated [&_:not(pre)>code]:border [&_:not(pre)>code]:border-border [&_:not(pre)>code]:px-1.5 [&_:not(pre)>code]:py-0.5 [&_:not(pre)>code]:rounded [&_:not(pre)>code]:text-accent
                   [&_table]:block [&_table]:w-full [&_table]:overflow-x-auto [&_table]:border-collapse [&_table]:text-sm [&_table]:my-6
-                  [&_th]:border [&_th]:border-neutral-300 [&_th]:bg-neutral-100 [&_th]:px-3 [&_th]:py-2 [&_th]:text-left [&_th]:font-bold [&_th]:text-neutral-900
-                  [&_td]:border [&_td]:border-neutral-200 [&_td]:px-3 [&_td]:py-2 [&_td]:text-neutral-700
-                  [&_img]:rounded-xl [&_img]:border [&_img]:border-neutral-200 [&_img]:my-4"
+                  [&_th]:border [&_th]:border-border [&_th]:bg-surface-elevated [&_th]:px-3 [&_th]:py-2 [&_th]:text-left [&_th]:font-bold [&_th]:text-text-primary
+                  [&_td]:border [&_td]:border-border [&_td]:px-3 [&_td]:py-2 [&_td]:text-text-secondary
+                  [&_img]:rounded-xl [&_img]:border [&_img]:border-border [&_img]:my-4"
                 dangerouslySetInnerHTML={{ __html: htmlWithIds }}
               />
 
               {/* Curated Internal Links if present */}
               {post.internalLinks && post.internalLinks.length > 0 && (
-                <section className="mt-10 p-5 rounded-2xl border border-neutral-200 bg-neutral-50 space-y-3 max-w-[68ch]">
-                  <h2 className="text-sm font-bold uppercase tracking-wider text-neutral-900">
+                <section className="mt-10 p-5 rounded-2xl border border-border bg-surface space-y-3 max-w-[68ch]">
+                  <h2 className="text-xs font-bold uppercase tracking-wider text-accent">
                     Further Reading
                   </h2>
                   <ul className="space-y-2 text-sm">
@@ -316,7 +323,7 @@ export default async function BlogPostPage({
                       <li key={idx}>
                         <Link
                           href={lnk.href}
-                          className="font-semibold text-neutral-900 hover:underline inline-flex items-center gap-1"
+                          className="font-semibold text-text-primary hover:text-accent hover:underline inline-flex items-center gap-1 transition-colors"
                         >
                           {lnk.label} <ArrowUpRight className="w-3.5 h-3.5" />
                         </Link>
@@ -333,20 +340,20 @@ export default async function BlogPostPage({
 
               {/* FAQs */}
               {post.faqs && post.faqs.length > 0 && (
-                <section className="mt-12 pt-8 border-t border-neutral-200 space-y-5 max-w-[68ch]">
-                  <h2 className="text-2xl font-extrabold tracking-tight text-neutral-950">
+                <section className="mt-12 pt-8 border-t border-border space-y-5 max-w-[68ch]">
+                  <h2 className="text-2xl font-extrabold tracking-tight text-text-primary">
                     Frequently Asked Questions
                   </h2>
                   <div className="space-y-3">
                     {post.faqs.map((faq, idx) => (
                       <div
                         key={idx}
-                        className="p-5 rounded-xl border border-neutral-200 bg-neutral-50 space-y-2"
+                        className="p-5 rounded-xl border border-border bg-surface space-y-2"
                       >
-                        <h3 className="font-bold text-neutral-950 text-sm sm:text-base">
+                        <h3 className="font-bold text-text-primary text-sm sm:text-base">
                           {faq.question}
                         </h3>
-                        <p className="text-neutral-700 text-sm leading-relaxed">{faq.answer}</p>
+                        <p className="text-text-secondary text-sm leading-relaxed">{faq.answer}</p>
                       </div>
                     ))}
                   </div>
@@ -354,16 +361,16 @@ export default async function BlogPostPage({
               )}
 
               {/* Author Biography */}
-              <section className="mt-12 p-6 rounded-2xl border border-neutral-200 bg-neutral-50 max-w-[68ch] flex items-start gap-4">
-                <div className="w-11 h-11 rounded-full bg-neutral-950 text-white flex items-center justify-center font-bold shrink-0">
+              <section className="mt-12 p-6 rounded-2xl border border-border bg-surface max-w-[68ch] flex items-start gap-4">
+                <div className="w-11 h-11 rounded-full bg-accent text-white flex items-center justify-center font-bold shrink-0 shadow-sm shadow-accent/30">
                   {post.author.slice(0, 1)}
                 </div>
                 <div className="space-y-1">
-                  <p className="text-xs font-bold uppercase tracking-wider text-neutral-500">
+                  <p className="text-xs font-bold uppercase tracking-wider text-accent">
                     About the Author
                   </p>
-                  <h2 className="text-base font-bold text-neutral-950">{post.author}</h2>
-                  <p className="text-xs sm:text-sm text-neutral-600 leading-relaxed">
+                  <h2 className="text-base font-bold text-text-primary">{post.author}</h2>
+                  <p className="text-xs sm:text-sm text-text-secondary leading-relaxed">
                     {post.authorBio ||
                       "VayloAI editorial and engineering contributors publishing research-backed guides on AI tools, software architecture, and technical careers."}
                   </p>
@@ -371,26 +378,26 @@ export default async function BlogPostPage({
               </section>
 
               {/* Contextual Vaylo AI CTA */}
-              <section className="mt-10 p-7 rounded-2xl border border-neutral-900 bg-neutral-950 text-white max-w-[68ch] space-y-4">
-                <p className="text-[11px] font-bold uppercase tracking-widest text-neutral-400">
-                  Vaylo AI Platform
+              <section className="mt-10 p-7 rounded-2xl border border-accent/30 bg-gradient-to-br from-surface via-surface-elevated to-surface max-w-[68ch] space-y-4">
+                <p className="text-[11px] font-bold uppercase tracking-widest text-accent">
+                  VayloAI Platform
                 </p>
-                <h2 className="text-xl sm:text-2xl font-extrabold tracking-tight">
+                <h2 className="text-xl sm:text-2xl font-extrabold tracking-tight text-text-primary">
                   Putting these insights to work for your next role?
                 </h2>
-                <p className="text-sm text-neutral-300 leading-relaxed">
+                <p className="text-sm text-text-secondary leading-relaxed">
                   Test your resume against ATS parsers in seconds, optimize technical bullet points, or explore curated AI &amp; software hiring tracks.
                 </p>
                 <div className="flex flex-wrap items-center gap-3 pt-1">
                   <Link
                     href="/free-ats-resume-checker"
-                    className="px-5 py-2.5 rounded-full bg-white text-neutral-950 text-xs font-bold hover:bg-neutral-200 transition-colors"
+                    className="px-5 py-2.5 rounded-full bg-accent hover:bg-accent-hover text-white text-xs font-bold transition-colors shadow-sm shadow-accent/30"
                   >
                     Free ATS Resume Check
                   </Link>
                   <Link
                     href="/jobs"
-                    className="px-5 py-2.5 rounded-full border border-neutral-700 text-neutral-200 text-xs font-semibold hover:border-neutral-400 transition-colors"
+                    className="px-5 py-2.5 rounded-full border border-border bg-background/60 text-text-primary text-xs font-semibold hover:border-accent/50 transition-colors"
                   >
                     Explore AI &amp; Tech Jobs
                   </Link>
@@ -401,19 +408,19 @@ export default async function BlogPostPage({
             {/* Desktop Sticky Table of Contents & Related Quick Nav */}
             <aside className="hidden lg:block lg:col-span-4 sticky top-24 space-y-6">
               {headings.length > 0 && (
-                <div className="p-5 rounded-2xl border border-neutral-200 bg-neutral-50 space-y-3">
-                  <h2 className="text-xs font-bold uppercase tracking-wider text-neutral-900">
+                <div className="p-5 rounded-2xl border border-border bg-surface space-y-3">
+                  <h2 className="text-xs font-bold uppercase tracking-wider text-text-primary">
                     In This Article
                   </h2>
-                  <ul className="space-y-2 text-xs text-neutral-600">
+                  <ul className="space-y-2 text-xs text-text-secondary">
                     {headings.map((h) => (
                       <li
                         key={h.id}
-                        className={h.level === 3 ? "pl-3 text-neutral-500" : "font-medium"}
+                        className={h.level === 3 ? "pl-3 text-text-muted" : "font-medium"}
                       >
                         <a
                           href={`#${h.id}`}
-                          className="hover:text-neutral-950 hover:underline transition-colors block py-0.5"
+                          className="hover:text-accent hover:underline transition-colors block py-0.5"
                         >
                           {h.text}
                         </a>
@@ -423,19 +430,19 @@ export default async function BlogPostPage({
                 </div>
               )}
 
-              <div className="p-5 rounded-2xl border border-neutral-200 bg-white space-y-3">
-                <p className="text-xs font-bold uppercase tracking-wider text-neutral-500">
-                  Vaylo AI Tools
+              <div className="p-5 rounded-2xl border border-accent/25 bg-surface space-y-3">
+                <p className="text-xs font-bold uppercase tracking-wider text-accent">
+                  VayloAI Tools
                 </p>
-                <p className="text-sm font-bold text-neutral-950">
+                <p className="text-sm font-bold text-text-primary">
                   Free 10-Second ATS Resume Audit
                 </p>
-                <p className="text-xs text-neutral-600 leading-relaxed">
+                <p className="text-xs text-text-secondary leading-relaxed">
                   Check keyword match and parser compatibility before applying to engineering roles.
                 </p>
                 <Link
                   href="/free-ats-resume-checker"
-                  className="inline-flex items-center justify-center w-full py-2.5 rounded-full bg-neutral-950 text-white text-xs font-semibold hover:bg-neutral-800 transition-colors"
+                  className="inline-flex items-center justify-center w-full py-2.5 rounded-full bg-accent hover:bg-accent-hover text-white text-xs font-semibold transition-colors"
                 >
                   Check Resume Free
                 </Link>
@@ -445,14 +452,14 @@ export default async function BlogPostPage({
 
           {/* Related Articles */}
           {relatedPosts.length > 0 && (
-            <section className="pt-12 border-t border-neutral-200 space-y-6">
+            <section className="pt-12 border-t border-border space-y-6">
               <div className="flex items-center justify-between">
-                <h2 className="text-2xl font-black tracking-tight text-neutral-950">
+                <h2 className="text-2xl font-black tracking-tight text-text-primary">
                   Related Articles
                 </h2>
                 <Link
                   href={`/blog/${post.categorySlug}`}
-                  className="text-xs font-semibold text-neutral-700 hover:text-neutral-950 hover:underline"
+                  className="text-xs font-semibold text-accent hover:text-accent-hover hover:underline transition-colors"
                 >
                   View all {post.categoryName} →
                 </Link>
@@ -467,7 +474,7 @@ export default async function BlogPostPage({
         </div>
       </main>
 
-      <EditorialFooter />
+      <Footer />
     </div>
   );
 }

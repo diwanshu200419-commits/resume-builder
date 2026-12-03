@@ -2,6 +2,8 @@ import type { MetadataRoute } from "next";
 import { getCategoryCounts, getPublishedBlogPosts } from "@/lib/blog/queries";
 import { ROLE_PAGES_DATA } from "@/lib/seo/role-pages";
 
+export const revalidate = 60;
+
 const BASE_URL = "https://www.vayloai.online";
 
 // Last meaningful update date — bump this when you make significant content changes
