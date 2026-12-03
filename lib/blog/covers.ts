@@ -11,6 +11,48 @@ export const GENERIC_CATEGORY_COVER_PATHS = new Set<string>([
 ]);
 
 export const ARTICLE_COVER_MAP: Record<string, string> = {
+  // 2027 Global Trending Draft Pack (20)
+  "small-language-models-in-production-2027-guide":
+    "/images/blog/posts/small-language-models-in-production-2027-guide.png",
+  "ai-evals-observability-tools-langsmith-arize-braintrust-2027":
+    "/images/blog/posts/ai-evals-observability-tools-langsmith-arize-braintrust-2027.png",
+  "local-ai-stack-ollama-vllm-edge-privacy-2027":
+    "/images/blog/posts/local-ai-stack-ollama-vllm-edge-privacy-2027.png",
+  "ai-meeting-sales-support-tools-avoiding-bloat-2027":
+    "/images/blog/posts/ai-meeting-sales-support-tools-avoiding-bloat-2027.png",
+  "verification-tax-reviewing-ai-generated-code-2027":
+    "/images/blog/posts/verification-tax-reviewing-ai-generated-code-2027.png",
+  "multi-agent-orchestration-langgraph-temporal-durable-workflows-2027":
+    "/images/blog/posts/multi-agent-orchestration-langgraph-temporal-durable-workflows-2027.png",
+  "zero-downtime-database-migrations-high-traffic-apps-2027":
+    "/images/blog/posts/zero-downtime-database-migrations-high-traffic-apps-2027.png",
+  "frontend-architecture-react-server-components-edge-2027":
+    "/images/blog/posts/frontend-architecture-react-server-components-edge-2027.png",
+  "agentic-commerce-and-autonomous-saas-apis-2027":
+    "/images/blog/posts/agentic-commerce-and-autonomous-saas-apis-2027.png",
+  "rag-is-not-dead-hybrid-retrieval-graph-memory-2027":
+    "/images/blog/posts/rag-is-not-dead-hybrid-retrieval-graph-memory-2027.png",
+  "ai-security-threats-prompt-injection-excessive-agency-2027":
+    "/images/blog/posts/ai-security-threats-prompt-injection-excessive-agency-2027.png",
+  "finops-for-ai-engineering-cutting-llm-spend-2027":
+    "/images/blog/posts/finops-for-ai-engineering-cutting-llm-spend-2027.png",
+  "langgraph-vs-crewai-vs-openai-agents-sdk-2027":
+    "/images/blog/posts/langgraph-vs-crewai-vs-openai-agents-sdk-2027.png",
+  "pinecone-vs-pgvector-vs-qdrant-vector-databases-2027":
+    "/images/blog/posts/pinecone-vs-pgvector-vs-qdrant-vector-databases-2027.png",
+  "claude-code-vs-cursor-vs-codex-cli-terminal-agents-2027":
+    "/images/blog/posts/claude-code-vs-cursor-vs-codex-cli-terminal-agents-2027.png",
+  "open-weights-vs-proprietary-llms-enterprise-2027":
+    "/images/blog/posts/open-weights-vs-proprietary-llms-enterprise-2027.png",
+  "how-to-build-secure-mcp-server-postgres-tutorial-2027":
+    "/images/blog/posts/how-to-build-secure-mcp-server-postgres-tutorial-2027.png",
+  "how-to-pass-ai-era-system-design-interviews-2027":
+    "/images/blog/posts/how-to-pass-ai-era-system-design-interviews-2027.png",
+  "llmops-slm-optimization-engineer-career-guide-2027":
+    "/images/blog/posts/llmops-slm-optimization-engineer-career-guide-2027.png",
+  "ai-trust-and-eval-engineer-career-roadmap-2027":
+    "/images/blog/posts/ai-trust-and-eval-engineer-career-roadmap-2027.png",
+
   // 2026 Trending AI Infrastructure, Hiring & Engineering Guides
   "model-context-protocol-mcp-explained-ai-engineers-2026":
     "/images/blog/posts/model-context-protocol-mcp-explained-ai-engineers-2026.png",

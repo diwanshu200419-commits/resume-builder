@@ -1,6 +1,7 @@
 import "server-only";
 import { BLOG_POSTS, type BlogPost } from "@/lib/blog";
-import { PHASE5_DRAFT_ARTICLES } from "@/lib/blog/phase5-drafts";
+import { PHASE5_DRAFT_ARTICLES, type Phase5DraftArticle } from "@/lib/blog/phase5-drafts";
+import { PHASE7_2027_DRAFT_ARTICLES } from "@/lib/blog/phase7-2027-drafts";
 import { createServiceClient } from "@/lib/supabase/server";
 import { calculateReadingTime, countArticleWords, sanitizeArticleHtml } from "@/lib/blog/sanitize";
 import type { CanonicalCategorySlug } from "@/lib/blog/types";
@@ -169,14 +170,16 @@ export async function migrateStaticBlogPostsToSupabase(): Promise<SeedMigrationR
 }
 
 /**
- * Idempotently seeds the 5 Phase 5 editorial articles into Supabase strictly as DRAFTS
+ * Idempotently seeds any draft pack into Supabase strictly as DRAFTS
  * (status = 'draft', published_at = NULL). Never auto-publishes.
  */
-export async function seedPhase5DraftsToSupabase(): Promise<SeedMigrationResult> {
+async function seedDraftPackToSupabase(
+  draftArticles: Phase5DraftArticle[]
+): Promise<SeedMigrationResult> {
   const supabase = await createServiceClient();
 
   const result: SeedMigrationResult = {
-    totalStatic: PHASE5_DRAFT_ARTICLES.length,
+    totalStatic: draftArticles.length,
     inserted: 0,
     skippedExisting: 0,
     skippedIncomplete: 0,
@@ -207,7 +210,7 @@ export async function seedPhase5DraftsToSupabase(): Promise<SeedMigrationResult>
     throw new Error("Missing seeded blog_categories or blog_authors in database.");
   }
 
-  for (const draft of PHASE5_DRAFT_ARTICLES) {
+  for (const draft of draftArticles) {
     if (existingSlugs.has(draft.slug)) {
       result.skippedExisting++;
       continue;
@@ -247,4 +250,12 @@ export async function seedPhase5DraftsToSupabase(): Promise<SeedMigrationResult>
   }
 
   return result;
+}
+
+export async function seedPhase5DraftsToSupabase(): Promise<SeedMigrationResult> {
+  return seedDraftPackToSupabase(PHASE5_DRAFT_ARTICLES);
+}
+
+export async function seedPhase7DraftsToSupabase(): Promise<SeedMigrationResult> {
+  return seedDraftPackToSupabase(PHASE7_2027_DRAFT_ARTICLES);
 }

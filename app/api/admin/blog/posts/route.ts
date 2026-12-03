@@ -7,6 +7,7 @@ import { CreateBlogPostSchema, resolveSafeSlug } from "@/lib/blog/validation";
 import {
   migrateStaticBlogPostsToSupabase,
   seedPhase5DraftsToSupabase,
+  seedPhase7DraftsToSupabase,
 } from "@/lib/blog/migration-mapper";
 import { notifyIndexNow } from "@/lib/seo/indexnow";
 
@@ -104,6 +105,10 @@ export async function POST(request: NextRequest) {
     }
     if (body.action === "seed_phase5_drafts") {
       const seedResult = await seedPhase5DraftsToSupabase();
+      return NextResponse.json({ success: true, seedResult });
+    }
+    if (body.action === "seed_phase7_drafts") {
+      const seedResult = await seedPhase7DraftsToSupabase();
       return NextResponse.json({ success: true, seedResult });
     }
 
