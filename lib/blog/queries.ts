@@ -36,7 +36,7 @@ function formatReadableDate(iso: string): string {
 }
 
 function staticPostToPublicView(post: BlogPost): PublicBlogPostView {
-  const catSlug = mapLegacyPostToCategory(post);
+  const catSlug = post.categorySlug || mapLegacyPostToCategory(post);
   const readMins = calculateReadingTime(post.content);
   return {
     slug: post.slug,
@@ -52,10 +52,11 @@ function staticPostToPublicView(post: BlogPost): PublicBlogPostView {
     readingTimeMinutes: readMins,
     keywords: post.keywords || [],
     image: post.image,
-    seoTitle: post.title,
+    imageAlt: post.imageAlt,
+    seoTitle: post.seoTitle || post.title,
     canonicalUrl: `https://www.vayloai.online/blog/${post.slug}`,
     faqs: post.faqs || [],
-    internalLinks: [],
+    internalLinks: post.internalLinks || [],
     content: sanitizeArticleHtml(post.content),
     source: "static",
   };

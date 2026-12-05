@@ -11,6 +11,7 @@ import type { CanonicalCategorySlug } from "@/lib/blog/types";
  * ai-tools | software | technology | comparisons | tutorials
  */
 export function mapLegacyPostToCategory(post: BlogPost): CanonicalCategorySlug {
+  if (post.categorySlug) return post.categorySlug;
   const slug = post.slug.toLowerCase();
   const tag = post.tag.toLowerCase();
   const cat = (post.category || "").toLowerCase();

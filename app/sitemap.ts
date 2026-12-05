@@ -5,7 +5,7 @@ import { ROLE_PAGES_DATA } from "@/lib/seo/role-pages";
 export const revalidate = 60;
 
 const BASE_URL = "https://www.vayloai.online";
-const LAST_UPDATED = new Date("2026-12-03");
+const LAST_UPDATED = new Date("2026-12-05");
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // Core SaaS products, conversion hubs & high-authority commercial guides

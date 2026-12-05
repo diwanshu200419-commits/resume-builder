@@ -3,23 +3,68 @@
 // High-intent, authoritative informational guides and technical interview question collections.
 // Contains zero AI fluff, real-world technical architecture questions, STAR answers, and internal CTAs.
 
+import { PHASE7_2027_ARTICLES } from "./blog/phase7-2027-data.mjs";
+import type { CanonicalCategorySlug } from "@/lib/blog/types";
+
 export interface BlogPost {
   slug: string;
   title: string;
+  seoTitle?: string;
   description: string;
   tag: string;
   category?: "interviews" | "ats" | "system-design" | "coding" | "salary" | "ai" | "jobs";
+  categorySlug?: CanonicalCategorySlug;
   author: string;
   date: string;
   dateModified?: string;
   readTime: string;
   keywords: string[];
   image?: string;
+  imageAlt?: string;
   faqs?: Array<{ question: string; answer: string }>;
+  internalLinks?: Array<{ label: string; href: string }>;
   content: string;
 }
 
+const PHASE7_CATEGORY_TO_LEGACY: Record<CanonicalCategorySlug, { tag: string; category: BlogPost["category"] }> = {
+  "ai-tools": { tag: "AI Tools", category: "ai" },
+  software: { tag: "Software", category: "coding" },
+  technology: { tag: "Technology", category: "system-design" },
+  comparisons: { tag: "Comparisons", category: "ai" },
+  tutorials: { tag: "Tutorials", category: "interviews" },
+};
+
+const PHASE7_AUTHOR_NAMES: Record<string, string> = {
+  "vayloai-engineering": "VayloAI Engineering Team",
+  "vayloai-editorial": "VayloAI Editorial",
+  diwanshu: "Diwanshu",
+};
+
+const PHASE7_PUBLISHED_POSTS: BlogPost[] = PHASE7_2027_ARTICLES.map((draft) => {
+  const catMeta = PHASE7_CATEGORY_TO_LEGACY[draft.categorySlug] || { tag: "Technology", category: "ai" };
+  return {
+    slug: draft.slug,
+    title: draft.title,
+    seoTitle: draft.seoTitle,
+    description: draft.metaDescription,
+    tag: catMeta.tag,
+    category: catMeta.category,
+    categorySlug: draft.categorySlug,
+    author: PHASE7_AUTHOR_NAMES[draft.authorSlug] || "VayloAI Editorial",
+    date: "December 5, 2026",
+    dateModified: "December 5, 2026",
+    readTime: `${draft.readingTimeMinutes} min read`,
+    keywords: draft.keywords,
+    image: draft.featuredImageUrl,
+    imageAlt: draft.featuredImageAlt,
+    faqs: draft.faqs,
+    internalLinks: draft.internalLinks,
+    content: draft.contentHtml,
+  };
+});
+
 export const BLOG_POSTS: BlogPost[] = [
+  ...PHASE7_PUBLISHED_POSTS,
   {
     slug: "model-context-protocol-mcp-explained-ai-engineers-2026",
     title: "Model Context Protocol (MCP) Explained: Architecture, Security & Jobs (2026)",
