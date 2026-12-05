@@ -90,7 +90,7 @@ export default function RefundPage() {
           <h2 className="text-base font-bold text-text-primary">4. How to Request a Refund</h2>
           <p>To request a refund, please follow these steps:</p>
           <ol className="list-decimal pl-5 space-y-1 text-text-secondary">
-            <li>Send an email to <strong>support@vayloai.online</strong> from your registered account email address.</li>
+            <li>Send an email to <strong>diwanshu200419@gmail.com</strong> from your registered account email address.</li>
             <li>Include your Payment UTR or Transaction Reference number.</li>
             <li>State the reason for your refund request.</li>
           </ol>
@@ -102,10 +102,10 @@ export default function RefundPage() {
         {/* 5. Contact */}
         <section className="space-y-2 border-t border-border pt-6">
           <h2 className="text-base font-bold text-text-primary">5. Support Contact</h2>
-          <p>If you have any questions regarding refunds or billing, contact our support team:</p>
-          <div className="flex items-center gap-1.5 font-medium text-indigo-400">
-            <Mail className="w-4 h-4" /> support@vayloai.online
-          </div>
+          <p>If you have any questions regarding refunds or billing, contact our founder &amp; support inbox:</p>
+          <a href="mailto:diwanshu200419@gmail.com" className="inline-flex items-center gap-1.5 font-medium text-indigo-400 hover:underline break-all">
+            <Mail className="w-4 h-4 shrink-0" /> diwanshu200419@gmail.com
+          </a>
         </section>
       </div>
         </div>

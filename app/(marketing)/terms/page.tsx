@@ -255,9 +255,9 @@ export default function TermsPage() {
           <p>
             If you have any questions regarding these Terms, please contact our support team:
           </p>
-          <div className="flex items-center gap-1.5 font-medium text-indigo-400">
-            <Mail className="w-4 h-4" /> support@vayloai.online
-          </div>
+          <a href="mailto:diwanshu200419@gmail.com" className="inline-flex items-center gap-1.5 font-medium text-indigo-400 hover:underline break-all">
+            <Mail className="w-4 h-4 shrink-0" /> diwanshu200419@gmail.com
+          </a>
         </section>
       </div>
         </div>

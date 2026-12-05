@@ -56,6 +56,53 @@ export async function createNotification(params: CreateNotificationParams) {
   }
 }
 
+const FALLBACK_ADMIN_IDS = [
+  "cca59e48-cfba-44ca-9033-3d57bce2220c",
+  "811b0310-f9bc-4cf2-83af-a61c901f3e25",
+];
+
+/**
+ * Notifies all admin accounts dynamically (falling back to primary founder IDs).
+ */
+export async function notifyAdmins(params: Omit<CreateNotificationParams, "userId">) {
+  try {
+    const supabase = await createServiceClient();
+    const { data: admins } = await supabase
+      .from("profiles")
+      .select("id")
+      .ilike("role", "admin");
+
+    const adminIds = Array.from(
+      new Set([
+        ...(admins || []).map((a) => a.id).filter(Boolean),
+        ...FALLBACK_ADMIN_IDS,
+      ])
+    );
+
+    if (adminIds.length === 0) return { count: 0 };
+
+    const rows = adminIds.map((adminId) => ({
+      user_id: adminId,
+      type: params.type,
+      title: params.title,
+      body: params.body,
+      link: params.link || "/admin?tab=feedback",
+      read: false,
+      created_at: new Date().toISOString(),
+    }));
+
+    const { error } = await supabase.from("notifications").insert(rows);
+    if (error) {
+      console.error("[Notifications] notifyAdmins insert error:", error.message);
+      return { count: 0 };
+    }
+    return { count: rows.length };
+  } catch (err) {
+    console.error("[Notifications] notifyAdmins exception:", err);
+    return { count: 0 };
+  }
+}
+
 /**
  * Broadcasts an announcement notification to all candidates or a target plan tier.
  */

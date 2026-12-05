@@ -147,6 +147,28 @@ export default function AdminPage() {
     "overview" | "users" | "notifications" | "payments" | "coupons" | "feedback" | "analytics" | "health" | "audit" | "errors"
   >("overview");
 
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const tabParam = new URLSearchParams(window.location.search).get("tab");
+    const allowedTabs = new Set([
+      "overview",
+      "users",
+      "notifications",
+      "payments",
+      "coupons",
+      "feedback",
+      "analytics",
+      "health",
+      "audit",
+      "errors",
+    ]);
+    if (tabParam && allowedTabs.has(tabParam)) {
+      setActiveTab(tabParam as any);
+    } else if (tabParam === "support") {
+      setActiveTab("feedback");
+    }
+  }, []);
+
   // User directory filters & pagination
   const [search, setSearch] = useState("");
   const [planFilter, setPlanFilter] = useState("all");
@@ -238,8 +260,16 @@ export default function AdminPage() {
       .on(
         "postgres_changes",
         { event: "INSERT", schema: "public", table: "user_feedback" },
-        (payload: any) => {
-          setRealtimeNotification("🔔 NEW USER SUPPORT/FEEDBACK MESSAGE RECEIVED!");
+        () => {
+          setRealtimeNotification("🔔 NEW USER COMPLAINT / FEEDBACK MESSAGE RECEIVED!");
+          fetchData();
+        }
+      )
+      .on(
+        "postgres_changes",
+        { event: "INSERT", schema: "public", table: "support_tickets" },
+        () => {
+          setRealtimeNotification("🔔 NEW SUPPORT TICKET SUBMITTED BY CANDIDATE!");
           fetchData();
         }
       )
@@ -247,8 +277,9 @@ export default function AdminPage() {
         "postgres_changes",
         { event: "INSERT", schema: "public", table: "notifications" },
         (payload: any) => {
-          if (payload?.new?.title?.includes("Feedback") || payload?.new?.title?.includes("Support")) {
-            setRealtimeNotification(`🔔 ${payload.new.title}: ${payload.new.body || ""}`);
+          const title = payload?.new?.title || "";
+          if (title.includes("Feedback") || title.includes("Support") || title.includes("Complaint") || title.includes("Ticket")) {
+            setRealtimeNotification(`🔔 ${title}: ${payload.new.body || ""}`);
           }
           fetchData();
         }
@@ -351,11 +382,30 @@ export default function AdminPage() {
           newStatus: "resolved",
         }),
       });
-      const resJson = await res.json();
       if (res.ok) {
-        setActionSuccess("Feedback response sent & status marked resolved!");
+        setActionSuccess("Response sent & complaint marked resolved!");
         setReplyingFeedbackId(null);
         setAdminReplyText("");
+        fetchData();
+      }
+    } catch (e) {
+      console.error(e);
+    } finally {
+      setActionLoading(false);
+      setTimeout(() => setActionSuccess(null), 3000);
+    }
+  };
+
+  const handleUpdateTicketStatus = async (feedbackId: string, newStatus: string) => {
+    setActionLoading(true);
+    try {
+      const res = await fetch(`/api/admin/support/tickets/${feedbackId}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ status: newStatus }),
+      });
+      if (res.ok) {
+        setActionSuccess(`Complaint status updated to ${newStatus.replace("_", " ").toUpperCase()}`);
         fetchData();
       }
     } catch (e) {
@@ -561,7 +611,7 @@ export default function AdminPage() {
       )}
 
       {/* Navigation Tabs */}
-      <div className="grid grid-cols-1 sm:flex sm:flex-wrap items-center gap-1 border-b border-border pb-2 text-xs font-bold">
+      <div className="flex overflow-x-auto sm:flex-wrap items-center gap-1.5 border-b border-border pb-2.5 text-xs font-bold scrollbar-none -mx-1 px-1">
         <button
           onClick={() => setActiveTab("overview")}
           className={`flex items-center gap-2 px-3.5 py-2 rounded-lg transition-all shrink-0 ${
@@ -613,7 +663,7 @@ export default function AdminPage() {
             activeTab === "feedback" ? "bg-accent text-white shadow" : "text-text-secondary hover:text-text-primary"
           }`}
         >
-          <MessageSquare className="w-4 h-4" /> Feedback Inbox ({openFeedbackCount})
+          <MessageSquare className="w-4 h-4" /> Complaints &amp; Inquiries ({openFeedbackCount})
         </button>
 
         <button
@@ -1245,8 +1295,8 @@ export default function AdminPage() {
           {/* Support Ticket Summary Metrics */}
           <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
             <div className="p-3 rounded-xl bg-surface border border-border text-center">
-              <span className="text-[10px] text-text-muted font-semibold uppercase">Total Tickets</span>
-              <p className="text-xl font-extrabold text-white mt-0.5 font-mono">{userFeedback.length}</p>
+              <span className="text-[10px] text-text-muted font-semibold uppercase">Total Inquiries</span>
+              <p className="text-xl font-extrabold text-text-primary mt-0.5 font-mono">{userFeedback.length}</p>
             </div>
             <div className="p-3 rounded-xl bg-amber-500/10 border border-amber-500/30 text-center">
               <span className="text-[10px] text-amber-400 font-semibold uppercase">New / Open</span>
@@ -1255,13 +1305,13 @@ export default function AdminPage() {
               </p>
             </div>
             <div className="p-3 rounded-xl bg-indigo-500/10 border border-indigo-500/30 text-center">
-              <span className="text-[10px] text-indigo-300 font-semibold uppercase">In Progress</span>
+              <span className="text-[10px] text-indigo-400 font-semibold uppercase">In Progress</span>
               <p className="text-xl font-extrabold text-indigo-400 mt-0.5 font-mono">
                 {userFeedback.filter((f: any) => statusKey(f.status) === "in_progress").length}
               </p>
             </div>
             <div className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-center">
-              <span className="text-[10px] text-rose-400 font-semibold uppercase">Urgent / High</span>
+              <span className="text-[10px] text-rose-400 font-semibold uppercase">Urgent / Billing</span>
               <p className="text-xl font-extrabold text-rose-400 mt-0.5 font-mono">
                 {userFeedback.filter((f: any) => ["billing", "complaint", "payment_issue", "refund_request"].includes(statusKey(f.category))).length}
               </p>
@@ -1275,22 +1325,23 @@ export default function AdminPage() {
           </div>
 
           {/* Controls Bar */}
-          <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 bg-surface p-4 rounded-xl border border-border">
-            <div className="relative flex-1">
+          <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3 bg-surface p-3.5 sm:p-4 rounded-xl border border-border">
+            <div className="relative flex-1 min-w-0">
               <Search className="w-4 h-4 text-text-muted absolute left-3 top-1/2 -translate-y-1/2" />
               <Input
-                placeholder="Search ticket ref, candidate email, subject, or UTR..."
+                placeholder="Search ticket ref, email, subject, message, or UTR..."
                 value={feedbackSearch}
                 onChange={(e) => setFeedbackSearch(e.target.value)}
-                className="pl-9 bg-surface-elevated text-xs font-mono"
+                className="pl-9 bg-surface-elevated text-xs font-mono w-full"
               />
             </div>
 
-            <div className="flex items-center gap-2">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 shrink-0">
               <select
+                aria-label="Filter complaints by status"
                 value={feedbackStatus}
                 onChange={(e) => setFeedbackStatus(e.target.value)}
-                className="bg-surface-elevated border border-border text-xs rounded-lg px-3 py-2 font-medium"
+                className="w-full sm:w-auto bg-surface-elevated border border-border text-text-primary text-xs rounded-lg px-3 py-2 font-medium"
               >
                 <option value="all">All Statuses</option>
                 <option value="open">Open</option>
@@ -1300,172 +1351,251 @@ export default function AdminPage() {
               </select>
 
               <select
+                aria-label="Filter complaints by category"
                 value={feedbackCategory}
                 onChange={(e) => setFeedbackCategory(e.target.value)}
-                className="bg-surface-elevated border border-border text-xs rounded-lg px-3 py-2 font-medium"
+                className="w-full sm:w-auto bg-surface-elevated border border-border text-text-primary text-xs rounded-lg px-3 py-2 font-medium"
               >
                 <option value="all">All Categories</option>
-                <option value="payment_issue">Payment / Billing Issue</option>
+                <option value="complaint">Complaint / Issue</option>
+                <option value="billing">Billing (Site Form)</option>
+                <option value="payment_issue">Payment Issue</option>
                 <option value="refund_request">Refund Request</option>
                 <option value="account_issue">Account Issue</option>
                 <option value="ats_resume">ATS Scanner &amp; Resume</option>
-                <option value="bug">Bugs / Technical</option>
-                <option value="general">General</option>
+                <option value="bug">Bug Report</option>
+                <option value="feature">Feature Request</option>
+                <option value="general">General Inquiry</option>
               </select>
             </div>
           </div>
 
           {/* Support Ticket Cards */}
-          <div className="space-y-3">
-            {userFeedback
-              .filter((item) => {
-                if (feedbackStatus !== "all" && statusKey(item.status) !== feedbackStatus) return false;
-                if (feedbackCategory !== "all" && statusKey(item.category) !== feedbackCategory) return false;
-                if (feedbackSearch) {
-                  const q = feedbackSearch.toLowerCase();
-                  const matchEmail = (item.user_email || "").toLowerCase().includes(q);
-                  const matchMsg = (item.message || "").toLowerCase().includes(q);
-                  const matchSubject = (item.subject || "").toLowerCase().includes(q);
-                  if (!matchEmail && !matchMsg && !matchSubject) return false;
+          {(() => {
+            const filteredComplaints = userFeedback.filter((item) => {
+              if (feedbackStatus !== "all" && statusKey(item.status) !== feedbackStatus) return false;
+              if (feedbackCategory !== "all") {
+                const itemCat = statusKey(item.category);
+                if (feedbackCategory === "bug") {
+                  if (itemCat !== "bug" && itemCat !== "bug_report") return false;
+                } else if (feedbackCategory === "feature") {
+                  if (itemCat !== "feature" && itemCat !== "feature_problem") return false;
+                } else if (feedbackCategory === "general") {
+                  if (itemCat !== "general" && itemCat !== "other") return false;
+                } else if (itemCat !== feedbackCategory) {
+                  return false;
                 }
-                return true;
-              })
-              .map((item) => {
-                const feedbackId = safeText(item.id, "");
-                const feedbackStatusKey = statusKey(item.status);
-                const feedbackCategoryKey = statusKey(item.category);
-                const linkedUser = users.find((u) => u.id === item.user_id || u.email === item.user_email);
-                const linkedUserPlan = linkedUser ? normalizePlan(linkedUser.plan) : "free";
-                const isPaymentRelated = feedbackCategoryKey === "billing" || feedbackCategoryKey === "payment_issue" || feedbackCategoryKey === "refund_request";
-                const userPayment = isPaymentRelated ? paymentRequests.find((r) => r.user_id === item.user_id || r.user_email === item.user_email) : null;
+              }
+              if (feedbackSearch) {
+                const q = feedbackSearch.toLowerCase();
+                const matchEmail = (item.user_email || "").toLowerCase().includes(q);
+                const matchMsg = (item.message || "").toLowerCase().includes(q);
+                const matchSubject = (item.subject || "").toLowerCase().includes(q);
+                const matchRef = (item.ticket_ref || "").toLowerCase().includes(q);
+                const matchPay = (item.payment_reference || "").toLowerCase().includes(q);
+                if (!matchEmail && !matchMsg && !matchSubject && !matchRef && !matchPay) return false;
+              }
+              return true;
+            });
 
-                return (
-                  <Card key={feedbackId || `${item.user_email || "ticket"}-${item.created_at || "unknown"}`} className="border-border bg-surface shadow-sm hover:border-indigo-500/40 transition-colors">
-                    <CardHeader className="pb-2">
-                      <div className="flex items-start justify-between gap-4">
-                        <div className="space-y-1">
-                          <div className="flex items-center gap-2 flex-wrap">
-                            <span className="font-mono text-xs font-bold text-indigo-400">
-                              #{item.ticket_ref || `VAY-${(feedbackId || "00000").slice(0, 5).toUpperCase()}`}
-                            </span>
-                            {item.is_anonymous || !item.user_email || item.user_email === "anonymous" || item.user_email === "anonymous@vayloai.online" ? (
-                              <Badge className="bg-amber-500/15 text-amber-400 border-amber-500/30 text-[10px] font-bold">
-                                🕵️ Anonymous (No Email)
+            if (filteredComplaints.length === 0) {
+              return (
+                <Card className="border-border bg-surface p-8 text-center space-y-2">
+                  <MessageSquare className="w-8 h-8 text-text-muted opacity-50 mx-auto" />
+                  <p className="text-sm font-bold text-text-primary">No complaints or inquiries match your filters</p>
+                  <p className="text-xs text-text-muted">
+                    Messages submitted from Contact Us, the Footer Feedback form, or Dashboard Support appear here immediately.
+                  </p>
+                </Card>
+              );
+            }
+
+            return (
+              <div className="space-y-3">
+                {filteredComplaints.map((item) => {
+                  const feedbackId = safeText(item.id, "");
+                  const feedbackStatusKey = statusKey(item.status) || "open";
+                  const feedbackCategoryKey = statusKey(item.category);
+                  const linkedUser = users.find((u) => u.id === item.user_id || (item.user_email && u.email === item.user_email));
+                  const linkedUserPlan = linkedUser ? normalizePlan(linkedUser.plan) : normalizePlan(item.plan);
+                  const isPaymentRelated =
+                    feedbackCategoryKey === "billing" ||
+                    feedbackCategoryKey === "payment_issue" ||
+                    feedbackCategoryKey === "refund_request";
+                  const userPayment = isPaymentRelated
+                    ? paymentRequests.find((r) => r.user_id === item.user_id || r.user_email === item.user_email)
+                    : null;
+
+                  return (
+                    <Card
+                      key={feedbackId || `${item.user_email || "ticket"}-${item.created_at || "unknown"}`}
+                      className="border-border bg-surface shadow-sm hover:border-indigo-500/40 transition-colors overflow-hidden"
+                    >
+                      <CardHeader className="pb-2 p-4 sm:p-6">
+                        <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+                          <div className="space-y-1.5 min-w-0 flex-1">
+                            <div className="flex items-center gap-2 flex-wrap min-w-0">
+                              <span className="font-mono text-xs font-bold text-indigo-400 shrink-0">
+                                #{item.ticket_ref || `VAY-${(feedbackId || "00000").slice(0, 5).toUpperCase()}`}
+                              </span>
+                              <Badge className="bg-surface-elevated border border-border text-text-muted text-[10px]">
+                                {item.source_table === "support_tickets" ? "Support Ticket" : "Website Inquiry"}
                               </Badge>
-                            ) : (
-                              <span className="font-bold text-text-primary text-xs">{item.user_email}</span>
-                            )}
-                            {item.name && item.name !== "Anonymous Visitor" && (
-                              <span className="text-xs text-text-muted">({item.name})</span>
-                            )}
-                            {linkedUser && (
-                              <Badge className={`text-[10px] ${PLAN_COLORS[linkedUserPlan] || PLAN_COLORS.free}`}>
-                                {planLabel(linkedUserPlan)}
+                              {item.is_anonymous || !item.user_email || item.user_email === "anonymous" || item.user_email === "anonymous@vayloai.online" ? (
+                                <Badge className="bg-amber-500/15 text-amber-400 border-amber-500/30 text-[10px] font-bold">
+                                  Anonymous (No Email)
+                                </Badge>
+                              ) : (
+                                <span className="font-bold text-text-primary text-xs break-all">{item.user_email}</span>
+                              )}
+                              {item.name && item.name !== "Anonymous Visitor" && (
+                                <span className="text-xs text-text-muted break-words">({item.name})</span>
+                              )}
+                              {linkedUser && (
+                                <Badge className={`text-[10px] ${PLAN_COLORS[linkedUserPlan] || PLAN_COLORS.free}`}>
+                                  {planLabel(linkedUserPlan)}
+                                </Badge>
+                              )}
+                              <Badge className="bg-surface-elevated border-border text-[10px] uppercase font-mono">
+                                {feedbackCategoryKey || "general"}
                               </Badge>
+                            </div>
+                            {item.subject && (
+                              <p className="text-xs font-bold text-text-primary break-words">{item.subject}</p>
                             )}
-                            <Badge className="bg-surface-elevated border-border text-[10px] uppercase font-mono">
-                              {feedbackCategoryKey || "general"}
-                            </Badge>
+                            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[10px] text-text-muted font-mono">
+                              <span>Submitted: {formatDateTime(item.created_at)}</span>
+                              {item.payment_reference && (
+                                <span className="text-amber-400 font-semibold">Ref/UTR: {item.payment_reference}</span>
+                              )}
+                            </div>
                           </div>
-                          <p className="text-[10px] text-text-muted font-mono">
-                            Submitted: {formatDateTime(item.created_at)}
-                          </p>
-                        </div>
 
-                        <div className="flex items-center gap-2">
-                          <Badge className={`text-[10px] font-bold ${
-                            feedbackStatusKey === "resolved" || feedbackStatusKey === "closed"
-                              ? "bg-success/20 text-success border border-success/30"
-                              : feedbackStatusKey === "in_progress"
-                              ? "bg-indigo-500/20 text-indigo-400 border border-indigo-500/30"
-                              : "bg-amber-500/20 text-amber-400 border border-amber-500/30"
-                          }`}>
-                            {upperLabel(feedbackStatusKey, "OPEN")}
-                          </Badge>
-                          {linkedUser && (
-                            <Button
-                              size="sm"
-                              variant="outline"
-                              onClick={() => { setSelectedUser(linkedUser); setManualPlan(linkedUserPlan); }}
-                              className="h-7 px-2 text-[11px] border-accent/30 text-accent font-bold"
-                            >
-                              User Context
-                            </Button>
-                          )}
-                        </div>
-                      </div>
-                    </CardHeader>
-                    <CardContent className="space-y-3">
-                      {/* Payment Context Box for Payment Complaints / Refund Requests */}
-                      {userPayment && (
-                        <div className="p-3 bg-amber-500/10 border border-amber-500/30 rounded-xl text-xs space-y-1 text-amber-300">
-                          <p className="font-bold text-amber-400 flex items-center gap-1.5">
-                            <CreditCard className="w-4 h-4" /> Linked Payment Record:
-                          </p>
-                          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 font-mono text-[11px] pt-1">
-                            <div>Status: <strong className="text-white uppercase">{statusKey(userPayment.status) || "unknown"}</strong></div>
-                            <div>Claimed: <strong className="text-emerald-400">₹{userPayment.amount_claimed}</strong></div>
-                            <div>UTR: <strong className="text-amber-200">{userPayment.utr_number || "N/A"}</strong></div>
-                            <div>Plan: <strong className="text-indigo-300">{planLabel(userPayment.requested_plan, "pro")}</strong></div>
-                          </div>
-                        </div>
-                      )}
-
-                      <p className="text-xs text-text-secondary bg-surface-elevated p-3 rounded-xl border border-border leading-relaxed whitespace-pre-wrap">
-                        {item.message}
-                      </p>
-
-                      {item.admin_response ? (
-                        <div className="p-3 rounded-xl bg-accent/10 border border-accent/20 space-y-1 text-xs">
-                          <div className="flex items-center justify-between text-[10px] text-accent font-bold">
-                            <span>Admin Reply</span>
-                            <span>{formatDateTime(item.responded_at, "")}</span>
-                          </div>
-                          <p className="text-text-primary leading-relaxed">{item.admin_response}</p>
-                        </div>
-                      ) : replyingFeedbackId === feedbackId ? (
-                        <div className="space-y-2 pt-2 border-t border-border">
-                          <Textarea
-                            rows={3}
-                            placeholder="Write admin reply to candidate..."
-                            value={adminReplyText}
-                            onChange={(e) => setAdminReplyText(e.target.value)}
-                            className="text-xs bg-surface-elevated"
-                          />
-                          <div className="flex justify-end gap-2">
-                            <Button
-                              size="sm"
-                              variant="outline"
-                              onClick={() => { setReplyingFeedbackId(null); setAdminReplyText(""); }}
-                              className="text-xs"
-                            >
-                              Cancel
-                            </Button>
-                            <Button
-                              size="sm"
+                          <div className="flex flex-wrap items-center gap-2 shrink-0">
+                            <select
+                              aria-label="Update complaint status"
+                              value={feedbackStatusKey}
                               disabled={actionLoading}
-                              onClick={() => handleReplyFeedback(feedbackId)}
-                              className="bg-accent hover:bg-accent-hover text-white text-xs font-bold gap-1.5"
+                              onChange={(e) => handleUpdateTicketStatus(feedbackId, e.target.value)}
+                              className={`h-7 rounded-md border px-2 text-[10px] font-bold uppercase ${
+                                feedbackStatusKey === "resolved" || feedbackStatusKey === "closed"
+                                  ? "bg-success/15 text-success border-success/30"
+                                  : feedbackStatusKey === "in_progress"
+                                  ? "bg-indigo-500/15 text-indigo-400 border-indigo-500/30"
+                                  : "bg-amber-500/15 text-amber-400 border-amber-500/30"
+                              }`}
                             >
-                              <Send className="w-3.5 h-3.5" /> Send &amp; Resolve Ticket
-                            </Button>
+                              <option value="open">OPEN</option>
+                              <option value="in_progress">IN PROGRESS</option>
+                              <option value="resolved">RESOLVED</option>
+                              <option value="closed">CLOSED</option>
+                            </select>
+
+                            {linkedUser && (
+                              <Button
+                                size="sm"
+                                variant="outline"
+                                onClick={() => {
+                                  setSelectedUser(linkedUser);
+                                  setManualPlan(linkedUserPlan);
+                                }}
+                                className="h-7 px-2.5 text-[11px] border-accent/30 text-accent font-bold"
+                              >
+                                User Context
+                              </Button>
+                            )}
                           </div>
                         </div>
-                      ) : (
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          onClick={() => { setReplyingFeedbackId(feedbackId); setAdminReplyText(""); }}
-                          className="h-7 text-xs border-accent/30 text-accent font-bold gap-1"
-                        >
-                          <MessageSquare className="w-3.5 h-3.5" /> Reply to Candidate Ticket
-                        </Button>
-                      )}
-                    </CardContent>
-                  </Card>
-                );
-              })}
-          </div>
+                      </CardHeader>
+                      <CardContent className="space-y-3 p-4 pt-0 sm:p-6 sm:pt-0">
+                        {userPayment && (
+                          <div className="p-3 bg-amber-500/10 border border-amber-500/30 rounded-xl text-xs space-y-1 text-amber-300">
+                            <p className="font-bold text-amber-400 flex items-center gap-1.5">
+                              <CreditCard className="w-4 h-4 shrink-0" /> Linked Payment Record:
+                            </p>
+                            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 font-mono text-[11px] pt-1">
+                              <div>Status: <strong className="text-text-primary uppercase">{statusKey(userPayment.status) || "unknown"}</strong></div>
+                              <div>Claimed: <strong className="text-emerald-400">₹{userPayment.amount_claimed}</strong></div>
+                              <div className="break-all">UTR: <strong className="text-amber-300">{userPayment.utr_number || "N/A"}</strong></div>
+                              <div>Plan: <strong className="text-indigo-400">{planLabel(userPayment.requested_plan, "pro")}</strong></div>
+                            </div>
+                          </div>
+                        )}
+
+                        <p className="text-xs text-text-secondary bg-surface-elevated p-3 rounded-xl border border-border leading-relaxed whitespace-pre-wrap break-words">
+                          {item.message}
+                        </p>
+
+                        {item.admin_response && replyingFeedbackId !== feedbackId ? (
+                          <div className="p-3 rounded-xl bg-accent/10 border border-accent/20 space-y-1.5 text-xs">
+                            <div className="flex flex-wrap items-center justify-between gap-2 text-[10px] text-accent font-bold">
+                              <span>Admin Reply</span>
+                              <span>{formatDateTime(item.responded_at, "")}</span>
+                            </div>
+                            <p className="text-text-primary leading-relaxed break-words">{item.admin_response}</p>
+                            <Button
+                              size="sm"
+                              variant="ghost"
+                              onClick={() => {
+                                setReplyingFeedbackId(feedbackId);
+                                setAdminReplyText(item.admin_response || "");
+                              }}
+                              className="h-6 px-2 text-[11px] text-accent hover:bg-accent/10"
+                            >
+                              Update Reply
+                            </Button>
+                          </div>
+                        ) : replyingFeedbackId === feedbackId ? (
+                          <div className="space-y-2.5 pt-2 border-t border-border">
+                            <Textarea
+                              rows={3}
+                              placeholder="Write admin reply to candidate..."
+                              value={adminReplyText}
+                              onChange={(e) => setAdminReplyText(e.target.value)}
+                              className="text-xs bg-surface-elevated"
+                            />
+                            <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2">
+                              <Button
+                                size="sm"
+                                variant="outline"
+                                onClick={() => {
+                                  setReplyingFeedbackId(null);
+                                  setAdminReplyText("");
+                                }}
+                                className="text-xs w-full sm:w-auto"
+                              >
+                                Cancel
+                              </Button>
+                              <Button
+                                size="sm"
+                                disabled={actionLoading || !adminReplyText.trim()}
+                                onClick={() => handleReplyFeedback(feedbackId)}
+                                className="bg-accent hover:bg-accent-hover text-white text-xs font-bold gap-1.5 w-full sm:w-auto"
+                              >
+                                <Send className="w-3.5 h-3.5" /> Send &amp; Resolve
+                              </Button>
+                            </div>
+                          </div>
+                        ) : (
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            onClick={() => {
+                              setReplyingFeedbackId(feedbackId);
+                              setAdminReplyText("");
+                            }}
+                            className="h-8 text-xs border-accent/30 text-accent font-bold gap-1.5 w-full sm:w-auto"
+                          >
+                            <MessageSquare className="w-3.5 h-3.5" /> Reply to Complaint / Inquiry
+                          </Button>
+                        )}
+                      </CardContent>
+                    </Card>
+                  );
+                })}
+              </div>
+            );
+          })()}
         </div>
       )}
 
@@ -1681,8 +1811,8 @@ export default function AdminPage() {
       {/* USER MANAGEMENT DRAWER / MODAL */}
       {/* ------------------------------------------------------------- */}
       {selectedUser && (
-        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
-          <Card className="max-w-lg w-full border-border bg-surface shadow-2xl animate-in zoom-in-95">
+        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+          <Card className="max-w-lg w-full max-h-[90dvh] overflow-y-auto border-border bg-surface shadow-2xl animate-in zoom-in-95">
             <CardHeader className="flex flex-row items-center justify-between pb-3 border-b border-border">
               <div>
                 <CardTitle className="text-base font-bold text-text-primary">User Management Drawer</CardTitle>

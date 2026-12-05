@@ -153,25 +153,17 @@ export async function POST(request: NextRequest) {
       addFallbackFeedback(savedRecord);
     }
 
-    // 5. Trigger Realtime Notification for Admin Console
+    // 5. Trigger Realtime Notification for Admin Console (all admins dynamically)
     try {
-      const { createNotification } = await import("@/lib/notifications");
-      // Admin user IDs
-      const ADMIN_IDS = [
-        "cca59e48-cfba-44ca-9033-3d57bce2220c", // jattshiv32@gmail.com
-        "811b0310-f9bc-4cf2-83af-a61c901f3e25", // diwanshu200419@gmail.com
-      ];
-      for (const adminId of ADMIN_IDS) {
-        await createNotification({
-          userId: adminId,
-          type: "general",
-          title: `New Feedback: ${cleanCategory.toUpperCase()}`,
-          body: isAnonymousSubmission
-            ? `Anonymous visitor submitted: "${cleanMessage.slice(0, 80)}..."`
-            : `${userEmail || userName} submitted: "${cleanMessage.slice(0, 80)}..."`,
-          link: "/admin",
-        });
-      }
+      const { notifyAdmins } = await import("@/lib/notifications");
+      await notifyAdmins({
+        type: "general",
+        title: `New Complaint / Feedback: ${cleanCategory.toUpperCase()}`,
+        body: isAnonymousSubmission
+          ? `Anonymous visitor submitted: "${cleanMessage.slice(0, 100)}"`
+          : `${userEmail || userName} submitted: "${cleanMessage.slice(0, 100)}"`,
+        link: "/admin?tab=feedback",
+      });
     } catch (notifErr) {
       console.warn("[Feedback Submit] Admin notification warning:", notifErr);
     }

@@ -215,7 +215,7 @@ export default function NotificationsPage() {
                   <div className="flex-1 min-w-0 space-y-1">
                     <div className="flex items-start justify-between gap-2">
                       <div className="flex items-center gap-2 flex-wrap min-w-0">
-                        <p className={`font-bold text-sm truncate ${isUnread ? "text-text-primary" : "text-text-secondary"}`}>
+                        <p className={`font-bold text-sm break-words ${isUnread ? "text-text-primary" : "text-text-secondary"}`}>
                           {n.title}
                         </p>
                         {isUnread && <span className="w-2 h-2 rounded-full bg-accent shrink-0" />}
@@ -238,8 +238,11 @@ export default function NotificationsPage() {
                       </div>
                       {isUnread && (
                         <button
-                          onClick={() => handleMarkOneRead(n.id)}
-                          className="text-[11px] text-text-muted hover:text-accent inline-flex items-center gap-1 shrink-0 opacity-0 group-hover:opacity-100 transition-opacity"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handleMarkOneRead(n.id);
+                          }}
+                          className="text-[11px] text-text-muted hover:text-accent inline-flex items-center gap-1 shrink-0 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity"
                           aria-label="Mark as read"
                           title="Mark as read"
                         >

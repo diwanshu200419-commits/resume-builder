@@ -212,7 +212,7 @@ export async function GET(request: NextRequest) {
 
     const totalTokensUsed = aiLogs.reduce((sum: number, log: any) => sum + Number(log.total_tokens || 0), 0);
 
-    // Fetch real candidate support/feedback entries
+    // Fetch real candidate support/feedback entries from BOTH user_feedback and support_tickets
     let userFeedback: any[] = [];
     try {
       const { data: userFeedbackData, error: fbError } = await supabase
@@ -222,10 +222,49 @@ export async function GET(request: NextRequest) {
         .limit(100);
 
       if (!fbError && userFeedbackData) {
-        userFeedback = userFeedbackData;
+        userFeedback = userFeedbackData.map((f: any) => ({
+          ...f,
+          source_table: "user_feedback",
+        }));
       }
     } catch (fbErr) {
       console.warn("[Admin Users API] Error querying user_feedback, using fallback:", fbErr);
+    }
+
+    try {
+      const { data: supportTicketsData, error: stError } = await supabase
+        .from("support_tickets")
+        .select("*")
+        .order("created_at", { ascending: false })
+        .limit(100);
+
+      if (!stError && supportTicketsData) {
+        const mappedTickets = supportTicketsData.map((t: any) => ({
+          id: t.id,
+          ticket_ref: t.ticket_ref,
+          user_id: t.user_id,
+          user_email: t.user_email,
+          subject: t.subject,
+          category: t.category || "other",
+          message: t.message,
+          status: t.status || "open",
+          priority: t.priority || "normal",
+          plan: t.plan || "free",
+          payment_reference: t.payment_reference || null,
+          admin_response: t.admin_notes || null,
+          responded_at: t.resolved_at || (t.admin_notes ? t.updated_at : null),
+          created_at: t.created_at,
+          source_table: "support_tickets",
+        }));
+        const seenIds = new Set(userFeedback.map((item: any) => item.id));
+        for (const ticket of mappedTickets) {
+          if (!seenIds.has(ticket.id)) {
+            userFeedback.push(ticket);
+          }
+        }
+      }
+    } catch (stErr) {
+      console.warn("[Admin Users API] support_tickets merge notice:", stErr);
     }
 
     const { getAllFallbackFeedback } = await import("@/lib/feedback");
@@ -237,8 +276,11 @@ export async function GET(request: NextRequest) {
           userFeedback.push(item);
         }
       }
-      userFeedback.sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
     }
+
+    userFeedback.sort(
+      (a, b) => new Date(b.created_at || 0).getTime() - new Date(a.created_at || 0).getTime()
+    );
 
     return NextResponse.json({
       timestamp: new Date().toISOString(),

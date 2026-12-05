@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getProfile } from "@/lib/auth";
 import { createServiceClient } from "@/lib/supabase/server";
 import { generateTicketRef, sanitizeInput } from "@/lib/support/tickets";
-import { createNotification } from "@/lib/notifications";
+import { createNotification, notifyAdmins } from "@/lib/notifications";
 
 export const dynamic = "force-dynamic";
 
@@ -99,13 +99,20 @@ export async function POST(request: NextRequest) {
       });
     } catch {}
 
-    // 3. Dispatch In-App Notification to User
+    // 3. Dispatch In-App Notification to User & All Admins
     await createNotification({
       userId: profile.id,
       type: "ticket_created",
       title: `Support Ticket Received (${ticketRef})`,
       body: `Your support request '${cleanSubject}' has been received. Our team will review your account details.`,
       link: `/support?ticket=${ticketId}`,
+    });
+
+    await notifyAdmins({
+      type: "ticket_created",
+      title: `New Support Ticket (${ticketRef})`,
+      body: `${profile.email || "Candidate"}: "${cleanSubject}" — ${cleanMessage.slice(0, 80)}`,
+      link: "/admin?tab=feedback",
     });
 
     return NextResponse.json({

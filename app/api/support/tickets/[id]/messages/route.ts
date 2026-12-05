@@ -2,7 +2,7 @@
 import { getProfile } from "@/lib/auth";
 import { createServiceClient } from "@/lib/supabase/server";
 import { sanitizeInput } from "@/lib/support/tickets";
-import { createNotification } from "@/lib/notifications";
+import { createNotification, notifyAdmins } from "@/lib/notifications";
 
 export const dynamic = "force-dynamic";
 
@@ -121,12 +121,11 @@ export async function POST(request: NextRequest, { params }: RouteProps) {
       });
     } else {
       // Notify Admin Queue
-      await createNotification({
-        userId: profile.id,
+      await notifyAdmins({
         type: "ticket_updated",
         title: `Candidate Replied on Ticket (${ticket.ticket_ref})`,
-        body: `${senderName}: "${cleanMessage.slice(0, 100)}..."`,
-        link: `/admin?tab=support&ticket=${ticket.id}`,
+        body: `${senderName}: "${cleanMessage.slice(0, 100)}"`,
+        link: "/admin?tab=feedback",
       });
     }
 

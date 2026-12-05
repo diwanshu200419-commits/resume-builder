@@ -1,6 +1,6 @@
 ﻿'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -44,6 +44,14 @@ export function FeedbackModal({
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState(false);
+
+  useEffect(() => {
+    if (isOpen) {
+      if (userName) setName(userName);
+      if (userEmail) setEmail(userEmail);
+      setError(null);
+    }
+  }, [isOpen, userName, userEmail]);
 
   if (!isOpen) return null;
 
@@ -98,8 +106,8 @@ export function FeedbackModal({
   ];
 
   return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in">
-      <Card className="w-full max-w-lg border-accent/40 bg-surface shadow-2xl animate-in zoom-in-95 overflow-hidden">
+    <div className="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-sm animate-in fade-in">
+      <Card className="w-full max-w-lg max-h-[90dvh] overflow-y-auto border-accent/40 bg-surface shadow-2xl animate-in zoom-in-95">
         <CardHeader className="pb-3 border-b border-border/60 flex flex-row items-center justify-between">
           <div className="space-y-0.5">
             <CardTitle className="text-base font-bold flex items-center gap-2 text-text-primary">
@@ -252,11 +260,13 @@ export function FeedbackModal({
               </div>
 
               {/* Actions */}
-              <div className="flex items-center justify-between pt-2 border-t border-border">
-                <span className="text-[11px] text-text-muted">
-                  {isAuthenticated ? `Sending as: ${userEmail || userName}` : 'Private & Secure'}
+              <div className="flex flex-col-reverse sm:flex-row sm:items-center justify-between gap-2.5 pt-2 border-t border-border">
+                <span className="text-[11px] text-text-muted break-all">
+                  {isAuthenticated
+                    ? `Sending as: ${userEmail || userName}`
+                    : 'Direct to Admin · diwanshu200419@gmail.com'}
                 </span>
-                <div className="flex items-center gap-2">
+                <div className="flex items-center justify-end gap-2">
                   <Button
                     type="button"
                     variant="outline"

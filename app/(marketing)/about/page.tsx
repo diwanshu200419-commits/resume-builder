@@ -73,15 +73,19 @@ export default function AboutPage() {
           <div className="p-6 rounded-2xl bg-surface border border-border flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
             <div className="space-y-1">
               <h2 className="text-base font-bold text-text-primary flex items-center gap-2">
-                <ShieldCheck className="w-4 h-4 text-accent" /> Transparency &amp; Support
+                <ShieldCheck className="w-4 h-4 text-accent" /> Transparency &amp; Founder Support
               </h2>
               <p className="text-xs text-text-secondary">
-                Questions about VayloAI, partnerships, or editorial corrections? Reach us directly.
+                Questions about VayloAI, partnerships, or editorial corrections? Email founder{" "}
+                <a href="mailto:diwanshu200419@gmail.com" className="text-accent font-semibold hover:underline break-all">
+                  diwanshu200419@gmail.com
+                </a>{" "}
+                or send a direct inquiry on our contact page.
               </p>
             </div>
             <Link
               href="/contact"
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-accent text-white text-xs font-bold hover:bg-accent/90 transition-colors"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-accent text-white text-xs font-bold hover:bg-accent/90 transition-colors shrink-0"
             >
               <Mail className="w-3.5 h-3.5" /> Contact VayloAI
             </Link>

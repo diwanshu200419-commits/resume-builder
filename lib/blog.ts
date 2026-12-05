@@ -1322,7 +1322,7 @@ FROM daily_sales_summary;</pre>
       },
       {
         question: "Is my resume data safe and compliant with India's Digital Personal Data Protection (DPDP) Act 2023 on VayloAI?",
-        answer: "Yes. VayloAI adheres to core DPDP Act principles: we never sell candidate information to third-party data brokers or marketing agencies, all data travels over TLS 1.3 encryption, and registered users can request complete data erasure and account deletion at any time by contacting support@vayloai.online or using our in-app support module."
+        answer: "Yes. VayloAI adheres to core DPDP Act principles: we never sell candidate information to third-party data brokers or marketing agencies, all data travels over TLS 1.3 encryption, and registered users can request complete data erasure and account deletion at any time by contacting diwanshu200419@gmail.com or using our in-app support module."
       },
       {
         question: "Which file format is better for Indian job portals: PDF or DOCX?",
@@ -1380,7 +1380,7 @@ FROM daily_sales_summary;</pre>
         <li><strong>Transport Encryption:</strong> All client-to-server traffic is encrypted in transit using standard SSL/TLS 1.3 protocols.</li>
         <li><strong>Public Scans vs. Account Storage:</strong> Free scans on our public homepage checker operate ephemerally in memory without saving to a candidate profile. When you sign in to your dashboard, your analysis history is saved to your private database account so you can review previous evaluations.</li>
         <li><strong>AI Model Inference:</strong> Resume text is evaluated via Google Gemini API endpoints under data confidentiality commitments and is not used to train public models.</li>
-        <li><strong>Right to Erasure &amp; Account Deletion:</strong> In compliance with the DPDP Act, any registered user can request permanent deletion of their account profile, resume evaluations, and associated data by emailing <a href="mailto:support@vayloai.online">support@vayloai.online</a> or submitting an erasure request via the in-app Feedback &amp; Support tool. Requests are verified and permanently purged.</li>
+        <li><strong>Right to Erasure &amp; Account Deletion:</strong> In compliance with the DPDP Act, any registered user can request permanent deletion of their account profile, resume evaluations, and associated data by emailing <a href="mailto:diwanshu200419@gmail.com">diwanshu200419@gmail.com</a> or submitting an erasure request via the in-app Feedback &amp; Support tool. Requests are verified and permanently purged.</li>
       </ul>
 
       <h2>4. Recommended Role-Specific Guides</h2>

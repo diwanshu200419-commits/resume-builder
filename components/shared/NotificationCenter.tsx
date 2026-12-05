@@ -14,6 +14,7 @@ interface NotificationItem {
   body: string;
   type: string;
   link: string | null;
+  read?: boolean;
   read_at: string | null;
   created_at: string;
 }
@@ -39,7 +40,7 @@ export function NotificationCenter() {
   const supabaseRef = useRef(createClient());
   const channelRef = useRef<any>(null);
 
-  const unreadCount = notifications.filter((notification) => !notification.read_at).length;
+  const unreadCount = notifications.filter((notification) => !notification.read && !notification.read_at).length;
 
   const fetchNotifications = useCallback(async () => {
     try {
@@ -105,7 +106,9 @@ export function NotificationCenter() {
   const markOneRead = async (id: string) => {
     setNotifications((prev) =>
       prev.map((notification) =>
-        notification.id === id ? { ...notification, read_at: new Date().toISOString() } : notification
+        notification.id === id
+          ? { ...notification, read: true, read_at: new Date().toISOString() }
+          : notification
       )
     );
 
@@ -129,7 +132,11 @@ export function NotificationCenter() {
     if (unreadCount === 0) return;
 
     setNotifications((prev) =>
-      prev.map((notification) => ({ ...notification, read_at: notification.read_at ?? new Date().toISOString() }))
+      prev.map((notification) => ({
+        ...notification,
+        read: true,
+        read_at: notification.read_at ?? new Date().toISOString(),
+      }))
     );
 
     try {
@@ -171,7 +178,7 @@ export function NotificationCenter() {
       {isOpen && (
         <>
           <div className="fixed inset-0 z-40" onClick={() => setIsOpen(false)} />
-          <div className="absolute right-0 mt-2 w-80 sm:w-96 rounded-2xl border border-border bg-surface shadow-2xl z-50 p-4 space-y-3 animate-in fade-in zoom-in-95">
+          <div className="absolute right-0 mt-2 w-[calc(100vw-2rem)] sm:w-96 max-w-sm rounded-2xl border border-border bg-surface shadow-2xl z-50 p-3.5 sm:p-4 space-y-3 animate-in fade-in zoom-in-95">
             <div className="flex items-center justify-between border-b border-border pb-2.5">
               <div className="flex items-center gap-2">
                 <Bell className="w-4 h-4 text-accent" />
@@ -223,8 +230,8 @@ export function NotificationCenter() {
                   <p>No notifications yet</p>
                 </div>
               ) : (
-                notifications.slice(0, 5).map((notification) => {
-                  const isUnread = !notification.read_at;
+                notifications.slice(0, 8).map((notification) => {
+                  const isUnread = !notification.read && !notification.read_at;
                   return (
                     <div
                       key={notification.id}
@@ -234,13 +241,13 @@ export function NotificationCenter() {
                           : "bg-surface-elevated/40 border-border text-text-secondary opacity-80"
                       }`}
                     >
-                      <div className="flex items-start justify-between gap-2">
-                        <h4 className="font-bold text-xs text-text-primary">{notification.title}</h4>
+                      <div className="flex items-start justify-between gap-2 min-w-0">
+                        <h4 className="font-bold text-xs text-text-primary break-words min-w-0">{notification.title}</h4>
                         <span className="text-[10px] text-text-muted shrink-0">
                           {formatTimestamp(notification.created_at)}
                         </span>
                       </div>
-                      <p className="text-xs text-text-secondary mt-1 leading-relaxed line-clamp-2">
+                      <p className="text-xs text-text-secondary mt-1 leading-relaxed line-clamp-2 break-words">
                         {notification.body}
                       </p>
                       <div className="flex items-center justify-between mt-2">
@@ -248,6 +255,10 @@ export function NotificationCenter() {
                           {notification.link && (
                             <Link
                               href={notification.link}
+                              onClick={() => {
+                                if (isUnread) markOneRead(notification.id);
+                                setIsOpen(false);
+                              }}
                               className="text-[11px] font-bold text-accent hover:underline inline-flex items-center gap-1"
                             >
                               View details <ExternalLink className="w-3 h-3" />

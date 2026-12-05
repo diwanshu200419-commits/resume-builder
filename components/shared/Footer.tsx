@@ -1,12 +1,33 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Link from "next/link";
 import { ShieldCheck, Mail, Sparkles, MessageSquare } from "lucide-react";
 import { FeedbackModal } from "@/components/shared/FeedbackModal";
+import { createClient } from "@/lib/supabase/client";
 
 export function Footer() {
   const [feedbackOpen, setFeedbackOpen] = useState(false);
+  const [authUser, setAuthUser] = useState<{ email?: string | null; name?: string | null } | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    (async () => {
+      try {
+        const supabase = createClient();
+        const { data } = await supabase.auth.getUser();
+        if (active && data?.user) {
+          setAuthUser({
+            email: data.user.email,
+            name: data.user.user_metadata?.full_name || null,
+          });
+        }
+      } catch {}
+    })();
+    return () => {
+      active = false;
+    };
+  }, []);
 
   return (
     <footer className="border-t border-border bg-surface text-text-primary">
@@ -21,9 +42,12 @@ export function Footer() {
             <p className="text-text-secondary text-xs leading-relaxed">
               Your AI Career Copilot — Beat ATS filters, practice STAR interviews, negotiate higher pay, and build candidate portfolio sites.
             </p>
-            <div className="text-xs text-text-muted flex items-center gap-1">
-              <Mail className="w-3.5 h-3.5 text-accent" /> support@vayloai.online
-            </div>
+            <a
+              href="mailto:diwanshu200419@gmail.com"
+              className="text-xs text-text-muted hover:text-accent flex items-center gap-1.5 transition-colors break-all"
+            >
+              <Mail className="w-3.5 h-3.5 text-accent shrink-0" /> diwanshu200419@gmail.com
+            </a>
           </div>
 
           {/* ATS & Resume Tools */}
@@ -147,7 +171,9 @@ export function Footer() {
       <FeedbackModal
         isOpen={feedbackOpen}
         onClose={() => setFeedbackOpen(false)}
-        isAuthenticated={false}
+        isAuthenticated={Boolean(authUser)}
+        userEmail={authUser?.email}
+        userName={authUser?.name}
       />
     </footer>
   );

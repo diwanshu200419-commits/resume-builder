@@ -18,7 +18,9 @@ export function NotificationBar() {
       .catch(() => {});
   }, []);
 
-  const visibleNotifications = notifications.filter((notification) => !closed.includes(notification.id));
+  const visibleNotifications = notifications
+    .filter((notification) => !notification.read && !notification.read_at && !closed.includes(notification.id))
+    .slice(0, 2);
 
   if (visibleNotifications.length === 0) return null;
 

@@ -167,7 +167,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         contactPoint: {
           "@type": "ContactPoint",
           contactType: "customer support",
-          email: "support@vayloai.online",
+          email: "diwanshu200419@gmail.com",
           availableLanguage: ["English"],
         },
         sameAs: [

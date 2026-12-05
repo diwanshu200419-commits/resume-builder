@@ -66,8 +66,8 @@ export default function EditorialPolicyPage() {
               <h2 className="text-base font-bold text-text-primary">3. Updates &amp; Corrections</h2>
               <p>
                 Software and AI tooling evolve rapidly. When significant updates occur, we revise affected articles and display an updated timestamp. To report a technical inaccuracy or request a correction, email{" "}
-                <a href="mailto:support@vayloai.online" className="text-accent hover:underline font-semibold">
-                  support@vayloai.online
+                <a href="mailto:diwanshu200419@gmail.com" className="text-accent hover:underline font-semibold">
+                  diwanshu200419@gmail.com
                 </a>.
               </p>
             </section>
@@ -85,9 +85,9 @@ export default function EditorialPolicyPage() {
 
             <section className="pt-4 border-t border-border space-y-2">
               <h2 className="text-base font-bold text-text-primary">5. Editorial Contact</h2>
-              <p className="flex items-center gap-1.5 text-accent font-semibold">
-                <Mail className="w-4 h-4" /> support@vayloai.online
-              </p>
+              <a href="mailto:diwanshu200419@gmail.com" className="inline-flex items-center gap-1.5 text-accent font-semibold hover:underline break-all">
+                <Mail className="w-4 h-4 shrink-0" /> diwanshu200419@gmail.com
+              </a>
             </section>
           </div>
         </div>

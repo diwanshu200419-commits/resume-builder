@@ -27,6 +27,8 @@ const PROTECTED_ROUTES = [
   "/career-coach",
   "/settings",
   "/checkout",
+  "/notifications",
+  "/support",
 ];
 
 const ADMIN_ROUTE = "/admin";
@@ -317,5 +319,7 @@ export const config = {
     "/career-coach/:path*",
     "/settings/:path*",
     "/checkout/:path*",
+    "/notifications/:path*",
+    "/support/:path*",
   ],
 };
