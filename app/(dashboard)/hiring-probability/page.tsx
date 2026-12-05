@@ -37,49 +37,38 @@ export default function HiringProbabilityPage() {
   );
 
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [upgradeRequired, setUpgradeRequired] = useState(false);
   const [result, setResult] = useState<ProbabilityResult | null>(null);
 
   const handleCalculate = async () => {
     setLoading(true);
+    setError(null);
+    setUpgradeRequired(false);
 
-    setTimeout(() => {
-      const isGoogle = company.toLowerCase().includes("google") || company.toLowerCase().includes("amazon") || company.toLowerCase().includes("meta");
-      const baseScore = isGoogle ? 82 : 88;
-      const atsMatch = Math.min(96, baseScore + 4);
-      const expMatch = 85;
-      const skillDensity = 92;
-      const formatScore = 95;
-
-      const overall = Math.round((atsMatch * 0.35 + expMatch * 0.25 + skillDensity * 0.25 + formatScore * 0.15));
-
-      setResult({
-        overallScore: overall,
-        grade: overall >= 90 ? "A+" : overall >= 80 ? "A" : overall >= 70 ? "B" : "C",
-        interviewOdds: overall >= 85 ? "Very High (82% chance of callback within 5 business days)" : "Moderate (45% chance)",
-        recruiterSentiment: overall >= 85 ? "Extremely Bullish" : "Moderate Interest",
-        breakdown: {
-          atsKeywordMatch: atsMatch,
-          experienceRelevance: expMatch,
-          skillStackDensity: skillDensity,
-          formattingPrecision: formatScore,
-        },
-        strengths: [
-          "Direct tech stack alignment with React, Next.js, and TypeScript requirements.",
-          "Proven backend database experience with PostgreSQL and API integration.",
-          "Clear quantifiable impact statements in experience bullets.",
-        ],
-        blockers: [
-          `High competition volume for ${company} (${jobTitle}).`,
-          "Cloud Infrastructure (AWS/GCP) certifications could be highlighted more prominently.",
-        ],
-        actionPlan: [
-          "Click 1-Click Auto-Fix on ATS Scanner to boost keyword density from 86% to 94%+.",
-          `Generate a tailored referral request for ${company} employees on the Vaylo Networking tool.`,
-          "Practice STAR technical interview questions on the Voice Simulator.",
-        ],
+    try {
+      const res = await fetch("/api/hiring-probability", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          targetCompany: company,
+          jobTitle,
+          experienceYears: yearsExp,
+          resumeSnippet,
+          jobDescription,
+        }),
       });
+      const data = await res.json();
+      if (!res.ok) {
+        if (res.status === 403) setUpgradeRequired(true);
+        throw new Error(data.message || data.error || "Could not calculate hiring probability");
+      }
+      setResult(data);
+    } catch (err: any) {
+      setError(err.message || "Failed to calculate hiring probability");
+    } finally {
       setLoading(false);
-    }, 700);
+    }
   };
 
   return (
@@ -163,8 +152,19 @@ export default function HiringProbabilityPage() {
               onClick={handleCalculate}
               disabled={loading}
             >
-              <Sparkles className="w-4 h-4" /> Calculate Interview Probability & Recruiter Audit
+              <Sparkles className="w-4 h-4" /> {loading ? "Calculating..." : "Calculate Interview Probability & Recruiter Audit"}
             </Button>
+
+            {error && (
+              <div className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-xs text-rose-400 space-y-2">
+                <p>{error}</p>
+                {upgradeRequired && (
+                  <a href="/pricing" className="inline-block font-bold text-indigo-400 underline">
+                    Upgrade to Premium →
+                  </a>
+                )}
+              </div>
+            )}
           </CardContent>
         </Card>
 

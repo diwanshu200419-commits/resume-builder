@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
-import { canAccessSTARVoice } from "@/lib/auth";
+import { canAccessSTARVoice, getEffectivePlan } from "@/lib/plans";
 import { matchEvidence } from "@/lib/evidence-matching";
 import { logAIUsage } from "@/lib/logging/ai-usage";
 
@@ -39,13 +39,29 @@ export async function POST(request: NextRequest) {
       .eq("id", user.id)
       .single();
 
-    plan = profile?.plan || "free";
+    plan = getEffectivePlan(profile);
 
     const body = await request.json().catch(() => ({}));
     const { questionId, questionText, transcript, modelAnswerKeywords = [], questionCount = 1 } = body;
 
-    // Server-side Plan Entitlement Gating Check
-    if (plan === "free" && questionCount > 1) {
+    // Server-side Plan Entitlement Gating Check (client count + daily DB usage count)
+    const todayStart = new Date();
+    todayStart.setUTCHours(0, 0, 0, 0);
+    let usedToday = 0;
+    try {
+      const { count } = await supabase
+        .from("ai_usage_logs")
+        .select("id", { count: "exact", head: true })
+        .eq("user_id", user.id)
+        .eq("route", "/api/ai/interview-eval")
+        .eq("status", "success")
+        .gte("created_at", todayStart.toISOString());
+      usedToday = count || 0;
+    } catch {
+      usedToday = 0;
+    }
+
+    if (plan === "free" && (questionCount > 1 || usedToday >= 1)) {
       await logAIUsage({
         userId: user.id,
         route: "/api/ai/interview-eval",
@@ -61,7 +77,7 @@ export async function POST(request: NextRequest) {
       }, { status: 403 });
     }
 
-    if (plan === "pro" && questionCount > 3) {
+    if (plan === "pro" && (questionCount > 3 || usedToday >= 3)) {
       await logAIUsage({
         userId: user.id,
         route: "/api/ai/interview-eval",
@@ -182,7 +198,7 @@ export async function POST(request: NextRequest) {
       starComponents,
       feedbackPoints,
       aiFollowUp,
-      canAccessFullAnalytics: canAccessSTARVoice(plan),
+      canAccessFullAnalytics: canAccessSTARVoice(profile),
     });
   } catch (error: any) {
     console.error("[Interview Eval Error]:", error);

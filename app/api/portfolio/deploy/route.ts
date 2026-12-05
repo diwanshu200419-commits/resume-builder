@@ -6,8 +6,8 @@
 
 import { NextRequest, NextResponse } from "next/server";
 import { getProfile } from "@/lib/auth";
-import { createClient, createServiceClient } from "@/lib/supabase/server";
-import { canDeployPortfolio, getEffectivePlan } from "@/lib/plans";
+import { createServiceClient } from "@/lib/supabase/server";
+import { canDeployPortfolio, canUseCustomDomain } from "@/lib/plans";
 import { z } from "zod";
 
 const DeploySchema = z.object({
@@ -45,6 +45,16 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
+    if (!canDeployPortfolio(profile)) {
+      return NextResponse.json(
+        {
+          error: "Live portfolio deployment requires a Premium or Career Pack plan.",
+          requiredPlan: "premium",
+        },
+        { status: 403 }
+      );
+    }
+
     const body = await req.json().catch(() => ({}));
     const parse = DeploySchema.safeParse(body);
     if (!parse.success) {
@@ -52,6 +62,16 @@ export async function POST(req: NextRequest) {
     }
 
     const { customDomain, liveUrl } = parse.data;
+
+    if (customDomain && customDomain.trim() && !canUseCustomDomain(profile)) {
+      return NextResponse.json(
+        {
+          error: "Custom domain connection requires the Career Pack plan.",
+          requiredPlan: "career_pack",
+        },
+        { status: 403 }
+      );
+    }
 
     // Derived unique subdomain slug from email or name
     const emailPrefix = (profile.email || profile.id).split("@")[0];
@@ -64,9 +84,16 @@ export async function POST(req: NextRequest) {
     let cleanUrl: string | null = null;
 
     if (targetUrl.trim()) {
-      cleanUrl = targetUrl.trim();
-      if (!cleanUrl.startsWith("http://") && !cleanUrl.startsWith("https://")) {
-        cleanUrl = `https://${cleanUrl}`;
+      const candidate = targetUrl.trim();
+      const normalized = /^https?:\/\//i.test(candidate) ? candidate : `https://${candidate}`;
+      try {
+        const parsedUrl = new URL(normalized);
+        if (parsedUrl.protocol !== "http:" && parsedUrl.protocol !== "https:") {
+          return NextResponse.json({ error: "Only http:// and https:// URLs are allowed" }, { status: 400 });
+        }
+        cleanUrl = parsedUrl.toString();
+      } catch {
+        return NextResponse.json({ error: "Please enter a valid portfolio URL" }, { status: 400 });
       }
 
       // Persist to user profile website field

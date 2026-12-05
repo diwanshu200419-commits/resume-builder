@@ -29,6 +29,7 @@ export async function POST(request: NextRequest) {
           .from("analyses")
           .select("*")
           .eq("id", analysisId)
+          .eq("user_id", profile.id)
           .single();
         analysis = data;
       } catch {}
@@ -41,9 +42,13 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const title = jobTitle || analysis.job_title || "Resume";
-    const name = profile?.full_name?.split(" ")[0] || "VayloAI";
-    const filename = `${name}-${title.replace(/\s+/g, "-")}-Resume.docx`;
+    const title = String(jobTitle || analysis.job_title || "Resume");
+    const name = String(profile?.full_name?.split(" ")[0] || "VayloAI");
+    const safeBase = `${name}-${title}-Resume`
+      .replace(/[^a-zA-Z0-9._-]+/g, "-")
+      .replace(/^-+|-+$/g, "")
+      .slice(0, 80) || "VayloAI-Resume";
+    const filename = `${safeBase}.docx`;
 
     let buffer: Buffer;
     if (type === "cover-letter") {

@@ -27,7 +27,12 @@ export async function POST(request: NextRequest) {
       .update(rawBody)
       .digest("hex");
 
-    if (expectedSignature !== signature) {
+    const sigBuffer = Buffer.from(signature, "utf8");
+    const expectedBuffer = Buffer.from(expectedSignature, "utf8");
+    if (
+      sigBuffer.length !== expectedBuffer.length ||
+      !crypto.timingSafeEqual(sigBuffer, expectedBuffer)
+    ) {
       console.error("[Razorpay Webhook] Invalid HMAC signature.");
       return NextResponse.json({ error: "Invalid webhook signature" }, { status: 400 });
     }
@@ -62,7 +67,7 @@ export async function POST(request: NextRequest) {
       };
 
       const expectedPrice = EXPECTED_PRICES[plan] || 99;
-      const isCouponApplied = Boolean(notes.coupon);
+      const isCouponApplied = Boolean(notes.couponCode || notes.coupon);
 
       if (!isCouponApplied && amount < expectedPrice) {
         console.error(`[Razorpay Webhook Mismatch] Paid ₹${amount} for plan ${plan} (expected ₹${expectedPrice}). Entitlement rejected.`);
@@ -74,7 +79,7 @@ export async function POST(request: NextRequest) {
         .from("payments")
         .select("id, status")
         .eq("utr", paymentId)
-        .single();
+        .maybeSingle();
 
       if (existingPayment && existingPayment.status === "completed") {
         console.log(`[Razorpay Webhook] Payment ${paymentId} already processed (Idempotent execution).`);
@@ -117,7 +122,7 @@ export async function POST(request: NextRequest) {
       }
 
       // Grant Server-Side Database Entitlement
-      await upgradeUserPlan(userId, plan, "manual_upi", paymentId);
+      await upgradeUserPlan(userId, plan, "razorpay_webhook", paymentId);
 
       // Send In-App Notification
       await createNotification({
@@ -155,10 +160,37 @@ export async function POST(request: NextRequest) {
       const paymentId = refundEntity?.payment_id;
 
       if (paymentId) {
+        const { data: refundedPayment } = await supabase
+          .from("payments")
+          .select("user_id, plan")
+          .eq("utr", paymentId)
+          .maybeSingle();
+
         await supabase
           .from("payments")
           .update({ status: "refunded" })
           .eq("utr", paymentId);
+
+        const targetUserId = refundedPayment?.user_id || refundEntity?.notes?.userId;
+        if (targetUserId) {
+          await supabase
+            .from("profiles")
+            .update({
+              plan: "free",
+              subscription_status: "refunded",
+              expires_at: null,
+              analyses_limit: 2,
+            })
+            .eq("id", targetUserId);
+
+          await createNotification({
+            userId: targetUserId,
+            type: "payment_rejected",
+            title: "Refund Processed — Plan Reverted to Free",
+            body: `Your refund for payment ${paymentId} has been processed and paid plan access has been deactivated.`,
+            link: "/pricing",
+          });
+        }
       }
     }
 

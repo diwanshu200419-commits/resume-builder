@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getProfile } from "@/lib/auth";
-import { canAccessRecruiterSim } from "@/lib/plans";
+import { canAccessRecruiterSim, getEffectivePlan } from "@/lib/plans";
+import { checkDailyRateLimit } from "@/lib/rate-limit";
+import { parseResumeForSimulation, computeFixationPath, generateVerdict } from "@/lib/recruiter-sim/fixationModel";
 import { logAIUsage } from "@/lib/logging/ai-usage";
 
 export async function POST(req: NextRequest) {
@@ -9,7 +11,8 @@ export async function POST(req: NextRequest) {
 
   try {
     profile = await getProfile();
-    const planAtTime = profile?.plan || (profile ? "free" : "unauthenticated");
+    const effectivePlan = getEffectivePlan(profile);
+    const planAtTime = profile ? effectivePlan : "unauthenticated";
 
     if (!canAccessRecruiterSim(profile)) {
       const httpStatus = profile ? 403 : 401;
@@ -32,6 +35,25 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    const rateCheck = await checkDailyRateLimit(profile.id);
+    if (!rateCheck.success) {
+      return NextResponse.json({ error: rateCheck.message }, { status: 429 });
+    }
+
+    const body = await req.json().catch(() => ({}));
+    const resumeText = String(body.resumeText || "").trim();
+
+    if (!resumeText || resumeText.length < 30) {
+      return NextResponse.json(
+        { error: "Please provide at least 30 characters of resume text to simulate." },
+        { status: 400 }
+      );
+    }
+
+    const parsed = parseResumeForSimulation(resumeText);
+    const zones = computeFixationPath(parsed);
+    const verdict = generateVerdict(zones, parsed);
+
     await logAIUsage({
       userId: profile.id,
       route: "/api/recruiter-simulation",
@@ -46,20 +68,19 @@ export async function POST(req: NextRequest) {
 
     return NextResponse.json({
       success: true,
-      verdict: "YES",
-      score: 92,
-      focalPoints: [
-        { label: "Candidate Name & Target Role", score: 95 },
-        { label: "Quantified Accomplishments", score: 90 },
-        { label: "Technical Skills Matrix", score: 92 },
-      ],
+      verdict: verdict.outcome === "shortlist_likely" ? "YES" : verdict.outcome === "borderline" ? "MAYBE" : "NO",
+      outcome: verdict.outcome,
+      score: verdict.score,
+      parsed,
+      zones,
+      verdictDetails: verdict,
     });
   } catch (error: any) {
     await logAIUsage({
       userId: profile?.id || null,
       route: "/api/recruiter-simulation",
       requestType: "recruiter_simulation",
-      planAtTime: profile?.plan || "unknown",
+      planAtTime: profile ? getEffectivePlan(profile) : "unknown",
       status: "error",
       httpStatus: 500,
       errorMessage: error?.message || "Internal error",

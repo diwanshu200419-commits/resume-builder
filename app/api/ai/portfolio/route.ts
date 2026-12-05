@@ -11,6 +11,8 @@
 
 import { NextRequest, NextResponse } from "next/server";
 import { getProfile } from "@/lib/auth";
+import { getEffectivePlan } from "@/lib/plans";
+import { checkDailyRateLimit } from "@/lib/rate-limit";
 import { createClient } from "@/lib/supabase/server";
 import {
   generatePortfolioHTML,
@@ -133,7 +135,8 @@ export async function POST(request: NextRequest) {
 
   try {
     profile = await getProfile();
-    const planAtTime = profile?.plan || (profile ? "free" : "unauthenticated");
+    const effectivePlan = getEffectivePlan(profile);
+    const planAtTime = profile ? effectivePlan : "unauthenticated";
 
     if (!profile) {
       await logAIUsage({
@@ -146,6 +149,20 @@ export async function POST(request: NextRequest) {
         latencyMs: Date.now() - startTime,
       });
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
+    const rateCheck = await checkDailyRateLimit(profile.id);
+    if (!rateCheck.success) {
+      await logAIUsage({
+        userId: profile.id,
+        route: "/api/ai/portfolio",
+        requestType: "portfolio_generation",
+        planAtTime,
+        status: "blocked_rate_limit",
+        httpStatus: 429,
+        latencyMs: Date.now() - startTime,
+      });
+      return NextResponse.json({ error: rateCheck.message }, { status: 429 });
     }
 
     const body = await request.json().catch(() => ({}));
@@ -169,6 +186,7 @@ export async function POST(request: NextRequest) {
           .from("analyses")
           .select("original_resume_text, optimized_resume_text")
           .eq("id", analysisId)
+          .eq("user_id", profile.id)
           .single();
 
         if (analysis) {

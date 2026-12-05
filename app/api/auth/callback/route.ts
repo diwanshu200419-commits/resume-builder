@@ -1,27 +1,31 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 
+function getSafeCallbackRedirect(rawNext: string | null, fallback: string): string {
+  if (!rawNext || typeof rawNext !== "string") return fallback;
+  const trimmed = rawNext.trim();
+  if (
+    trimmed.startsWith("/") &&
+    !trimmed.startsWith("//") &&
+    !trimmed.startsWith("/http") &&
+    !trimmed.includes("\\") &&
+    !/[\r\n\t]/.test(trimmed)
+  ) {
+    return trimmed;
+  }
+  return fallback;
+}
+
 export async function GET(request: NextRequest) {
   const { searchParams } = new URL(request.url);
   const code = searchParams.get("code");
   const type = searchParams.get("type");
   const next = searchParams.get("next");
 
-  let validatedNext = "/dashboard";
-
-  if (
-    next &&
-    typeof next === "string" &&
-    next.startsWith("/") &&
-    !next.startsWith("//") &&
-    !next.startsWith("/http")
-  ) {
-    validatedNext = next;
-  }
+  let validatedNext = getSafeCallbackRedirect(next, "/dashboard");
 
   if (type === "recovery") {
-    const recoveryPath = next && next.startsWith("/") && !next.startsWith("//") && !next.startsWith("/http") ? next : "/settings";
-    validatedNext = recoveryPath;
+    validatedNext = getSafeCallbackRedirect(next, "/settings");
   }
 
   if (code) {

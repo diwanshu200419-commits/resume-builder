@@ -1,11 +1,16 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getProfile } from "@/lib/auth";
+import { getEffectivePlan } from "@/lib/plans";
 import { createClient } from "@/lib/supabase/server";
 import { generateResumePDF, generateCoverLetterPDF } from "@/lib/generate-pdf";
 
 export async function POST(request: NextRequest) {
   try {
     const profile = await getProfile();
+    if (!profile) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
     const body = await request.json().catch(() => ({}));
     const { analysisId, jobTitle, type, content: directContent, candidateName } = body || {};
 
@@ -18,6 +23,7 @@ export async function POST(request: NextRequest) {
           .from("analyses")
           .select("*")
           .eq("id", analysisId)
+          .eq("user_id", profile.id)
           .single();
         if (error) console.warn("[api/download/pdf] DB fetch warning:", error.message);
         analysis = data;
@@ -33,12 +39,16 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const title = jobTitle || analysis?.job_title || "Resume";
-    const name = candidateName || profile?.full_name || analysis?.candidate_name || "Candidate";
+    const title = String(jobTitle || analysis?.job_title || "Resume");
+    const name = String(candidateName || profile?.full_name || analysis?.candidate_name || "Candidate");
     const firstName = name.split(" ")[0] || "VayloAI";
-    const filename = `${firstName}-${title.replace(/\s+/g, "-")}-Resume.pdf`;
+    const safeBase = `${firstName}-${title}-Resume`
+      .replace(/[^a-zA-Z0-9._-]+/g, "-")
+      .replace(/^-+|-+$/g, "")
+      .slice(0, 80) || "VayloAI-Resume";
+    const filename = `${safeBase}.pdf`;
 
-    const isWatermarked = !profile?.plan || profile.plan === "free";
+    const isWatermarked = getEffectivePlan(profile) === "free";
 
     let buffer: Buffer;
     if (type === "cover-letter") {

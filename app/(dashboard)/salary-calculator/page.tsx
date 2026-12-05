@@ -14,47 +14,38 @@ export default function SalaryCalculatorPage() {
   const [currentCtc, setCurrentCtc] = useState("");
 
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [upgradeRequired, setUpgradeRequired] = useState(false);
   const [result, setResult] = useState<any>(null);
   const [copiedScript, setCopiedScript] = useState(false);
 
   const handleCalculate = async () => {
     setLoading(true);
+    setError(null);
+    setUpgradeRequired(false);
 
-    setTimeout(() => {
-      const expMultiplier = experience === "0-2" ? 1 : experience === "3-5" ? 1.6 : experience === "6-8" ? 2.4 : 3.5;
-      const baseInr = Math.round(8 * expMultiplier);
-      const medianInr = Math.round(14 * expMultiplier);
-      const topInr = Math.round(22 * expMultiplier);
-
-      const script = `Hi [Recruiter Name],
-
-Thank you so much for extending the offer for the ${jobTitle} position at [Company Name]. I'm extremely excited about the team's vision and the opportunity to make an impact.
-
-Based on my ${experience} years of hands-on experience in building scalable systems and recent market data for ${jobTitle} roles, industry standards for top performers are currently positioned around ₹${topInr} LPA.
-
-Given my proven track record and key technical proficiencies, I would be thrilled to accept right away if we can adjust the base compensation to ₹${Math.round(topInr * 0.9)} LPA, or include a performance sign-on bonus.
-
-Looking forward to hearing your thoughts!
-
-Best regards,
-[Your Name]`;
-
-      setResult({
-        currency: location === "remote" ? "$" : "₹",
-        symbol: location === "remote" ? "USD" : "LPA",
-        p25: location === "remote" ? Math.round(baseInr * 4.5) + "k" : `₹${baseInr} LPA`,
-        p50: location === "remote" ? Math.round(medianInr * 4.5) + "k" : `₹${medianInr} LPA`,
-        p90: location === "remote" ? Math.round(topInr * 4.5) + "k" : `₹${topInr} LPA`,
-        suggestedCounter: location === "remote" ? `$${Math.round(topInr * 4.5 * 0.9)}k / yr` : `₹${Math.round(topInr * 0.9)} LPA`,
-        script,
-        tips: [
-          "Never state your current salary first during initial HR screening calls.",
-          "Highlight competing offers or high ATS resume alignment score to increase leverage.",
-          "Ask for joining bonus (Sign-on) if base salary budget is capped.",
-        ],
+    try {
+      const res = await fetch("/api/salary-calculator", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          jobTitle,
+          experience,
+          location,
+          currentCtc,
+        }),
       });
+      const data = await res.json();
+      if (!res.ok) {
+        if (res.status === 403) setUpgradeRequired(true);
+        throw new Error(data.message || data.error || "Could not calculate salary benchmark");
+      }
+      setResult(data);
+    } catch (err: any) {
+      setError(err.message || "Failed to calculate salary benchmark");
+    } finally {
       setLoading(false);
-    }, 600);
+    }
   };
 
   const handleCopy = () => {
@@ -138,8 +129,19 @@ Best regards,
               onClick={handleCalculate}
               disabled={loading}
             >
-              <TrendingUp className="w-4 h-4" /> Calculate Market Salary & Negotiation Script
+              <TrendingUp className="w-4 h-4" /> {loading ? "Calculating..." : "Calculate Market Salary & Negotiation Script"}
             </Button>
+
+            {error && (
+              <div className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-xs text-rose-400 space-y-2">
+                <p>{error}</p>
+                {upgradeRequired && (
+                  <a href="/pricing" className="inline-block font-bold text-emerald-400 underline">
+                    Upgrade to Premium →
+                  </a>
+                )}
+              </div>
+            )}
           </CardContent>
         </Card>
 

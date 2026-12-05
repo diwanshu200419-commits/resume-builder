@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getProfile } from "@/lib/auth";
+import { getEffectivePlan } from "@/lib/plans";
 import { createClient } from "@/lib/supabase/server";
 import { generateResumeRoast } from "@/lib/gemini";
 import { checkDailyRateLimit } from "@/lib/rate-limit";
@@ -13,7 +14,8 @@ export async function POST(request: NextRequest) {
 
   try {
     profile = await getProfile();
-    const planAtTime = profile?.plan || (profile ? "free" : "unauthenticated");
+    const effectivePlan = getEffectivePlan(profile);
+    const planAtTime = profile ? effectivePlan : "unauthenticated";
 
     if (!profile) {
       await logAIUsage({
@@ -26,6 +28,25 @@ export async function POST(request: NextRequest) {
         latencyMs: Date.now() - startTime,
       });
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
+    if (effectivePlan === "free") {
+      await logAIUsage({
+        userId: profile.id,
+        route: "/api/ai/roast",
+        requestType: "resume_roast",
+        planAtTime,
+        status: "blocked_plan",
+        httpStatus: 403,
+        latencyMs: Date.now() - startTime,
+      });
+      return NextResponse.json(
+        {
+          error: "AI Resume Roast requires a Pro, Premium, or Career Pack plan.",
+          requiredPlan: "pro",
+        },
+        { status: 403 }
+      );
     }
 
     // Daily rate limit check to prevent runaway Gemini API billing abuse

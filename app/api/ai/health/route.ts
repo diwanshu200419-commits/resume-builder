@@ -1,16 +1,33 @@
 import { NextResponse } from "next/server";
 import { GoogleGenerativeAI } from "@google/generative-ai";
+import { requireAdmin } from "@/lib/admin/auth";
 
 export const dynamic = "force-dynamic";
 
-const GEMINI_API_KEY = process.env.GEMINI_API_KEY || "";
-const genAI = new GoogleGenerativeAI(GEMINI_API_KEY);
-
 export async function GET() {
+  // SECURITY: Restrict live multi-model Gemini probes to verified AAL2 admins
+  // to prevent unauthenticated quota drain and billing abuse.
+  const { error: authError, admin } = await requireAdmin();
+  if (authError || !admin) {
+    return authError!;
+  }
+
+  const apiKey = process.env.GEMINI_API_KEY || "";
+  if (!apiKey) {
+    return NextResponse.json(
+      {
+        status: "failed",
+        error: "GEMINI_API_KEY not configured",
+        timestamp: new Date().toISOString(),
+      },
+      { status: 503 }
+    );
+  }
+
+  const genAI = new GoogleGenerativeAI(apiKey);
   const startTime = Date.now();
-  let latency: number;
   let status: "working" | "degraded" | "failed" = "failed";
-  let modelName: string = "";
+  let modelName = "";
   let success = false;
 
   // Try models in order
@@ -32,7 +49,7 @@ export async function GET() {
     }
   }
 
-  latency = Date.now() - startTime;
+  const latency = Date.now() - startTime;
   if (!success && latency > 10000) status = "failed";
   else if (!success) status = "degraded";
 

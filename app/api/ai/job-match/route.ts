@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
+import { checkDailyRateLimit } from "@/lib/rate-limit";
 import { GoogleGenerativeAI } from "@google/generative-ai";
 
 const apiKey = process.env.GEMINI_API_KEY || "";
@@ -12,6 +13,11 @@ export async function POST(request: NextRequest) {
 
     if (!user) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
+    const rateCheck = await checkDailyRateLimit(user.id);
+    if (!rateCheck.success) {
+      return NextResponse.json({ error: rateCheck.message }, { status: 429 });
     }
 
     const { resumeText, jobDescription, targetRole } = await request.json();
