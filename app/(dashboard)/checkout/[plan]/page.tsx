@@ -256,7 +256,7 @@ export default function CheckoutPage() {
         <div className="space-y-6">
           <Card className="bg-gradient-to-br from-indigo-500/10 via-surface to-surface border-indigo-500/20 shadow-lg">
             <CardHeader>
-              <CardTitle className="flex items-center justify-between text-xl font-bold text-text-primary">
+              <CardTitle className="flex flex-wrap items-center justify-between gap-2 text-xl font-bold text-text-primary">
                 <span>{planInfo.name}</span>
                 <div className="text-right">
                   {discountDetails ? (
@@ -273,7 +273,7 @@ export default function CheckoutPage() {
             <CardContent>
               <p className="text-sm text-text-secondary">{planInfo.tagline}</p>
               {discountDetails && (
-                <div className="mt-3 p-2.5 bg-emerald-500/15 border border-emerald-500/30 rounded-lg text-xs text-emerald-700 dark:text-emerald-300 flex items-center justify-between">
+                <div className="mt-3 p-2.5 bg-emerald-500/15 border border-emerald-500/30 rounded-lg text-xs text-emerald-700 dark:text-emerald-300 flex flex-wrap items-center justify-between gap-2">
                   <span className="font-bold flex items-center gap-1">
                     <Sparkles className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" /> Coupon '{discountDetails.code}' Applied
                   </span>
@@ -322,7 +322,7 @@ export default function CheckoutPage() {
           {/* ── Razorpay Instant Checkout Card ── */}
           <Card className="border-indigo-500/30 bg-gradient-to-br from-indigo-600/5 via-surface to-surface shadow-xl">
             <CardHeader className="pb-3">
-              <CardTitle className="flex items-center justify-between text-base text-text-primary">
+              <CardTitle className="flex flex-wrap items-center justify-between gap-2 text-base text-text-primary">
                 <span className="flex items-center gap-2 font-bold">
                   <CreditCard className="w-5 h-5 text-indigo-500 dark:text-indigo-400" />
                   Instant Online Checkout
@@ -336,7 +336,7 @@ export default function CheckoutPage() {
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
-              <div className="p-4 bg-surface-elevated rounded-xl border border-border flex items-center justify-between">
+              <div className="p-4 bg-surface-elevated rounded-xl border border-border flex flex-wrap items-center justify-between gap-2">
                 <div>
                   <p className="text-xs text-text-muted">Total payable amount</p>
                   <p className="text-2xl font-bold text-indigo-600 dark:text-emerald-400">₹{effectivePrice}</p>

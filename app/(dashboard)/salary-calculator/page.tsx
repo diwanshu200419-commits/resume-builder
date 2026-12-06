@@ -181,7 +181,7 @@ export default function SalaryCalculatorPage() {
 
               {/* Counter Offer Email Script */}
               <Card className="border-border bg-surface">
-                <CardHeader className="flex flex-row items-center justify-between pb-3">
+                <CardHeader className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3">
                   <div>
                     <CardTitle className="text-sm flex items-center gap-2">
                       <MessageSquare className="w-4 h-4 text-accent" /> Word-for-Word HR Counter Script

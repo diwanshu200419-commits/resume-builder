@@ -37,8 +37,7 @@ export default function CareerCoachPage() {
   };
 
   return (
-    <div className="min-h-screen bg-background p-6 flex flex-col items-center">
-      <div className="w-full max-w-3xl space-y-6">
+    <div className="w-full max-w-3xl mx-auto space-y-6">
         <Card>
           <CardHeader>
             <div className="flex items-center gap-2">
@@ -75,7 +74,7 @@ export default function CareerCoachPage() {
                 </div>
               )}
             </div>
-            <div className="flex gap-3">
+            <div className="flex flex-col sm:flex-row gap-3">
               <Textarea
                 placeholder="Ask questions like: 'How can I improve my resume?', 'What skills should I learn?'..."
                 value={query}
@@ -88,13 +87,12 @@ export default function CareerCoachPage() {
                   }
                 }}
               />
-              <Button onClick={handleSend} disabled={loading} className="h-auto px-6">
+              <Button onClick={handleSend} disabled={loading} className="h-11 sm:h-auto px-6 w-full sm:w-auto shrink-0">
                 {loading ? "..." : <Send className="w-4 h-4" />}
               </Button>
             </div>
           </CardContent>
         </Card>
-      </div>
     </div>
   );
 }

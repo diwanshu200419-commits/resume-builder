@@ -118,7 +118,7 @@ export function Sidebar({ profile }: { profile: Profile }) {
           activePrefixes: ["/analyze", "/results"],
         },
         {
-          href: "/dashboard#analyses",
+          href: "/dashboard#history",
           label: "My Analyses",
           icon: BarChart3,
           activePrefixes: ["/results"],

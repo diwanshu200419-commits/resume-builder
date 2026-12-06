@@ -2,7 +2,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { BarChart3, TrendingUp, Clock } from "lucide-react";
 import type { Analysis, Profile } from "@/types";
 import { formatRelativeDate } from "@/lib/utils";
-import { getRemainingAnalyses } from "@/lib/plans";
+import { getEffectivePlan, getRemainingAnalyses } from "@/lib/plans";
 
 interface StatsBarProps {
   profile: Profile;
@@ -30,7 +30,7 @@ export function StatsBar({ profile, analyses }: StatsBarProps) {
     {
       label: "Analyses used",
       value:
-        profile.plan === "free"
+        getEffectivePlan(profile) === "free"
           ? `${profile.analyses_used}/2`
           : "Unlimited",
       icon: BarChart3,

@@ -720,7 +720,7 @@ export default function AdminPage() {
               </CardHeader>
               <CardContent>
                 <div className="text-3xl font-extrabold">{overview.totalUsers || 0}</div>
-                <div className="flex items-center gap-2 text-[11px] text-text-muted mt-2 font-mono">
+                <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-text-muted mt-2 font-mono">
                   <span>Free: {overview.planCounts?.free || 0}</span> ·
                   <span>Pro: {overview.planCounts?.pro || 0}</span> ·
                   <span>Prem: {overview.planCounts?.premium || 0}</span>

@@ -89,15 +89,15 @@ export default function GitHubSyncPage() {
 
       {/* GitHub Account Header Card */}
       <Card className="border-border bg-surface shadow-lg p-5">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-4">
-            <div className="w-12 h-12 rounded-2xl bg-slate-900 text-white flex items-center justify-center font-bold text-xl shadow-md">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="flex items-center gap-4 min-w-0">
+            <div className="w-12 h-12 rounded-2xl bg-slate-900 text-white flex items-center justify-center font-bold text-xl shadow-md shrink-0">
               <Github className="w-6 h-6" />
             </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <h3 className="font-bold text-text-primary text-base">@diwanshu200419-commits</h3>
-                <Badge variant="outline" className="border-emerald-500 text-emerald-500 text-[10px]">
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-2">
+                <h3 className="font-bold text-text-primary text-base truncate">@diwanshu200419-commits</h3>
+                <Badge variant="outline" className="border-emerald-500 text-emerald-500 text-[10px] shrink-0">
                   ✓ Connected via OAuth
                 </Badge>
               </div>
@@ -105,7 +105,7 @@ export default function GitHubSyncPage() {
             </div>
           </div>
 
-          <div className="text-right text-xs text-text-muted space-y-1">
+          <div className="text-left sm:text-right text-xs text-text-muted space-y-1 shrink-0">
             <p className="font-semibold text-text-primary">Contribution Heatmap</p>
             <p className="text-emerald-500 font-bold">1,248 commits past 12 months</p>
           </div>

@@ -198,7 +198,7 @@ export default function InterviewPrepLobbyPage() {
   };
 
   return (
-    <div className="max-w-6xl mx-auto space-y-8 p-4 sm:p-6 lg:p-8">
+    <div className="max-w-6xl mx-auto space-y-8">
       {/* Top Tab Bar (Lobby / History Switcher) */}
       {!isSessionActive && (
         <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3 flex-wrap gap-2">
@@ -275,7 +275,7 @@ export default function InterviewPrepLobbyPage() {
       {/* Active Studio View */}
       {isSessionActive ? (
         <div className="space-y-6">
-          <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-4">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 dark:border-slate-800 pb-4">
             <div>
               <Badge variant="outline" className="text-emerald-600 dark:text-emerald-400 border-emerald-500/30 text-xs">
                 Live Voice Interview Studio
@@ -326,7 +326,7 @@ export default function InterviewPrepLobbyPage() {
       ) : practiceMode === "mcq" && FEATURE_FLAGS.ENABLE_MCQ_MODE ? (
         /* MCQ Practice Studio View */
         <div className="space-y-6">
-          <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-4">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 dark:border-slate-800 pb-4">
             <div>
               <Badge variant="outline" className="text-purple-600 dark:text-purple-400 border-purple-500/30 text-xs">
                 MCQ Conceptual &amp; Situational Practice

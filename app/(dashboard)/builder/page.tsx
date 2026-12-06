@@ -235,7 +235,7 @@ export default function ResumeBuilderPage() {
       {/* Page Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 print:hidden">
         <div>
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-2 sm:gap-3">
             <h1 className="text-2xl sm:text-3xl font-bold text-text-primary flex items-center gap-2">
               <Layout className="w-7 h-7 text-accent" />
               AI Resume Builder
@@ -678,7 +678,7 @@ export default function ResumeBuilderPage() {
                   </h3>
                   {resumeData.experiences.map((exp, i) => (
                     <div key={exp.id || i} className="space-y-1">
-                      <div className="flex justify-between text-xs font-bold text-gray-900">
+                      <div className="flex flex-wrap items-baseline justify-between gap-1 text-xs font-bold text-gray-900">
                         <span>
                           {exp.role || "Role"} — {exp.company || "Company"}
                         </span>
@@ -699,7 +699,7 @@ export default function ResumeBuilderPage() {
                     Education
                   </h3>
                   {resumeData.educations.map((edu, i) => (
-                    <div key={edu.id || i} className="flex justify-between text-xs font-bold text-gray-900">
+                    <div key={edu.id || i} className="flex flex-wrap items-baseline justify-between gap-1 text-xs font-bold text-gray-900">
                       <span>
                         {edu.degree || "Degree"} — {edu.school || "School"}
                       </span>

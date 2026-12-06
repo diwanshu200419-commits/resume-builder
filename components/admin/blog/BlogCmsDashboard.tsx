@@ -439,8 +439,8 @@ export function BlogCmsDashboard() {
 
           <div className="lg:col-span-2 space-y-3">
             {categories.map((cat) => (
-              <div key={cat.id} className="p-4 rounded-xl bg-surface border border-border flex items-center justify-between gap-4">
-                <div>
+              <div key={cat.id} className="p-4 rounded-xl bg-surface border border-border flex items-start sm:items-center justify-between gap-4 min-w-0">
+                <div className="min-w-0">
                   <p className="font-bold text-sm text-text-primary">
                     {cat.name} <span className="font-mono text-xs text-text-muted">/{cat.slug}</span>
                   </p>
@@ -470,8 +470,8 @@ export function BlogCmsDashboard() {
 
           <div className="lg:col-span-2 space-y-3">
             {authors.map((a) => (
-              <div key={a.id} className="p-4 rounded-xl bg-surface border border-border flex items-center justify-between gap-4">
-                <div>
+              <div key={a.id} className="p-4 rounded-xl bg-surface border border-border flex items-start sm:items-center justify-between gap-4 min-w-0">
+                <div className="min-w-0">
                   <p className="font-bold text-sm text-text-primary">
                     {a.name} <span className="text-xs text-indigo-400 font-normal">· {a.role_title}</span>
                   </p>
