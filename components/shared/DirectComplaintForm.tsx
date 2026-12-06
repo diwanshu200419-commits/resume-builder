@@ -154,7 +154,7 @@ export function DirectComplaintForm() {
           Category
         </label>
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2">
-          {CATEGORIES.map((cat) => {
+          {CATEGORIES.map((cat, idx) => {
             const Icon = cat.icon;
             const active = category === cat.id;
             return (
@@ -162,7 +162,9 @@ export function DirectComplaintForm() {
                 key={cat.id}
                 type="button"
                 onClick={() => setCategory(cat.id)}
-                className={`flex items-center gap-1.5 px-2.5 py-2 rounded-lg border text-xs font-medium transition-all ${
+                className={`flex items-center gap-1.5 px-2.5 py-2 rounded-lg border text-xs font-medium transition-all min-w-0 ${
+                  idx === CATEGORIES.length - 1 ? 'col-span-2 sm:col-span-1' : ''
+                } ${
                   active
                     ? 'bg-accent/15 border-accent text-accent font-semibold'
                     : 'bg-surface-elevated border-border text-text-secondary hover:text-text-primary'
@@ -236,13 +238,13 @@ export function DirectComplaintForm() {
       </div>
 
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2 border-t border-border">
-        <span className="text-xs text-text-muted">
+        <span className="text-xs text-text-muted break-words">
           {isAuthenticated ? `Signed in as ${email}` : 'Delivered directly to Admin Console & diwanshu200419@gmail.com'}
         </span>
         <Button
           type="submit"
           disabled={loading || message.trim().length < 5}
-          className="bg-accent hover:bg-accent-hover text-white text-xs font-bold gap-1.5 w-full sm:w-auto"
+          className="bg-accent hover:bg-accent-hover text-white text-xs font-bold gap-1.5 w-full sm:w-auto shrink-0"
         >
           {loading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Send className="w-3.5 h-3.5" />}
           <span>Send Direct Message</span>

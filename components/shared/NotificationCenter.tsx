@@ -155,8 +155,28 @@ export function NotificationCenter() {
     }
   };
 
+  const containerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleOutside = (e: MouseEvent) => {
+      if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
+        setIsOpen(false);
+      }
+    };
+    const handleEscape = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setIsOpen(false);
+    };
+    document.addEventListener("mousedown", handleOutside);
+    document.addEventListener("keydown", handleEscape);
+    return () => {
+      document.removeEventListener("mousedown", handleOutside);
+      document.removeEventListener("keydown", handleEscape);
+    };
+  }, [isOpen]);
+
   return (
-    <div className="relative">
+    <div ref={containerRef} className="relative">
       <button
         type="button"
         onClick={() => setIsOpen((open) => !open)}
@@ -176,9 +196,7 @@ export function NotificationCenter() {
       </button>
 
       {isOpen && (
-        <>
-          <div className="fixed inset-0 z-40" onClick={() => setIsOpen(false)} />
-          <div className="absolute right-0 mt-2 w-[calc(100vw-2rem)] sm:w-96 max-w-sm rounded-2xl border border-border bg-surface shadow-2xl z-50 p-3.5 sm:p-4 space-y-3 animate-in fade-in zoom-in-95">
+        <div className="absolute -right-12 sm:right-0 mt-2 w-[min(calc(100vw-1.5rem),24rem)] rounded-2xl border border-border bg-surface shadow-2xl z-50 p-3.5 sm:p-4 space-y-3 animate-in fade-in zoom-in-95">
             <div className="flex items-center justify-between border-b border-border pb-2.5">
               <div className="flex items-center gap-2">
                 <Bell className="w-4 h-4 text-accent" />
@@ -291,7 +309,6 @@ export function NotificationCenter() {
               </Link>
             </div>
           </div>
-        </>
       )}
     </div>
   );

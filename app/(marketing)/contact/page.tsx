@@ -73,8 +73,14 @@ export default function ContactPage() {
                 <li className="flex items-center gap-2">
                   <Clock className="w-3.5 h-3.5 text-accent shrink-0" /> Monday – Saturday, 10:00 AM – 7:00 PM IST
                 </li>
-                <li className="flex items-center gap-2">
-                  <Globe2 className="w-3.5 h-3.5 text-accent shrink-0" /> Website: https://www.vayloai.online
+                <li className="flex items-start gap-2">
+                  <Globe2 className="w-3.5 h-3.5 text-accent shrink-0 mt-0.5" />
+                  <span className="break-all">
+                    Website:{" "}
+                    <Link href="/" className="text-accent hover:underline font-medium">
+                      https://www.vayloai.online
+                    </Link>
+                  </span>
                 </li>
               </ul>
             </div>

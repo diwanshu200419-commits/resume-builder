@@ -43,9 +43,10 @@ export function TopBar({ profile, pageTitle }: TopBarProps) {
   };
 
   return (
-    <header
-      className="sticky top-0 z-30 w-full h-14 bg-surface/80 backdrop-blur border-b border-border flex items-center justify-between px-4 sm:px-6 lg:px-8"
-    >
+    <>
+      <header
+        className="sticky top-0 z-30 w-full h-14 bg-surface/80 backdrop-blur border-b border-border flex items-center justify-between px-4 sm:px-6 lg:px-8"
+      >
       <div className="flex items-center min-w-0 flex-1 pl-12 lg:pl-0 gap-2">
         {pageTitle ? (
           <h1 className="text-base sm:text-lg font-bold text-text-primary truncate leading-tight">
@@ -191,6 +192,7 @@ export function TopBar({ profile, pageTitle }: TopBarProps) {
           </DropdownMenu.Portal>
         </DropdownMenu.Root>
       </div>
+    </header>
 
       <FeedbackModal
         isOpen={feedbackOpen}
@@ -199,6 +201,6 @@ export function TopBar({ profile, pageTitle }: TopBarProps) {
         userName={profile.full_name}
         isAuthenticated={true}
       />
-    </header>
+    </>
   );
 }

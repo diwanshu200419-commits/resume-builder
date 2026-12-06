@@ -1,6 +1,8 @@
 ﻿'use client';
 
 import React, { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
+import Link from 'next/link';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -44,6 +46,11 @@ export function FeedbackModal({
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState(false);
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   useEffect(() => {
     if (isOpen) {
@@ -53,7 +60,16 @@ export function FeedbackModal({
     }
   }, [isOpen, userName, userEmail]);
 
-  if (!isOpen) return null;
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [isOpen, onClose]);
+
+  if (!isOpen || !mounted) return null;
 
   // Feature Flag: Check if modal is globally enabled
   if (process.env.NEXT_PUBLIC_ENABLE_FEEDBACK_MODAL === 'false') {
@@ -105,13 +121,18 @@ export function FeedbackModal({
     { id: 'complaint', label: 'Issue / Complaint', icon: HelpCircle, color: 'text-rose-400' },
   ];
 
-  return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-sm animate-in fade-in">
+  const modalContent = (
+    <div
+      className="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-sm animate-in fade-in"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+    >
       <Card className="w-full max-w-lg max-h-[90dvh] overflow-y-auto border-accent/40 bg-surface shadow-2xl animate-in zoom-in-95">
-        <CardHeader className="pb-3 border-b border-border/60 flex flex-row items-center justify-between">
-          <div className="space-y-0.5">
+        <CardHeader className="pb-3 border-b border-border/60 flex flex-row items-start justify-between gap-2">
+          <div className="space-y-0.5 min-w-0">
             <CardTitle className="text-base font-bold flex items-center gap-2 text-text-primary">
-              <MessageSquare className="w-4 h-4 text-accent" />
+              <MessageSquare className="w-4 h-4 text-accent shrink-0" />
               <span>{isAuthenticated ? 'Send Feedback to Founders' : 'Contact Us & Send Feedback'}</span>
             </CardTitle>
             <CardDescription className="text-xs text-text-muted">
@@ -124,7 +145,7 @@ export function FeedbackModal({
             variant="ghost"
             size="sm"
             onClick={onClose}
-            className="p-1.5 h-auto text-text-muted hover:text-text-primary rounded-lg"
+            className="p-1.5 h-auto shrink-0 text-text-muted hover:text-text-primary rounded-lg"
             aria-label="Close feedback modal"
           >
             <X className="w-4 h-4" />
@@ -171,7 +192,7 @@ export function FeedbackModal({
                   Select Category
                 </label>
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-1.5">
-                  {categories.map((cat) => {
+                  {categories.map((cat, idx) => {
                     const Icon = cat.icon;
                     const isSelected = category === cat.id;
                     return (
@@ -179,13 +200,15 @@ export function FeedbackModal({
                         key={cat.id}
                         type="button"
                         onClick={() => setCategory(cat.id as any)}
-                        className={`flex items-center gap-1.5 p-2 rounded-lg text-xs font-medium border transition-all text-left ${
+                        className={`flex items-center gap-1.5 p-2 rounded-lg text-xs font-medium border transition-all text-left min-w-0 ${
+                          idx === categories.length - 1 ? 'col-span-2 sm:col-span-1' : ''
+                        } ${
                           isSelected
                             ? 'bg-accent/15 border-accent text-accent font-semibold shadow-sm'
                             : 'bg-surface-elevated border-border/80 text-text-secondary hover:border-text-muted hover:text-text-primary'
                         }`}
                       >
-                        <Icon className={`w-3.5 h-3.5 ${isSelected ? 'text-accent' : cat.color}`} />
+                        <Icon className={`w-3.5 h-3.5 shrink-0 ${isSelected ? 'text-accent' : cat.color}`} />
                         <span className="truncate">{cat.label}</span>
                       </button>
                     );
@@ -260,19 +283,25 @@ export function FeedbackModal({
               </div>
 
               {/* Actions */}
-              <div className="flex flex-col-reverse sm:flex-row sm:items-center justify-between gap-2.5 pt-2 border-t border-border">
-                <span className="text-[11px] text-text-muted break-all">
-                  {isAuthenticated
-                    ? `Sending as: ${userEmail || userName}`
-                    : 'Direct to Admin · diwanshu200419@gmail.com'}
-                </span>
-                <div className="flex items-center justify-end gap-2">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pt-2 border-t border-border">
+                <div className="text-[11px] text-text-muted break-words">
+                  <span>
+                    {isAuthenticated
+                      ? `Sending as: ${userEmail || userName}`
+                      : 'Direct to Admin · diwanshu200419@gmail.com'}
+                  </span>
+                  <span className="mx-1.5">·</span>
+                  <Link href="/contact" onClick={onClose} className="text-accent hover:underline font-medium">
+                    Full Contact Page
+                  </Link>
+                </div>
+                <div className="flex items-center justify-end gap-2 shrink-0">
                   <Button
                     type="button"
                     variant="outline"
                     size="sm"
                     onClick={onClose}
-                    className="text-xs border-border h-8"
+                    className="text-xs border-border h-9 flex-1 sm:flex-none"
                   >
                     Cancel
                   </Button>
@@ -280,7 +309,7 @@ export function FeedbackModal({
                     type="submit"
                     size="sm"
                     disabled={loading || !message.trim()}
-                    className="bg-accent hover:bg-accent-hover text-white text-xs font-bold h-8 gap-1.5"
+                    className="bg-accent hover:bg-accent-hover text-white text-xs font-bold h-9 gap-1.5 flex-1 sm:flex-none"
                   >
                     {loading ? (
                       <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -297,4 +326,6 @@ export function FeedbackModal({
       </Card>
     </div>
   );
+
+  return createPortal(modalContent, document.body);
 }
