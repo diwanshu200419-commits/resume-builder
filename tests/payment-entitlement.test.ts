@@ -1,4 +1,5 @@
 import { PLAN_CONFIG, getEffectivePlan, canAnalyze, canAutoFix, canAccessSTARVoice, canAccessBrandingStudio, canDeployPortfolio } from "../lib/plans";
+import { getDailyLimitForPlan } from "../lib/rate-limit";
 
 export async function runPaymentEntitlementTests() {
   console.log("-----------------------------------------");
@@ -58,6 +59,27 @@ export async function runPaymentEntitlementTests() {
     throw new Error("Expired subscription erroneously granted paid Auto-Fix access!");
   }
   console.log("✓ [PASS] 6. Subscription Expiry Revocation Test (Past expires_at automatically reverts to Free)");
+
+  // Test 7: Cancelled / Canceled Status Spelling & Pack Fair-Use Distribution Tiers
+  const canceledProfile: any = {
+    id: "user_canceled",
+    plan: "pro",
+    subscription_status: "canceled",
+    expires_at: null,
+  };
+  if (getEffectivePlan(canceledProfile) !== "free") {
+    throw new Error("Canceled status (single-l) failed to revoke entitlement!");
+  }
+  const limits = {
+    free: getDailyLimitForPlan("free"),
+    pro: getDailyLimitForPlan("pro"),
+    premium: getDailyLimitForPlan("premium"),
+    career_pack: getDailyLimitForPlan("career_pack"),
+  };
+  if (!(limits.free < limits.pro && limits.pro < limits.premium && limits.premium < limits.career_pack)) {
+    throw new Error(`Invalid fair-use tier distribution: ${JSON.stringify(limits)}`);
+  }
+  console.log(`✓ [PASS] 7. Pack Fair-Use Tier Distribution Verified (Free:${limits.free} < Pro:${limits.pro} < Prem:${limits.premium} < Career:${limits.career_pack})`);
 }
 
 if (process.argv[1]?.includes("payment-entitlement.test.ts")) {

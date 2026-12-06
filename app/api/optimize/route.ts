@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getProfile } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
-import { canAccessCoverLetter, canAccessBrandingStudio, canAutoFix } from "@/lib/plans";
+import { canAccessCoverLetter, canAccessBrandingStudio, canAutoFix, getEffectivePlan } from "@/lib/plans";
+import { checkDailyRateLimit } from "@/lib/rate-limit";
 import {
   generateCoverLetter,
   generateInterviewPrep,
@@ -22,7 +23,8 @@ export async function POST(request: NextRequest) {
     const { analysisId, type, text } = body;
     requestType = type || "unknown";
 
-    const planAtTime = profile?.plan || (profile ? "free" : "unauthenticated");
+    const effectivePlan = getEffectivePlan(profile);
+    const planAtTime = profile ? effectivePlan : "unauthenticated";
 
     // type=improve — AI Bullet Rewriter — Pro+ (canAutoFix)
     if (type === "improve" && text) {
@@ -41,6 +43,10 @@ export async function POST(request: NextRequest) {
           { error: "Auto-Fix Bullet Rewriter requires a Pro or higher plan." },
           { status: httpStatus }
         );
+      }
+      const improveRateCheck = await checkDailyRateLimit(profile.id, effectivePlan);
+      if (!improveRateCheck.success) {
+        return NextResponse.json({ error: improveRateCheck.message }, { status: 429 });
       }
       try {
         const optimizedText = await optimizeBulletPoints(text);
@@ -93,6 +99,11 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    const rateCheck = await checkDailyRateLimit(profile.id, effectivePlan);
+    if (!rateCheck.success) {
+      return NextResponse.json({ error: rateCheck.message }, { status: 429 });
+    }
+
     // type=cover-letter — Plan Gated: Pro+
     if (type === "cover-letter" && !canAccessCoverLetter(profile)) {
       await logAIUsage({
@@ -137,8 +148,7 @@ export async function POST(request: NextRequest) {
 
     // type=interview — Plan Gated: Premium+
     if (type === "interview") {
-      const plan = (profile.plan || "free").toLowerCase();
-      const isPremiumPlus = plan === "premium" || plan === "career_pack";
+      const isPremiumPlus = effectivePlan === "premium" || effectivePlan === "career_pack";
       if (!isPremiumPlus) {
         await logAIUsage({
           userId: profile.id,

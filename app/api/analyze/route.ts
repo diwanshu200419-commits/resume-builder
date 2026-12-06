@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getProfile } from "@/lib/auth";
 import { createClient, createServiceClient } from "@/lib/supabase/server";
 import { analyzeATS, optimizeResume } from "@/lib/gemini";
-import { canAnalyze } from "@/lib/plans";
+import { canAnalyze, getEffectivePlan } from "@/lib/plans";
 import { analyzeSchema } from "@/lib/validations";
 import { withRateLimit } from "@/lib/rate-limit";
 import { detectDomainFromJD } from "@/lib/domain-intelligence";
@@ -72,7 +72,7 @@ export async function POST(request: NextRequest) {
   return withRateLimit(request, async () => {
     try {
       profile = await getProfile();
-      const planAtTime = profile?.plan || (profile ? "free" : "unauthenticated");
+      const planAtTime = profile ? getEffectivePlan(profile) : "unauthenticated";
 
       if (!profile) {
         await logAIUsage({

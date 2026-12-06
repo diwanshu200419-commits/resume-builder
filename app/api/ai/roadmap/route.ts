@@ -48,7 +48,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const rateCheck = await checkDailyRateLimit(profile.id);
+    const rateCheck = await checkDailyRateLimit(profile.id, effectivePlan);
     if (!rateCheck.success) {
       await logAIUsage({
         userId: profile.id,

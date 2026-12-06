@@ -15,8 +15,11 @@ export async function POST(request: NextRequest) {
 
     const formData = await request.formData();
     const utr = String(formData.get("utr") || "").trim().replace(/\s+/g, "");
-    const rawPlan = String(formData.get("plan") || "pro").toLowerCase();
-    const plan = rawPlan === "career-pack" || rawPlan === "career_pack" ? "career_pack" : rawPlan;
+    const rawPlan = String(formData.get("plan") || "pro").toLowerCase().trim().replace("-", "_");
+    const plan = rawPlan === "career" ? "career_pack" : rawPlan;
+    if (!["pro", "premium", "career_pack"].includes(plan)) {
+      return NextResponse.json({ error: "Invalid subscription plan requested" }, { status: 400 });
+    }
     const customerName = String(formData.get("customerName") || profile.full_name || "Candidate").trim();
     const customerEmail = String(formData.get("customerEmail") || profile.email || "candidate@vayloai.online").trim();
     const customerPhone = String(formData.get("customerPhone") || "").trim();

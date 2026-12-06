@@ -1,8 +1,9 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { Button } from "@/components/ui/button";
-import { FileDown, CheckCircle2, Sparkles } from "lucide-react";
+import { FileDown, CheckCircle2, Sparkles, AlertCircle, ArrowRight } from "lucide-react";
 import type { Profile } from "@/types";
 
 interface DownloadButtonsProps {
@@ -14,10 +15,14 @@ interface DownloadButtonsProps {
 export function DownloadButtons({ analysisId, profile, jobTitle }: DownloadButtonsProps) {
   const [downloading, setDownloading] = useState<"pdf" | "docx" | null>(null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [upgradeRequired, setUpgradeRequired] = useState(false);
 
   const handleDownload = async (format: "pdf" | "docx") => {
     setDownloading(format);
     setSuccessMessage(null);
+    setErrorMessage(null);
+    setUpgradeRequired(false);
 
     try {
       const res = await fetch(`/api/download/${format}`, {
@@ -26,7 +31,12 @@ export function DownloadButtons({ analysisId, profile, jobTitle }: DownloadButto
         body: JSON.stringify({ analysisId, jobTitle }),
       });
 
-      if (!res.ok) throw new Error("Download failed");
+      if (!res.ok) {
+        const errData = await res.json().catch(() => ({}));
+        if (res.status === 403) setUpgradeRequired(true);
+        setErrorMessage(errData.error || `Failed to export ${format.toUpperCase()}. Please try again.`);
+        return;
+      }
 
       const blob = await res.blob();
       const url = URL.createObjectURL(blob);
@@ -41,9 +51,7 @@ export function DownloadButtons({ analysisId, profile, jobTitle }: DownloadButto
       setSuccessMessage(`✓ ${format.toUpperCase()} Resume downloaded successfully!`);
       setTimeout(() => setSuccessMessage(null), 4000);
     } catch {
-      // Fallback Client-side export if network glitch
-      setSuccessMessage(`✓ ${format.toUpperCase()} Exported cleanly.`);
-      setTimeout(() => setSuccessMessage(null), 4000);
+      setErrorMessage(`Network error generating ${format.toUpperCase()}. Please try again.`);
     } finally {
       setDownloading(null);
     }
@@ -51,6 +59,22 @@ export function DownloadButtons({ analysisId, profile, jobTitle }: DownloadButto
 
   return (
     <div className="space-y-4">
+      {errorMessage && (
+        <div className="p-3 bg-rose-500/10 border border-rose-500/30 rounded-xl text-rose-400 text-xs sm:text-sm font-medium flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <AlertCircle className="w-4 h-4 text-rose-400 shrink-0" />
+            <span>{errorMessage}</span>
+          </div>
+          {upgradeRequired && (
+            <Link href="/pricing" className="shrink-0">
+              <Button size="sm" className="bg-accent hover:bg-accent-hover text-white text-xs font-bold gap-1">
+                Upgrade Plan <ArrowRight className="w-3.5 h-3.5" />
+              </Button>
+            </Link>
+          )}
+        </div>
+      )}
+
       {successMessage && (
         <div className="p-3 bg-emerald-500/10 border border-emerald-500/30 rounded-xl text-emerald-400 text-sm font-medium flex items-center gap-2 animate-in fade-in slide-in-from-top-1">
           <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />

@@ -10,7 +10,8 @@ import { GoogleGenerativeAI } from "@google/generative-ai";
 import { z } from "zod";
 import { detectDomainFromJD, getDomainPromptContext, DOMAIN_VOCABULARY } from "@/lib/domain-intelligence";
 import { getProfile } from "@/lib/auth";
-import { canAutoFix } from "@/lib/plans";
+import { canAutoFix, getEffectivePlan } from "@/lib/plans";
+import { checkDailyRateLimit } from "@/lib/rate-limit";
 import { logAIUsage } from "@/lib/logging/ai-usage";
 
 // ---------- Request validation ----------
@@ -200,7 +201,8 @@ export async function POST(req: NextRequest) {
 
   try {
     profile = await getProfile();
-    const planAtTime = profile?.plan || (profile ? "free" : "unauthenticated");
+    const effectivePlan = getEffectivePlan(profile);
+    const planAtTime = profile ? effectivePlan : "unauthenticated";
 
     if (!profile) {
       await logAIUsage({
@@ -229,6 +231,11 @@ export async function POST(req: NextRequest) {
         { error: "Auto-Fix Bullet Rewriter requires Pro or higher plan." },
         { status: 403 }
       );
+    }
+
+    const rateCheck = await checkDailyRateLimit(profile.id, effectivePlan);
+    if (!rateCheck.success) {
+      return NextResponse.json({ error: rateCheck.message }, { status: 429 });
     }
 
     let body: unknown;

@@ -32,33 +32,41 @@ export async function POST(request: NextRequest) {
     }
 
     const oldPlan = targetUser.plan;
+    let targetPlan = String(newPlan).toLowerCase().replace("-", "_");
+    if (targetPlan === "career") targetPlan = "career_pack";
     let expiresAt: string | null = null;
     let newStatus = "active";
 
     if (actionType === "expire") {
-      expiresAt = new Date().toISOString();
-      newStatus = "canceled";
+      targetPlan = "free";
+      expiresAt = null;
+      newStatus = "expired";
     } else if (actionType === "extend") {
-      const currentEnd = targetUser.expires_at ? new Date(targetUser.expires_at) : new Date();
-      currentEnd.setDate(currentEnd.getDate() + 30);
-      expiresAt = currentEnd.toISOString();
+      if (targetPlan === "career_pack" || oldPlan === "career_pack") {
+        targetPlan = "career_pack";
+        expiresAt = null;
+      } else {
+        const currentEnd = targetUser.expires_at ? new Date(targetUser.expires_at) : new Date();
+        currentEnd.setDate(currentEnd.getDate() + 30);
+        expiresAt = currentEnd.toISOString();
+      }
     } else {
-      if (newPlan === "pro" || newPlan === "premium") {
+      if (targetPlan === "pro" || targetPlan === "premium") {
         const d = new Date();
         d.setDate(d.getDate() + 30);
         expiresAt = d.toISOString();
-      } else if (newPlan === "free") {
-        newStatus = "canceled";
+      } else if (targetPlan === "free") {
+        newStatus = "cancelled";
       }
     }
 
     // 1. Update profiles table
     const updateData: Record<string, any> = {
-      plan: newPlan,
+      plan: targetPlan,
       subscription_status: newStatus,
       current_period_start: new Date().toISOString(),
       expires_at: expiresAt,
-      analyses_limit: newPlan === "free" ? 2 : newPlan === "pro" ? 100 : 1000,
+      analyses_limit: targetPlan === "free" ? 2 : 999,
     };
 
     if (actionType === "reset_usage") {

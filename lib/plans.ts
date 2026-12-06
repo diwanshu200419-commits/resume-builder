@@ -56,7 +56,7 @@ export const PLAN_CONFIG: Record<PlanType, PlanConfig> = {
       "LinkedIn Profile Optimizer",
       "Cover Letter Generator",
       "No Watermark on PDF/DOCX",
-      "AI Career Coach (unlimited)",
+      "AI Career Roadmap Planner",
     ],
     limits: {
       ats_scan: 999,
@@ -156,7 +156,11 @@ export function getEffectivePlan(profile: Profile | null): PlanType {
     }
   }
 
-  if (profile.subscription_status === "cancelled" && !profile.expires_at) {
+  const subStatus = (profile.subscription_status || "").toLowerCase();
+  if (
+    (subStatus === "cancelled" || subStatus === "canceled" || subStatus === "expired") &&
+    !profile.expires_at
+  ) {
     return "free";
   }
 

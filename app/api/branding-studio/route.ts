@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getProfile } from "@/lib/auth";
-import { canAccessBrandingStudio } from "@/lib/plans";
+import { canAccessBrandingStudio, getEffectivePlan } from "@/lib/plans";
+import { checkDailyRateLimit } from "@/lib/rate-limit";
 import { createServiceClient } from "@/lib/supabase/server";
 import { GoogleGenerativeAI } from "@google/generative-ai";
 import { buildLinkedinSystemInstruction, buildLinkedinUserPrompt } from "@/lib/ai/linkedin/prompts";
@@ -21,7 +22,8 @@ export async function POST(req: NextRequest) {
   try {
     // 1. Auth & Server-Side Plan Gating
     profile = await getProfile();
-    const planAtTime = profile?.plan || (profile ? "free" : "unauthenticated");
+    const effectivePlan = getEffectivePlan(profile);
+    const planAtTime = profile ? effectivePlan : "unauthenticated";
 
     if (!profile) {
       await logAIUsage({
@@ -54,6 +56,11 @@ export async function POST(req: NextRequest) {
         },
         { status: 403 }
       );
+    }
+
+    const rateCheck = await checkDailyRateLimit(profile.id, effectivePlan);
+    if (!rateCheck.success) {
+      return NextResponse.json({ error: rateCheck.message }, { status: 429 });
     }
 
     const body = await req.json().catch(() => ({}));

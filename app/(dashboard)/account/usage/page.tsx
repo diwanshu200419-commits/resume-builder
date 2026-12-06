@@ -78,6 +78,57 @@ export default async function PlanUsagePage() {
     }
   } catch {}
 
+  try {
+    const todayStartIso = `${todayStr}T00:00:00.000Z`;
+    const { data: logs } = await supabase
+      .from("ai_usage_logs")
+      .select("request_type, feature")
+      .eq("user_id", profile.id)
+      .eq("status", "success")
+      .gte("created_at", todayStartIso);
+
+    if (logs && logs.length > 0) {
+      const requestToFeatureMap: Record<string, string> = {
+        ats_scan: "ats_scan",
+        generate_ats_resume: "ats_scan",
+        improve: "bullet_rewrite",
+        bullet_rewrite: "bullet_rewrite",
+        linkedin: "linkedin_optimizer",
+        linkedin_branding: "linkedin_optimizer",
+        "cover-letter": "cover_letter",
+        cover_letter: "cover_letter",
+        resume_roast: "resume_roast",
+        networking: "networking",
+        translate: "translation",
+        interview_eval: "interview_eval",
+        interview_questions: "interview_eval",
+        interview_followup: "interview_eval",
+        hiring_readiness: "hiring_readiness",
+        recruiter_simulation: "recruiter_simulation",
+        career_roadmap: "career_roadmap",
+        salary_analysis: "salary_analysis",
+        portfolio_generation: "portfolio_generation",
+        career_coach: "career_coach",
+        job_match: "hiring_readiness",
+      };
+
+      const logCounts: Record<string, number> = {};
+      for (const row of logs as Array<{ request_type?: string; feature?: string }>) {
+        const rawKey = row.request_type || row.feature || "";
+        const mappedKey = requestToFeatureMap[rawKey];
+        if (mappedKey) {
+          logCounts[mappedKey] = (logCounts[mappedKey] || 0) + 1;
+        }
+      }
+
+      for (const [key, count] of Object.entries(logCounts)) {
+        if (!dailyUsage[key] || count > dailyUsage[key]) {
+          dailyUsage[key] = count;
+        }
+      }
+    }
+  } catch {}
+
   const analysesLimitText =
     plan === "free" ? `${profile.analyses_used || 0}/2` : "Unlimited";
 

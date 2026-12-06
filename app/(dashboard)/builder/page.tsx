@@ -41,6 +41,7 @@ export default function ResumeBuilderPage() {
   const [activeTab, setActiveTab] = useState<"edit" | "preview">("edit");
   const [aiLoadingIdx, setAiLoadingIdx] = useState<number | null>(null);
   const [isExporting, setIsExporting] = useState(false);
+  const [builderNotice, setBuilderNotice] = useState<{ message: string; upgrade?: boolean } | null>(null);
 
   const supabase = createClient();
   const isInitialMount = useRef(true);
@@ -169,6 +170,7 @@ export default function ResumeBuilderPage() {
 
   const handleAIImproveBullet = async (idx: number) => {
     setAiLoadingIdx(idx);
+    setBuilderNotice(null);
     try {
       const res = await fetch("/api/optimize", {
         method: "POST",
@@ -178,12 +180,19 @@ export default function ResumeBuilderPage() {
           type: "improve",
         }),
       });
-      const data = await res.json();
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setBuilderNotice({
+          message: data.error || "AI Bullet Rewriter requires a Pro or higher subscription.",
+          upgrade: res.status === 403,
+        });
+        return;
+      }
       if (data.optimizedText) {
         updateExperience(idx, "bullets", data.optimizedText);
       }
     } catch {
-      // Retain original on error
+      setBuilderNotice({ message: "Unable to connect to AI bullet optimizer right now." });
     } finally {
       setAiLoadingIdx(null);
     }
@@ -332,6 +341,28 @@ export default function ResumeBuilderPage() {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-8 items-start">
+        {builderNotice && (
+          <div className="lg:col-span-2 p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-300 text-xs sm:text-sm flex flex-col sm:flex-row sm:items-center justify-between gap-2 print:hidden">
+            <span>{builderNotice.message}</span>
+            <div className="flex items-center gap-2 shrink-0">
+              {builderNotice.upgrade && (
+                <Link href="/pricing">
+                  <Button size="sm" className="bg-accent hover:bg-accent-hover text-white text-xs font-bold h-8">
+                    Upgrade Plan
+                  </Button>
+                </Link>
+              )}
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => setBuilderNotice(null)}
+                className="text-xs h-8 text-text-muted hover:text-text-primary"
+              >
+                Dismiss
+              </Button>
+            </div>
+          </div>
+        )}
         {/* Editor Form Panel */}
         <div
           className={`space-y-6 print:hidden ${

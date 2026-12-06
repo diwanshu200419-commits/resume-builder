@@ -35,7 +35,7 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const rateCheck = await checkDailyRateLimit(profile.id);
+    const rateCheck = await checkDailyRateLimit(profile.id, effectivePlan);
     if (!rateCheck.success) {
       return NextResponse.json({ error: rateCheck.message }, { status: 429 });
     }
