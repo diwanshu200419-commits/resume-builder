@@ -13,14 +13,14 @@ const plans = [
     period: "forever",
     description: "Perfect to try VayloAI",
     features: [
-      { text: "2 resume downloads", included: true },
-      { text: "Basic ATS check", included: true },
+      { text: "2 ATS Resume Scans", included: true },
+      { text: "Basic ATS check & score", included: true },
       { text: "Watermark on PDF export", included: true },
       { text: "Cover letter generator", included: false },
       { text: "LinkedIn optimizer", included: false },
       { text: "Portfolio generator", included: false },
     ],
-    cta: "Start Free – 2 Free Downloads",
+    cta: "Start Free Now",
     href: "/signup",
     popular: false,
   },
@@ -73,9 +73,10 @@ const plans = [
       { text: "Higher AI Fair-Use Limits", included: true },
       { text: "24/7 Priority Support", included: true },
     ],
-    cta: "Get Lifetime Access – All Tools + Roadmap",
+    cta: "Get Lifetime Access",
     href: "/checkout/career-pack",
     popular: false,
+    lifetime: true,
   },
 ];
 
@@ -98,48 +99,59 @@ export function Pricing() {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ delay: i * 0.1 }}
-              className={`relative rounded-xl border p-6 ${
+              className={`relative flex flex-col justify-between h-full rounded-xl border p-6 ${
                 plan.popular
                   ? "border-accent bg-accent/5 shadow-lg shadow-accent/10"
+                  : plan.lifetime
+                  ? "border-amber-500/40 bg-amber-500/5"
                   : "border-border bg-surface"
               }`}
             >
-              {plan.popular && (
-                <Badge className="absolute -top-3 left-1/2 -translate-x-1/2 bg-accent text-white font-bold text-[10px] px-3 py-0.5">
-                  Most popular
-                </Badge>
-              )}
+              <div>
+                {plan.popular && (
+                  <Badge className="absolute -top-3 left-1/2 -translate-x-1/2 bg-accent text-white font-bold text-[10px] px-3 py-0.5 whitespace-nowrap">
+                    Most popular
+                  </Badge>
+                )}
+                {plan.lifetime && (
+                  <Badge className="absolute -top-3 left-1/2 -translate-x-1/2 bg-amber-500 text-slate-950 font-bold text-[10px] px-3 py-0.5 whitespace-nowrap">
+                    Best Lifetime Value
+                  </Badge>
+                )}
 
-              <div className="mb-4">
-                <h3 className="text-lg font-bold text-text-primary">{plan.name}</h3>
-                <p className="text-xs text-text-secondary mt-1">{plan.description}</p>
+                <div className="mb-4">
+                  <h3 className="text-lg font-bold text-text-primary">{plan.name}</h3>
+                  <p className="text-xs text-text-secondary mt-1">{plan.description}</p>
+                </div>
+
+                <div className="mb-6 flex items-baseline gap-1">
+                  <span className="text-3xl font-extrabold text-text-primary">{plan.price}</span>
+                  <span className="text-xs text-text-muted">{plan.period}</span>
+                </div>
+
+                <ul className="space-y-3 text-xs mb-8">
+                  {plan.features.map((feat) => (
+                    <li key={feat.text} className="flex items-start gap-2">
+                      {feat.included ? (
+                        <Check className="w-4 h-4 text-success shrink-0 mt-0.5" />
+                      ) : (
+                        <X className="w-4 h-4 text-text-muted shrink-0 mt-0.5" />
+                      )}
+                      <span className={feat.included ? "text-text-primary" : "text-text-muted"}>
+                        {feat.text}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
               </div>
-
-              <div className="mb-6 flex items-baseline gap-1">
-                <span className="text-3xl font-extrabold text-text-primary">{plan.price}</span>
-                <span className="text-xs text-text-muted">{plan.period}</span>
-              </div>
-
-              <ul className="space-y-3 text-xs mb-8">
-                {plan.features.map((feat) => (
-                  <li key={feat.text} className="flex items-center gap-2">
-                    {feat.included ? (
-                      <Check className="w-4 h-4 text-success shrink-0" />
-                    ) : (
-                      <X className="w-4 h-4 text-text-muted shrink-0" />
-                    )}
-                    <span className={feat.included ? "text-text-primary" : "text-text-muted"}>
-                      {feat.text}
-                    </span>
-                  </li>
-                ))}
-              </ul>
 
               <Button
                 asChild
-                className={`w-full font-bold ${
+                className={`w-full font-bold whitespace-normal h-auto min-h-10 py-2.5 px-4 text-center leading-snug ${
                   plan.popular
-                    ? "bg-accent hover:bg-accent-hover text-white"
+                    ? "bg-accent hover:bg-accent-hover text-white shadow-md"
+                    : plan.lifetime
+                    ? "bg-amber-500 hover:bg-amber-600 text-slate-950 shadow-sm"
                     : "bg-surface-elevated hover:bg-border text-text-primary border border-border"
                 }`}
               >

@@ -315,7 +315,7 @@ export function BlogCmsDashboard() {
 
       {tab === "posts" && (
         <div className="space-y-4">
-          <div className="flex flex-col sm:flex-row gap-3 items-center justify-between">
+          <div className="flex flex-col sm:flex-row gap-3 items-start sm:items-center justify-between">
             <div className="flex flex-wrap gap-1.5">
               {(["all", "published", "scheduled", "draft", "archived"] as const).map((s) => (
                 <button
@@ -349,8 +349,8 @@ export function BlogCmsDashboard() {
             </div>
           </div>
 
-          <div className="overflow-x-auto rounded-2xl border border-border bg-surface">
-            <table className="w-full text-left text-xs">
+          <div className="overflow-x-auto rounded-2xl border border-border bg-surface table-scroll-wrapper">
+            <table className="w-full min-w-[640px] text-left text-xs">
               <thead className="border-b border-border bg-surface-elevated text-text-secondary">
                 <tr>
                   <th className="p-3.5 font-bold">Title &amp; Slug</th>

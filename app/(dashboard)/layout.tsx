@@ -32,7 +32,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
     <div className="flex min-h-dvh bg-background max-w-full overflow-x-hidden">
       <div className="flex w-full min-w-0">
         <Sidebar profile={profile} />
-        <main className="flex-1 w-full max-w-full min-w-0 min-h-dvh pt-14 lg:pt-0 pb-safe">
+        <main className="flex-1 w-full max-w-full min-w-0 min-h-dvh pb-safe">
           <TopBar profile={profile!} />
           {/* pb-float-safe provides global clearance above FloatingAICopilot on every dashboard page */}
           <div className="p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto w-full min-w-0 pb-float-safe">

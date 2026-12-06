@@ -48,7 +48,7 @@ export async function POST(request: NextRequest) {
           latencyMs: Date.now() - startTime,
         });
         return NextResponse.json(
-          { error: "Free tier limit reached. Upgrade to Pro for 30 scans per month." },
+          { error: "Free tier limit reached. Upgrade to Pro for unlimited ATS scans and resumes." },
           { status: 403 }
         );
       }

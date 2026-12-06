@@ -205,8 +205,12 @@ export function PricingClient({ userPlan = "free" }: PricingClientProps) {
                   <Button
                     asChild
                     onClick={() => trackEvent("checkout_started", { plan: p.id, price: p.price })}
-                    className={`w-full text-xs font-bold ${
-                      p.popular ? "bg-accent hover:bg-accent-hover text-white shadow-lg" : "bg-surface-elevated hover:bg-border text-text-primary border border-border"
+                    className={`w-full text-xs font-bold whitespace-normal h-auto min-h-10 py-2.5 px-4 text-center leading-snug ${
+                      p.popular
+                        ? "bg-accent hover:bg-accent-hover text-white shadow-lg"
+                        : p.id === "career-pack"
+                        ? "bg-amber-500 hover:bg-amber-600 text-slate-950 shadow-sm"
+                        : "bg-surface-elevated hover:bg-border text-text-primary border border-border"
                     }`}
                   >
                     <Link href={`/checkout/${p.id}`}>

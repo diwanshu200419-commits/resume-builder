@@ -1,22 +1,66 @@
 import { NextRequest, NextResponse } from "next/server";
-import { createClient } from "@/lib/supabase/server";
+import { getProfile } from "@/lib/auth";
+import { canAccessPremium, getEffectivePlan } from "@/lib/plans";
 import { checkDailyRateLimit } from "@/lib/rate-limit";
+import { logAIUsage } from "@/lib/logging/ai-usage";
 import { GoogleGenerativeAI } from "@google/generative-ai";
 
 const apiKey = process.env.GEMINI_API_KEY || "";
 const genAI = new GoogleGenerativeAI(apiKey);
 
 export async function POST(request: NextRequest) {
-  try {
-    const supabase = await createClient();
-    const { data: { user } } = await supabase.auth.getUser();
+  const startTime = Date.now();
+  let profile: any = null;
 
-    if (!user) {
+  try {
+    profile = await getProfile();
+    const effectivePlan = getEffectivePlan(profile);
+    const planAtTime = profile ? effectivePlan : "unauthenticated";
+
+    if (!profile) {
+      await logAIUsage({
+        userId: null,
+        route: "/api/ai/job-match",
+        requestType: "job_match",
+        planAtTime: "unauthenticated",
+        status: "blocked_auth",
+        httpStatus: 401,
+        latencyMs: Date.now() - startTime,
+      });
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
-    const rateCheck = await checkDailyRateLimit(user.id);
+    if (!canAccessPremium(profile)) {
+      await logAIUsage({
+        userId: profile.id,
+        route: "/api/ai/job-match",
+        requestType: "job_match",
+        planAtTime,
+        status: "blocked_plan",
+        httpStatus: 403,
+        latencyMs: Date.now() - startTime,
+      });
+      return NextResponse.json(
+        {
+          error: "AI Job Matcher requires a Premium or Career Pack subscription.",
+          upgradeUrl: "/pricing",
+          requiredPlan: "premium",
+        },
+        { status: 403 }
+      );
+    }
+
+    const rateCheck = await checkDailyRateLimit(profile.id);
     if (!rateCheck.success) {
+      await logAIUsage({
+        userId: profile.id,
+        route: "/api/ai/job-match",
+        requestType: "job_match",
+        planAtTime,
+        status: "blocked_rate_limit",
+        httpStatus: 429,
+        latencyMs: Date.now() - startTime,
+      });
       return NextResponse.json({ error: rateCheck.message }, { status: 429 });
     }
 
@@ -64,6 +108,17 @@ Return ONLY valid JSON (no markdown fences, no extra text):
       if (match) text = match[0];
       
       const parsedData = JSON.parse(text);
+      await logAIUsage({
+        userId: profile.id,
+        route: "/api/ai/job-match",
+        requestType: "job_match",
+        planAtTime,
+        status: "success",
+        httpStatus: 200,
+        geminiModel: "gemini-2.0-flash",
+        estimatedTokens: 600,
+        latencyMs: Date.now() - startTime,
+      });
       return NextResponse.json({ data: parsedData });
     } catch (aiError) {
       console.warn("AI generation failed for job match, using fallback analysis", aiError);

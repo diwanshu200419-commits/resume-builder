@@ -7,6 +7,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { decideNextTurn, InterviewTurn } from "@/lib/interview/conversation-engine";
 import { getPersona } from "@/lib/interview/voice-personas";
 import { getProfile } from "@/lib/auth";
+import { canAccessSTARVoice, getEffectivePlan } from "@/lib/plans";
+import { checkDailyRateLimit } from "@/lib/rate-limit";
 import { logAIUsage } from "@/lib/logging/ai-usage";
 
 export async function POST(req: NextRequest) {
@@ -15,7 +17,55 @@ export async function POST(req: NextRequest) {
 
   try {
     profile = await getProfile();
-    const planAtTime = profile?.plan || (profile ? "free" : "unauthenticated");
+    const effectivePlan = getEffectivePlan(profile);
+    const planAtTime = profile ? effectivePlan : "unauthenticated";
+
+    if (!profile) {
+      await logAIUsage({
+        userId: null,
+        route: "/api/ai/interview-followup",
+        requestType: "interview_followup",
+        planAtTime: "unauthenticated",
+        status: "blocked_auth",
+        httpStatus: 401,
+        latencyMs: Date.now() - startTime,
+      });
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
+    if (!canAccessSTARVoice(profile)) {
+      await logAIUsage({
+        userId: profile.id,
+        route: "/api/ai/interview-followup",
+        requestType: "interview_followup",
+        planAtTime,
+        status: "blocked_plan",
+        httpStatus: 403,
+        latencyMs: Date.now() - startTime,
+      });
+      return NextResponse.json(
+        {
+          error: "AI Interview Follow-up drills require a Premium or Career Pack subscription.",
+          upgradeUrl: "/pricing",
+          requiredPlan: "premium",
+        },
+        { status: 403 }
+      );
+    }
+
+    const rateCheck = await checkDailyRateLimit(profile.id);
+    if (!rateCheck.success) {
+      await logAIUsage({
+        userId: profile.id,
+        route: "/api/ai/interview-followup",
+        requestType: "interview_followup",
+        planAtTime,
+        status: "blocked_rate_limit",
+        httpStatus: 429,
+        latencyMs: Date.now() - startTime,
+      });
+      return NextResponse.json({ error: rateCheck.message }, { status: 429 });
+    }
 
     const body = await req.json().catch(() => ({}));
     const { currentTurn, remainingQuestions, personaId } = body as {
@@ -60,7 +110,7 @@ export async function POST(req: NextRequest) {
       userId: profile?.id || null,
       route: "/api/ai/interview-followup",
       requestType: "interview_followup",
-      planAtTime: profile?.plan || "unknown",
+      planAtTime: getEffectivePlan(profile),
       status: "error",
       httpStatus: 500,
       errorMessage: error?.message || "Internal error",

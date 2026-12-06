@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getProfile } from "@/lib/auth";
+import { getEffectivePlan } from "@/lib/plans";
 import { getOrGenerateQuestions } from "@/lib/interview/getOrGenerateQuestions";
 import { checkDailyRateLimit } from "@/lib/rate-limit";
 import { logAIUsage } from "@/lib/logging/ai-usage";
@@ -12,7 +13,8 @@ export async function POST(request: NextRequest) {
 
   try {
     profile = await getProfile();
-    const planAtTime = profile?.plan || (profile ? "free" : "unauthenticated");
+    const effectivePlan = getEffectivePlan(profile);
+    const planAtTime = profile ? effectivePlan : "unauthenticated";
 
     if (!profile) {
       await logAIUsage({
@@ -71,6 +73,16 @@ export async function POST(request: NextRequest) {
       previouslyAsked: Array.isArray(previously_asked) ? previously_asked : [],
     });
 
+    const maxQuestionsByPlan =
+      effectivePlan === "free" ? 1 : effectivePlan === "pro" ? 3 : questionSet.questions?.length || 8;
+    const slicedQuestions = Array.isArray(questionSet.questions)
+      ? questionSet.questions.slice(0, maxQuestionsByPlan)
+      : [];
+    const scopedQuestionSet = {
+      ...questionSet,
+      questions: slicedQuestions,
+    };
+
     await logAIUsage({
       userId: profile.id,
       route: "/api/ai/interview-questions",
@@ -85,7 +97,8 @@ export async function POST(request: NextRequest) {
 
     return NextResponse.json({
       source,
-      ...questionSet,
+      planLimit: maxQuestionsByPlan,
+      ...scopedQuestionSet,
     });
   } catch (error: any) {
     console.error("[Interview Questions API Error]:", error);
@@ -93,7 +106,7 @@ export async function POST(request: NextRequest) {
       userId: profile?.id || null,
       route: "/api/ai/interview-questions",
       requestType: "interview_questions",
-      planAtTime: profile?.plan || "unknown",
+      planAtTime: getEffectivePlan(profile),
       status: "error",
       httpStatus: 500,
       errorMessage: error?.message || "Internal error",

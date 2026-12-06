@@ -46,7 +46,7 @@ export function TopBar({ profile, pageTitle }: TopBarProps) {
     <header
       className="sticky top-0 z-30 w-full h-14 bg-surface/80 backdrop-blur border-b border-border flex items-center justify-between px-4 sm:px-6 lg:px-8"
     >
-      <div className="flex items-center min-w-0 flex-1 pl-10 lg:pl-0 gap-2">
+      <div className="flex items-center min-w-0 flex-1 pl-12 lg:pl-0 gap-2">
         {pageTitle ? (
           <h1 className="text-base sm:text-lg font-bold text-text-primary truncate leading-tight">
             {pageTitle}
@@ -80,8 +80,8 @@ export function TopBar({ profile, pageTitle }: TopBarProps) {
                 size="sm"
               />
 
-              <div className="hidden md:flex flex-col items-start leading-tight">
-                <span className="font-semibold text-sm text-text-primary">
+              <div className="hidden md:flex flex-col items-start leading-tight max-w-[170px]">
+                <span className="font-semibold text-sm text-text-primary truncate max-w-full">
                   {displayName}
                 </span>
                 <div className="mt-0.5">

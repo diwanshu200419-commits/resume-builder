@@ -783,9 +783,9 @@ export default function AdminPage() {
           {/* Career Pack Profitability Signal */}
           <Card className="border-border bg-surface shadow-sm border-l-4 border-l-amber-500">
             <CardHeader className="pb-2">
-              <CardTitle className="text-xs font-bold text-text-primary flex items-center justify-between">
+              <CardTitle className="text-xs font-bold text-text-primary flex flex-wrap items-center justify-between gap-2">
                 <span>CAREER PACK ECONOMICS &amp; PROFITABILITY</span>
-                <Badge className="bg-amber-500/20 text-amber-400 border-amber-500/30 text-[10px]">
+                <Badge className="bg-amber-500/20 text-amber-400 border-amber-500/30 text-[10px] shrink-0">
                   Lifetime Revenue vs AI Cost
                 </Badge>
               </CardTitle>
@@ -900,11 +900,11 @@ export default function AdminPage() {
               />
             </div>
 
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
               <select
                 value={planFilter}
                 onChange={(e) => setPlanFilter(e.target.value)}
-                className="bg-surface-elevated border border-border text-xs rounded-lg px-3 py-2 font-medium"
+                className="w-full sm:w-auto bg-surface-elevated border border-border text-xs rounded-lg px-3 py-2 font-medium"
               >
                 <option value="all">All Plans</option>
                 <option value="free">Free Tier</option>
@@ -916,7 +916,7 @@ export default function AdminPage() {
               <select
                 value={roleFilter}
                 onChange={(e) => setRoleFilter(e.target.value)}
-                className="bg-surface-elevated border border-border text-xs rounded-lg px-3 py-2 font-medium"
+                className="w-full sm:w-auto bg-surface-elevated border border-border text-xs rounded-lg px-3 py-2 font-medium"
               >
                 <option value="all">All Roles</option>
                 <option value="user">User Candidates</option>
@@ -926,7 +926,7 @@ export default function AdminPage() {
               <select
                 value={sortBy}
                 onChange={(e: any) => setSortBy(e.target.value)}
-                className="bg-surface-elevated border border-border text-xs rounded-lg px-3 py-2 font-medium"
+                className="w-full sm:w-auto bg-surface-elevated border border-border text-xs rounded-lg px-3 py-2 font-medium"
               >
                 <option value="created">Sort: Newest Signups</option>
                 <option value="active">Sort: Last Active</option>
@@ -1147,7 +1147,7 @@ export default function AdminPage() {
       {/* ------------------------------------------------------------- */}
       {activeTab === "payments" && (
         <div className="space-y-4">
-          <div className="flex items-center gap-2 border-b border-border pb-2">
+          <div className="flex flex-wrap items-center gap-2 border-b border-border pb-2">
             <button
               onClick={() => setPaymentSubTab("pending")}
               className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
@@ -1166,13 +1166,13 @@ export default function AdminPage() {
             </button>
           </div>
 
-          <div className="p-3 bg-amber-500/10 border border-amber-500/30 rounded-xl text-xs text-amber-300 flex items-center justify-between">
-            <span className="font-semibold flex items-center gap-2">
-              <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0" />
+          <div className="p-3 bg-amber-500/10 border border-amber-500/30 rounded-xl text-xs text-amber-300 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <span className="font-semibold flex items-start sm:items-center gap-2">
+              <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0 mt-0.5 sm:mt-0" />
               <span>Verify that the actual UPI transaction has been received in your bank/UPI app before approving.</span>
             </span>
-            <span className="font-mono text-[10px] text-amber-400 font-bold uppercase bg-amber-500/20 px-2 py-0.5 rounded border border-amber-500/30">
-              Payee VPA: jattshiv32@okaxis
+            <span className="font-mono text-[10px] text-amber-400 font-bold uppercase bg-amber-500/20 px-2 py-0.5 rounded border border-amber-500/30 self-start sm:self-auto shrink-0">
+              Payee VPA: {process.env.NEXT_PUBLIC_UPI_ID || "Configured in Env"}
             </span>
           </div>
 

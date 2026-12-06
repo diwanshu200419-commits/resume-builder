@@ -94,7 +94,15 @@ export function Navbar() {
     router.refresh();
   };
 
-  const planName = (profile?.plan || "free").toUpperCase();
+  const normalizedPlan = (profile?.plan || "free").toLowerCase();
+  const planName =
+    normalizedPlan === "career_pack" || normalizedPlan === "career-pack"
+      ? "Career Pack"
+      : normalizedPlan === "premium"
+      ? "Premium"
+      : normalizedPlan === "pro"
+      ? "Pro"
+      : "Free";
   const displayName =
     profile?.full_name ||
     user?.user_metadata?.full_name ||
@@ -109,48 +117,71 @@ export function Navbar() {
   return (
     <nav className="fixed top-0 left-0 right-0 z-50 glass border-b border-border">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-16">
-          <Link href="/" className="flex items-center gap-1">
+        <div className="flex items-center justify-between h-16 gap-3">
+          <Link href="/" className="flex items-center gap-1 shrink-0 whitespace-nowrap">
             <span className="text-xl font-extrabold text-text-primary">
               Vaylo<span className="text-accent">AI</span>
             </span>
           </Link>
 
-          <div className="hidden md:flex items-center gap-6">
-            <Link href="/free-ats-resume-checker" className="text-sm font-semibold text-accent hover:text-accent-hover transition-colors flex items-center gap-1">
-              <Sparkles className="w-3.5 h-3.5" /> Free ATS Checker
+          <div className="hidden lg:flex items-center gap-3.5 xl:gap-5 min-w-0">
+            <Link
+              href="/free-ats-resume-checker"
+              className="text-[13px] xl:text-sm font-semibold text-accent hover:text-accent-hover transition-colors flex items-center gap-1 whitespace-nowrap shrink-0"
+            >
+              <Sparkles className="w-3.5 h-3.5 shrink-0" />
+              <span>
+                <span className="hidden xl:inline">Free </span>ATS Checker
+              </span>
             </Link>
-            <Link href="/#features" className="text-sm text-text-secondary hover:text-text-primary transition-colors font-medium">
+            <Link
+              href="/#features"
+              className="text-[13px] xl:text-sm text-text-secondary hover:text-text-primary transition-colors font-medium whitespace-nowrap shrink-0"
+            >
               Features
             </Link>
-            <Link href="/pricing" className="text-sm text-text-secondary hover:text-text-primary transition-colors font-medium">
+            <Link
+              href="/pricing"
+              className="text-[13px] xl:text-sm text-text-secondary hover:text-text-primary transition-colors font-medium whitespace-nowrap shrink-0"
+            >
               Pricing
             </Link>
-            <Link href="/technical-interview-mcq" className="text-sm text-text-secondary hover:text-text-primary transition-colors font-medium">
-              Technical MCQs
+            <Link
+              href="/technical-interview-mcq"
+              className="text-[13px] xl:text-sm text-text-secondary hover:text-text-primary transition-colors font-medium whitespace-nowrap shrink-0"
+            >
+              <span className="hidden xl:inline">Technical </span>MCQs
             </Link>
-            <Link href="/jobs" className="text-sm text-text-secondary hover:text-text-primary transition-colors font-medium">
-              AI &amp; Tech Jobs
+            <Link
+              href="/jobs"
+              className="text-[13px] xl:text-sm text-text-secondary hover:text-text-primary transition-colors font-medium whitespace-nowrap shrink-0"
+            >
+              <span className="hidden xl:inline">Tech </span>Jobs
             </Link>
-            <Link href="/blog" className="text-sm text-text-secondary hover:text-text-primary transition-colors font-medium">
-              Blog & Guides
+            <Link
+              href="/blog"
+              className="text-[13px] xl:text-sm text-text-secondary hover:text-text-primary transition-colors font-medium whitespace-nowrap shrink-0"
+            >
+              Blog
             </Link>
             <button
               onClick={() => setFeedbackOpen(true)}
-              className="text-sm text-text-secondary hover:text-text-primary transition-colors font-medium flex items-center gap-1.5"
+              className="text-[13px] xl:text-sm text-text-secondary hover:text-text-primary transition-colors font-medium flex items-center gap-1 whitespace-nowrap shrink-0"
             >
-              <MessageSquare className="w-3.5 h-3.5 text-accent" />
-              Contact / Feedback
+              <MessageSquare className="w-3.5 h-3.5 text-accent shrink-0" />
+              <span>Contact</span>
             </button>
-            <ThemeToggle />
+            <div className="shrink-0">
+              <ThemeToggle />
+            </div>
 
             {loading ? (
-              <div className="w-24 h-8 bg-surface-elevated animate-pulse rounded-lg" />
+              <div className="w-24 h-8 bg-surface-elevated animate-pulse rounded-lg shrink-0" />
             ) : user ? (
-              <div className="relative">
+              <div className="relative shrink-0">
                 <button
                   onClick={() => setUserDropdownOpen(!userDropdownOpen)}
-                  className="flex items-center gap-2.5 p-1.5 rounded-xl border border-border bg-surface hover:bg-surface-elevated transition-all"
+                  className="flex items-center gap-2 p-1.5 rounded-xl border border-border bg-surface hover:bg-surface-elevated transition-all whitespace-nowrap shrink-0"
                 >
                   <UserAvatar
                     avatarUrl={avatarUrl}
@@ -158,15 +189,15 @@ export function Navbar() {
                     size="sm"
                   />
 
-                  <span className="text-xs font-bold text-text-primary max-w-[120px] truncate">
+                  <span className="text-xs font-bold text-text-primary max-w-[90px] xl:max-w-[115px] truncate">
                     {displayName}
                   </span>
 
-                  <Badge className="text-[10px] font-extrabold bg-accent/15 text-accent border-accent/30 px-1.5 py-0">
+                  <Badge className="text-[10px] font-extrabold bg-accent/15 text-accent border-accent/30 px-1.5 py-0 whitespace-nowrap shrink-0">
                     {planName}
                   </Badge>
 
-                  <ChevronDown className="w-3.5 h-3.5 text-text-muted" />
+                  <ChevronDown className="w-3.5 h-3.5 text-text-muted shrink-0" />
                 </button>
 
                 {userDropdownOpen && (
@@ -232,13 +263,13 @@ export function Navbar() {
               </div>
             ) : (
               <>
-                <Link href="/login">
-                  <Button variant="ghost" size="sm" className="font-semibold text-xs">
+                <Link href="/login" className="shrink-0">
+                  <Button variant="ghost" size="sm" className="font-semibold text-xs whitespace-nowrap">
                     Log in
                   </Button>
                 </Link>
-                <Link href="/signup">
-                  <Button size="sm" className="bg-accent hover:bg-accent-hover text-white font-bold text-xs shadow-md">
+                <Link href="/signup" className="shrink-0">
+                  <Button size="sm" className="bg-accent hover:bg-accent-hover text-white font-bold text-xs shadow-md whitespace-nowrap">
                     Try free
                   </Button>
                 </Link>
@@ -246,7 +277,7 @@ export function Navbar() {
             )}
           </div>
 
-          <div className="flex items-center gap-2 md:hidden">
+          <div className="flex items-center gap-2 lg:hidden">
             <ThemeToggle />
             <button
               className="p-1.5 text-text-primary rounded-lg hover:bg-surface-elevated"
@@ -259,7 +290,7 @@ export function Navbar() {
         </div>
 
         {open && (
-          <div className="md:hidden pb-6 pt-2 space-y-3 border-t border-border/50 animate-fade-in">
+          <div className="lg:hidden pb-6 pt-2 space-y-3 border-t border-border/50 animate-fade-in">
             <Link href="/free-ats-resume-checker" className="block text-sm font-bold text-accent py-1" onClick={() => setOpen(false)}>
               ✨ Free ATS Resume Checker
             </Link>

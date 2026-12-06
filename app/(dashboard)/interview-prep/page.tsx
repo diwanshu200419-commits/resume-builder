@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import {
   Mic,
   Volume2,
@@ -120,7 +121,13 @@ export default function InterviewPrepLobbyPage() {
       });
 
       const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "Failed to load questions");
+      if (!res.ok) {
+        if (res.status === 401 || res.status === 403 || res.status === 429) {
+          setError(data.error || "Please upgrade your plan or try again shortly.");
+          return;
+        }
+        throw new Error(data.error || "Failed to load questions");
+      }
 
       const questions = data.questionSet?.questions || data.questions || [];
       if (questions.length === 0) throw new Error("No questions generated for this domain.");
@@ -251,6 +258,17 @@ export default function InterviewPrepLobbyPage() {
           <Badge variant="outline" className="text-xs text-slate-500 dark:text-slate-400 border-slate-300 dark:border-slate-700">
             4 Stock Personas • 100% Client-Side Web Speech &amp; Camera
           </Badge>
+        </div>
+      )}
+
+      {error && (
+        <div className="p-4 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-400 text-xs sm:text-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <span>{error}</span>
+          <Link href="/pricing" className="shrink-0">
+            <Button size="sm" className="bg-accent hover:bg-accent-hover text-white font-bold text-xs">
+              Upgrade Plan <ArrowRight className="w-3.5 h-3.5 ml-1" />
+            </Button>
+          </Link>
         </div>
       )}
 

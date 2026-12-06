@@ -6,6 +6,7 @@ import { cn } from "@/lib/utils";
 import { PlanBadge } from "@/components/shared/PlanBadge";
 import { ThemeToggle } from "@/components/shared/ThemeToggle";
 import { Button } from "@/components/ui/button";
+import { getEffectivePlan } from "@/lib/plans";
 import type { Profile } from "@/types";
 import {
   LayoutDashboard,
@@ -117,10 +118,10 @@ export function Sidebar({ profile }: { profile: Profile }) {
           activePrefixes: ["/analyze", "/results"],
         },
         {
-          href: "/dashboard",
+          href: "/dashboard#analyses",
           label: "My Analyses",
           icon: BarChart3,
-          activePrefixes: [],
+          activePrefixes: ["/results"],
         },
         {
           href: "/cover-letter/new",
@@ -204,7 +205,7 @@ export function Sidebar({ profile }: { profile: Profile }) {
           activePrefixes: ["/portfolio"],
         },
         {
-          href: "/portfolio",
+          href: "/portfolio#published",
           label: "My Portfolio",
           icon: Globe,
           activePrefixes: ["/p/"],
@@ -369,9 +370,9 @@ export function Sidebar({ profile }: { profile: Profile }) {
         </div>
         <div className="flex items-center justify-between">
           <span className="text-xs text-text-muted">Current plan</span>
-          <PlanBadge plan={profile.plan} />
+          <PlanBadge plan={getEffectivePlan(profile)} />
         </div>
-        {profile.plan === "free" && (
+        {getEffectivePlan(profile) === "free" && (
           <Link href="/pricing">
             <Button className="w-full bg-gradient-to-r from-accent to-accent-hover text-white font-bold shadow-md hover:scale-[1.02] transition-all" size="sm">
               Upgrade plan
@@ -392,7 +393,7 @@ export function Sidebar({ profile }: { profile: Profile }) {
   return (
     <>
       <button
-        className="lg:hidden fixed top-4 left-4 z-40 p-2 rounded-xl bg-surface/90 backdrop-blur border border-border shadow-md text-text-primary hover:bg-surface-elevated transition-all"
+        className="lg:hidden fixed top-2.5 left-3 z-40 p-2 rounded-xl bg-surface/90 backdrop-blur border border-border shadow-sm text-text-primary hover:bg-surface-elevated transition-all"
         onClick={() => setMobileOpen(true)}
         aria-label="Open Navigation Menu"
       >

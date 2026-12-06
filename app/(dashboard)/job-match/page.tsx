@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -27,6 +28,8 @@ export default function JobMatchPage() {
   const [jobDescription, setJobDescription] = useState("");
   const [targetRole, setTargetRole] = useState("");
   const [loading, setLoading] = useState(false);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [upgradeRequired, setUpgradeRequired] = useState(false);
   const [result, setResult] = useState<JobMatchResult | null>(null);
 
   const handleAnalyze = async (e: React.FormEvent) => {
@@ -34,6 +37,8 @@ export default function JobMatchPage() {
     if (!jobDescription || (!resumeText && !sampleResume)) return;
 
     setLoading(true);
+    setErrorMsg(null);
+    setUpgradeRequired(false);
     try {
       const res = await fetch("/api/ai/job-match", {
         method: "POST",
@@ -45,12 +50,18 @@ export default function JobMatchPage() {
         }),
       });
 
-      const json = await res.json();
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        if (res.status === 403) setUpgradeRequired(true);
+        setErrorMsg(json.error || "Unable to analyze job compatibility right now.");
+        return;
+      }
       if (json.data) {
         setResult(json.data);
       }
     } catch (err) {
       console.error(err);
+      setErrorMsg("Network error analyzing compatibility match.");
     } finally {
       setLoading(false);
     }
@@ -77,6 +88,19 @@ Demonstrated success building scalable web applications, optimizing performance,
           <Sparkles className="w-3.5 h-3.5 mr-1" /> Match Score AI Engine
         </Badge>
       </div>
+
+      {errorMsg && (
+        <div className="p-4 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-400 text-xs sm:text-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <span>{errorMsg}</span>
+          {upgradeRequired && (
+            <Link href="/pricing" className="shrink-0">
+              <Button size="sm" className="bg-accent hover:bg-accent-hover text-white font-bold text-xs">
+                Upgrade to Premium <ArrowRight className="w-3.5 h-3.5 ml-1" />
+              </Button>
+            </Link>
+          )}
+        </div>
+      )}
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
         {/* Left Form Column */}

@@ -11,7 +11,7 @@
 
 import { NextRequest, NextResponse } from "next/server";
 import { getProfile } from "@/lib/auth";
-import { getEffectivePlan } from "@/lib/plans";
+import { canAccessPremium, getEffectivePlan } from "@/lib/plans";
 import { checkDailyRateLimit } from "@/lib/rate-limit";
 import { createClient } from "@/lib/supabase/server";
 import {
@@ -149,6 +149,26 @@ export async function POST(request: NextRequest) {
         latencyMs: Date.now() - startTime,
       });
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
+    if (!canAccessPremium(profile)) {
+      await logAIUsage({
+        userId: profile.id,
+        route: "/api/ai/portfolio",
+        requestType: "portfolio_generation",
+        planAtTime,
+        status: "blocked_plan",
+        httpStatus: 403,
+        latencyMs: Date.now() - startTime,
+      });
+      return NextResponse.json(
+        {
+          error: "AI Portfolio Website Generator requires a Premium or Career Pack subscription. Upgrade on the Pricing page.",
+          upgradeUrl: "/pricing",
+          requiredPlan: "premium",
+        },
+        { status: 403 }
+      );
     }
 
     const rateCheck = await checkDailyRateLimit(profile.id);
