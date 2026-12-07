@@ -38,13 +38,84 @@
     overflow-x: hidden;
     touch-action: manipulation;
     -webkit-tap-highlight-color: transparent;
+    cursor: default;
+    caret-color: transparent;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
     scroll-behavior: smooth;
   }
 
   /* Interactive Cursor & Pointer Safety */
-  button, [role="button"], a, input[type="submit"], input[type="button"] {
+  button,
+  [role="button"],
+  a,
+  label[for],
+  select,
+  summary,
+  [role="tab"],
+  [role="menuitem"],
+  input[type="submit"],
+  input[type="button"],
+  input[type="reset"],
+  input[type="checkbox"],
+  input[type="radio"] {
     cursor: pointer;
+    caret-color: transparent;
+    user-select: none;
+    -webkit-user-select: none;
     -webkit-touch-callout: none;
+  }
+
+  button *,
+  [role="button"] *,
+  a * {
+    cursor: inherit;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  /* Allow genuine text cursor, caret, and copy only in editable inputs & copyable content */
+  input:not([type="checkbox"]):not([type="radio"]):not([type="button"]):not([type="submit"]):not([type="reset"]):not([type="range"]):not([type="file"]),
+  textarea,
+  [contenteditable="true"],
+  [contenteditable=""],
+  .cursor-text {
+    cursor: text;
+    caret-color: auto;
+    user-select: text;
+    -webkit-user-select: text;
+    -webkit-touch-callout: default;
+  }
+
+  article p,
+  article li,
+  article blockquote,
+  article pre,
+  article code,
+  article td,
+  article h2,
+  article h3,
+  .prose p,
+  .prose li,
+  .prose blockquote,
+  .prose pre,
+  .prose code,
+  pre,
+  code,
+  td,
+  .select-text {
+    cursor: text;
+    user-select: text;
+    -webkit-user-select: text;
+    -webkit-touch-callout: default;
+  }
+
+  .select-all {
+    cursor: text;
+    user-select: all;
+    -webkit-user-select: all;
+    -webkit-touch-callout: default;
   }
 
   /* Prevent iOS Safari unwanted zoom on form focus */

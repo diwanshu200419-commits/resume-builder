@@ -1516,13 +1516,13 @@ export default function AdminPage() {
                             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 font-mono text-[11px] pt-1">
                               <div>Status: <strong className="text-text-primary uppercase">{statusKey(userPayment.status) || "unknown"}</strong></div>
                               <div>Claimed: <strong className="text-emerald-400">₹{userPayment.amount_claimed}</strong></div>
-                              <div className="break-all">UTR: <strong className="text-amber-300">{userPayment.utr_number || "N/A"}</strong></div>
+                              <div className="break-all select-text">UTR: <strong className="text-amber-300 select-all">{userPayment.utr_number || "N/A"}</strong></div>
                               <div>Plan: <strong className="text-indigo-400">{planLabel(userPayment.requested_plan, "pro")}</strong></div>
                             </div>
                           </div>
                         )}
 
-                        <p className="text-xs text-text-secondary bg-surface-elevated p-3 rounded-xl border border-border leading-relaxed whitespace-pre-wrap break-words">
+                        <p className="text-xs text-text-secondary bg-surface-elevated p-3 rounded-xl border border-border leading-relaxed whitespace-pre-wrap break-words select-text">
                           {item.message}
                         </p>
 

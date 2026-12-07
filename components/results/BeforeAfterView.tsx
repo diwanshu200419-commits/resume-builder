@@ -28,13 +28,13 @@ function ComparisonPanel({
     <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
       <div className="rounded-xl border border-border bg-surface/50 p-5 opacity-80">
         <Badge variant="danger" className="mb-3">{beforeLabel}</Badge>
-        <p className="text-sm text-text-secondary whitespace-pre-wrap leading-relaxed">
+        <p className="text-sm text-text-secondary whitespace-pre-wrap leading-relaxed select-text">
           {before || "No content available"}
         </p>
       </div>
       <div className="rounded-xl border border-success/30 bg-surface p-5">
         <Badge variant="success" className="mb-3">{afterLabel}</Badge>
-        <p className="text-sm text-text-primary whitespace-pre-wrap leading-relaxed">
+        <p className="text-sm text-text-primary whitespace-pre-wrap leading-relaxed select-text">
           {after || "No content available"}
         </p>
       </div>
