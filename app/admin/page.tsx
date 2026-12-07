@@ -174,6 +174,7 @@ export default function AdminPage() {
   const [planFilter, setPlanFilter] = useState("all");
   const [roleFilter, setRoleFilter] = useState("all");
   const [sortBy, setSortBy] = useState<"created" | "active" | "scans">("created");
+  const [userPage, setUserPage] = useState(1);
 
   // Payment tab sub-filter
   const [paymentSubTab, setPaymentSubTab] = useState<"pending" | "history">("pending");
@@ -194,6 +195,7 @@ export default function AdminPage() {
   const [confirmDeleteEmail, setConfirmDeleteEmail] = useState("");
   const [actionLoading, setActionLoading] = useState(false);
   const [actionSuccess, setActionSuccess] = useState<string | null>(null);
+  const [actionError, setActionError] = useState<string | null>(null);
   const [realtimeNotification, setRealtimeNotification] = useState<string | null>(null);
 
   // Admin notification sender
@@ -204,14 +206,15 @@ export default function AdminPage() {
   const [notificationSending, setNotificationSending] = useState(false);
   const [notificationError, setNotificationError] = useState<string | null>(null);
 
-  const fetchData = async () => {
+  const fetchData = async (overridePage?: number) => {
     setLoading(true);
     try {
       const queryParams = new URLSearchParams();
-      if (search) queryParams.set("search", search);
+      if (search.trim()) queryParams.set("search", search.trim());
       if (planFilter !== "all") queryParams.set("plan", planFilter);
       if (roleFilter !== "all") queryParams.set("role", roleFilter);
       queryParams.set("sortBy", sortBy);
+      queryParams.set("page", String(overridePage ?? userPage));
 
       const res = await fetch(`/api/admin/users?${queryParams.toString()}`);
       if (res.status === 403 || res.status === 401) {
@@ -296,22 +299,37 @@ export default function AdminPage() {
     return () => {
       supabase.removeChannel(channel);
     };
-  }, [planFilter, roleFilter, sortBy]);
+  }, [planFilter, roleFilter, sortBy, userPage]);
+
+  useEffect(() => {
+    const t = setTimeout(() => {
+      if (userPage !== 1) {
+        setUserPage(1);
+      } else {
+        fetchData(1);
+      }
+    }, 350);
+    return () => clearTimeout(t);
+  }, [search]);
 
   const handleApprovePayment = async (userId: string, requestId: string, plan: string) => {
     setActionLoading(true);
+    setActionError(null);
     try {
       const res = await fetch("/api/admin/verify", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ userId, requestId, plan, status: "approve" }),
       });
+      const resJson = await res.json().catch(() => ({}));
       if (res.ok) {
         setActionSuccess("Payment approved & user plan activated successfully!");
         fetchData();
+      } else {
+        setActionError(resJson.error || "Failed to approve payment.");
       }
-    } catch (e) {
-      console.error(e);
+    } catch (e: any) {
+      setActionError(e?.message || "Network error approving payment.");
     } finally {
       setActionLoading(false);
       setTimeout(() => setActionSuccess(null), 3000);
@@ -320,18 +338,22 @@ export default function AdminPage() {
 
   const handleRejectPayment = async (userId: string, requestId: string) => {
     setActionLoading(true);
+    setActionError(null);
     try {
       const res = await fetch("/api/admin/verify", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ userId, requestId, status: "reject", reason: "Invalid UTR reference number" }),
       });
+      const resJson = await res.json().catch(() => ({}));
       if (res.ok) {
         setActionSuccess("Payment request rejected.");
         fetchData();
+      } else {
+        setActionError(resJson.error || "Failed to reject payment.");
       }
-    } catch (e) {
-      console.error(e);
+    } catch (e: any) {
+      setActionError(e?.message || "Network error rejecting payment.");
     } finally {
       setActionLoading(false);
       setTimeout(() => setActionSuccess(null), 3000);
@@ -382,14 +404,17 @@ export default function AdminPage() {
           newStatus: "resolved",
         }),
       });
+      const resJson = await res.json().catch(() => ({}));
       if (res.ok) {
         setActionSuccess("Response sent & complaint marked resolved!");
         setReplyingFeedbackId(null);
         setAdminReplyText("");
         fetchData();
+      } else {
+        setActionError(resJson.error || "Failed to send response.");
       }
-    } catch (e) {
-      console.error(e);
+    } catch (e: any) {
+      setActionError(e?.message || "Failed to send response.");
     } finally {
       setActionLoading(false);
       setTimeout(() => setActionSuccess(null), 3000);
@@ -398,18 +423,22 @@ export default function AdminPage() {
 
   const handleUpdateTicketStatus = async (feedbackId: string, newStatus: string) => {
     setActionLoading(true);
+    setActionError(null);
     try {
       const res = await fetch(`/api/admin/support/tickets/${feedbackId}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ status: newStatus }),
       });
+      const resJson = await res.json().catch(() => ({}));
       if (res.ok) {
         setActionSuccess(`Complaint status updated to ${newStatus.replace("_", " ").toUpperCase()}`);
         fetchData();
+      } else {
+        setActionError(resJson.error || "Failed to update complaint status.");
       }
-    } catch (e) {
-      console.error(e);
+    } catch (e: any) {
+      setActionError(e?.message || "Failed to update complaint status.");
     } finally {
       setActionLoading(false);
       setTimeout(() => setActionSuccess(null), 3000);
@@ -492,15 +521,17 @@ export default function AdminPage() {
           reason: overrideReason || `Admin action: ${actionType}`,
         }),
       });
-      const resJson = await res.json();
+      const resJson = await res.json().catch(() => ({}));
       if (res.ok) {
         setActionSuccess(resJson.message);
         setSelectedUser(null);
         setOverrideReason("");
         fetchData();
+      } else {
+        setActionError(resJson.error || "Failed to update user account.");
       }
-    } catch (e) {
-      console.error(e);
+    } catch (e: any) {
+      setActionError(e?.message || "Failed to update user account.");
     } finally {
       setActionLoading(false);
       setTimeout(() => setActionSuccess(null), 3000);
@@ -587,7 +618,7 @@ export default function AdminPage() {
               <FileText className="w-3.5 h-3.5" /> Editorial Blog CMS
             </Button>
           </Link>
-          <Button variant="outline" size="sm" onClick={fetchData} disabled={loading} className="gap-1.5 text-xs font-bold">
+          <Button variant="outline" size="sm" onClick={() => fetchData()} disabled={loading} className="gap-1.5 text-xs font-bold">
             <RefreshCw className={`w-3.5 h-3.5 ${loading ? "animate-spin" : ""}`} /> Refresh
           </Button>
         </div>
@@ -606,7 +637,18 @@ export default function AdminPage() {
 
       {actionSuccess && (
         <div className="p-3.5 rounded-xl bg-success/10 border border-success/30 text-success text-xs font-semibold flex items-center gap-2 animate-in fade-in">
-          <Check className="w-4 h-4 text-success" /> {actionSuccess}
+          <Check className="w-4 h-4 text-success shrink-0" /> {actionSuccess}
+        </div>
+      )}
+
+      {actionError && (
+        <div className="p-3.5 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-400 text-xs font-semibold flex items-center justify-between gap-2 animate-in fade-in">
+          <span className="flex items-center gap-2">
+            <AlertCircle className="w-4 h-4 text-rose-400 shrink-0" /> {actionError}
+          </span>
+          <button onClick={() => setActionError(null)} className="text-text-muted hover:text-text-primary text-xs shrink-0">
+            Dismiss
+          </button>
         </div>
       )}
 
@@ -890,20 +932,31 @@ export default function AdminPage() {
         <div className="space-y-4">
           {/* Controls Bar */}
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 bg-surface p-4 rounded-xl border border-border">
-            <div className="relative flex-1">
-              <Search className="w-4 h-4 text-text-muted absolute left-3 top-1/2 -translate-y-1/2" />
-              <Input
-                placeholder="Search candidate email or full name..."
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                className="pl-9 bg-surface-elevated text-xs"
-              />
+            <div className="relative flex-1 flex items-center gap-2">
+              <div className="relative flex-1">
+                <Search className="w-4 h-4 text-text-muted absolute left-3 top-1/2 -translate-y-1/2" />
+                <Input
+                  placeholder="Search candidate email or full name..."
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") {
+                      setUserPage(1);
+                      fetchData(1);
+                    }
+                  }}
+                  className="pl-9 bg-surface-elevated text-xs"
+                />
+              </div>
             </div>
 
             <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
               <select
                 value={planFilter}
-                onChange={(e) => setPlanFilter(e.target.value)}
+                onChange={(e) => {
+                  setUserPage(1);
+                  setPlanFilter(e.target.value);
+                }}
                 className="w-full sm:w-auto bg-surface-elevated border border-border text-xs rounded-lg px-3 py-2 font-medium"
               >
                 <option value="all">All Plans</option>
@@ -915,7 +968,10 @@ export default function AdminPage() {
 
               <select
                 value={roleFilter}
-                onChange={(e) => setRoleFilter(e.target.value)}
+                onChange={(e) => {
+                  setUserPage(1);
+                  setRoleFilter(e.target.value);
+                }}
                 className="w-full sm:w-auto bg-surface-elevated border border-border text-xs rounded-lg px-3 py-2 font-medium"
               >
                 <option value="all">All Roles</option>
@@ -925,7 +981,10 @@ export default function AdminPage() {
 
               <select
                 value={sortBy}
-                onChange={(e: any) => setSortBy(e.target.value)}
+                onChange={(e: any) => {
+                  setUserPage(1);
+                  setSortBy(e.target.value);
+                }}
                 className="w-full sm:w-auto bg-surface-elevated border border-border text-xs rounded-lg px-3 py-2 font-medium"
               >
                 <option value="created">Sort: Newest Signups</option>
@@ -959,6 +1018,12 @@ export default function AdminPage() {
                 ) : (
                   users.map((u) => {
                     const userPlan = normalizePlan(u.plan);
+                    const isExpired = Boolean(
+                      u.expires_at &&
+                        userPlan !== "free" &&
+                        userPlan !== "career_pack" &&
+                        new Date(u.expires_at).getTime() < Date.now()
+                    );
                     return (
                     <tr key={u.id || u.email || userPlan} className="hover:bg-surface-elevated/50 transition-colors">
                       <td className="py-3 px-4">
@@ -973,9 +1038,16 @@ export default function AdminPage() {
                         </span>
                       </td>
                       <td className="py-3 px-4 text-center">
-                        <span className={`px-2 py-0.5 rounded text-[10px] ${PLAN_COLORS[userPlan] || PLAN_COLORS.free}`}>
-                          {planLabel(userPlan)}
-                        </span>
+                        <div className="inline-flex items-center gap-1 flex-wrap justify-center">
+                          <span className={`px-2 py-0.5 rounded text-[10px] ${PLAN_COLORS[userPlan] || PLAN_COLORS.free}`}>
+                            {planLabel(userPlan)}
+                          </span>
+                          {isExpired && (
+                            <span className="px-1.5 py-0.5 rounded text-[9px] font-bold bg-rose-500/15 text-rose-400 border border-rose-500/30">
+                              Expired
+                            </span>
+                          )}
+                        </div>
                       </td>
                       <td className="py-3 px-4 text-center font-mono font-bold text-accent">
                         {u.total_ats_checks || u.analyses_used || 0}
@@ -1003,6 +1075,36 @@ export default function AdminPage() {
               </tbody>
             </table>
           </div>
+
+          {data?.pagination && (
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-text-muted px-1">
+              <span>
+                Showing page <strong className="text-text-primary">{data.pagination.page}</strong> of{" "}
+                <strong className="text-text-primary">{data.pagination.totalPages}</strong> (
+                {data.pagination.total} matching users)
+              </span>
+              <div className="flex items-center gap-2">
+                <Button
+                  size="sm"
+                  variant="outline"
+                  disabled={loading || userPage <= 1}
+                  onClick={() => setUserPage((p) => Math.max(1, p - 1))}
+                  className="h-8 text-xs"
+                >
+                  Previous
+                </Button>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  disabled={loading || userPage >= (data.pagination.totalPages || 1)}
+                  onClick={() => setUserPage((p) => p + 1)}
+                  className="h-8 text-xs"
+                >
+                  Next
+                </Button>
+              </div>
+            </div>
+          )}
         </div>
       )}
 
@@ -1279,6 +1381,36 @@ export default function AdminPage() {
               </tbody>
             </table>
           </div>
+
+          {data?.pagination && (
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-text-muted px-1">
+              <span>
+                Showing page <strong className="text-text-primary">{data.pagination.page}</strong> of{" "}
+                <strong className="text-text-primary">{data.pagination.totalPages}</strong> (
+                {data.pagination.total} matching users)
+              </span>
+              <div className="flex items-center gap-2">
+                <Button
+                  size="sm"
+                  variant="outline"
+                  disabled={loading || userPage <= 1}
+                  onClick={() => setUserPage((p) => Math.max(1, p - 1))}
+                  className="h-8 text-xs"
+                >
+                  Previous
+                </Button>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  disabled={loading || userPage >= (data.pagination.totalPages || 1)}
+                  onClick={() => setUserPage((p) => p + 1)}
+                  className="h-8 text-xs"
+                >
+                  Next
+                </Button>
+              </div>
+            </div>
+          )}
         </div>
       )}
 
@@ -1756,6 +1888,36 @@ export default function AdminPage() {
               </tbody>
             </table>
           </div>
+
+          {data?.pagination && (
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-text-muted px-1">
+              <span>
+                Showing page <strong className="text-text-primary">{data.pagination.page}</strong> of{" "}
+                <strong className="text-text-primary">{data.pagination.totalPages}</strong> (
+                {data.pagination.total} matching users)
+              </span>
+              <div className="flex items-center gap-2">
+                <Button
+                  size="sm"
+                  variant="outline"
+                  disabled={loading || userPage <= 1}
+                  onClick={() => setUserPage((p) => Math.max(1, p - 1))}
+                  className="h-8 text-xs"
+                >
+                  Previous
+                </Button>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  disabled={loading || userPage >= (data.pagination.totalPages || 1)}
+                  onClick={() => setUserPage((p) => p + 1)}
+                  className="h-8 text-xs"
+                >
+                  Next
+                </Button>
+              </div>
+            </div>
+          )}
         </div>
       )}
 
@@ -1804,6 +1966,36 @@ export default function AdminPage() {
               </tbody>
             </table>
           </div>
+
+          {data?.pagination && (
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-text-muted px-1">
+              <span>
+                Showing page <strong className="text-text-primary">{data.pagination.page}</strong> of{" "}
+                <strong className="text-text-primary">{data.pagination.totalPages}</strong> (
+                {data.pagination.total} matching users)
+              </span>
+              <div className="flex items-center gap-2">
+                <Button
+                  size="sm"
+                  variant="outline"
+                  disabled={loading || userPage <= 1}
+                  onClick={() => setUserPage((p) => Math.max(1, p - 1))}
+                  className="h-8 text-xs"
+                >
+                  Previous
+                </Button>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  disabled={loading || userPage >= (data.pagination.totalPages || 1)}
+                  onClick={() => setUserPage((p) => p + 1)}
+                  className="h-8 text-xs"
+                >
+                  Next
+                </Button>
+              </div>
+            </div>
+          )}
         </div>
       )}
 

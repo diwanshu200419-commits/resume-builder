@@ -9,9 +9,9 @@ export async function POST(request: NextRequest) {
   return withRateLimit(request, async () => {
     try {
       const body = await request.json().catch(() => ({}));
-      const { resumeText } = body;
+      const { resumeText, targetRole, jobDescription } = body;
 
-      if (!resumeText || resumeText.trim().length < 100) {
+      if (!resumeText || typeof resumeText !== "string" || resumeText.trim().length < 80) {
         await logAIUsage({
           userId: null,
           route: "/api/public/analyze-ats",
@@ -22,10 +22,20 @@ export async function POST(request: NextRequest) {
           errorMessage: "Resume text too short or invalid",
           latencyMs: Date.now() - startTime,
         });
-        return NextResponse.json({ error: "Please provide a valid resume text" }, { status: 400 });
+        return NextResponse.json(
+          { error: "Please provide at least 80 characters of valid resume text." },
+          { status: 400 }
+        );
       }
 
-      const atsResult = await analyzeATS(resumeText, "General Software Engineer role (entry to senior level)");
+      const jdInput =
+        typeof jobDescription === "string" && jobDescription.trim().length >= 15
+          ? jobDescription.trim().slice(0, 8000)
+          : typeof targetRole === "string" && targetRole.trim().length >= 2
+          ? `Target Role: ${targetRole.trim().slice(0, 120)}`
+          : "";
+
+      const atsResult = await analyzeATS(resumeText.slice(0, 15000), jdInput);
 
       await logAIUsage({
         userId: null,
@@ -45,9 +55,15 @@ export async function POST(request: NextRequest) {
         skillsMatchScore: atsResult.skills_match_score,
         readabilityScore: atsResult.readability_score,
         formatScore: atsResult.format_score,
-        missingKeywords: atsResult.missing_keywords,
-        missingSkills: atsResult.missing_skills,
-        weakSections: atsResult.weak_sections,
+        metricDensityScore: atsResult.metric_density_score ?? null,
+        verbStrengthScore: atsResult.verb_strength_score ?? null,
+        missingKeywords: atsResult.missing_keywords || [],
+        missingSkills: atsResult.missing_skills || [],
+        weakSections: atsResult.weak_sections || [],
+        structuralFlags: atsResult.structural_flags || [],
+        priorityFixes: atsResult.priority_fixes || [],
+        analysisType: atsResult.analysis_type || (jdInput ? "JOB_MATCH" : "RESUME_QUALITY"),
+        industryProfile: atsResult.industry_profile || "general",
         summaryAnalysis: atsResult.summary_analysis,
       });
     } catch (error: any) {

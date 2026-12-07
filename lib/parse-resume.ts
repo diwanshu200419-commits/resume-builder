@@ -24,8 +24,13 @@ async function parsePDF(buffer: Buffer): Promise<string> {
   try {
     const pdfParse = (await import("pdf-parse")).default;
     const data = await pdfParse(buffer);
-    if (data && data.text && data.text.trim().length > 20) {
-      return data.text.trim();
+    const extracted = (data?.text || "").trim();
+    if (extracted.length >= 20) {
+      return extracted;
+    }
+    // Valid PDF parsed with almost no text (likely an image-only scan or vector-outlined export)
+    if (data && typeof data.numpages === "number") {
+      return "";
     }
   } catch (e) {
     console.warn("pdf-parse failed, falling back to raw buffer extraction", e);
@@ -46,6 +51,11 @@ async function parseDOCX(buffer: Buffer): Promise<string> {
 }
 
 function extractRawTextFromBuffer(buffer: Buffer): string {
+  // Reject binary PDF object structure strings when no real text layer exists
+  const head = buffer.subarray(0, 5).toString("ascii");
+  if (head === "%PDF-") {
+    return "";
+  }
   const rawStr = buffer.toString("binary");
   const matches = rawStr.match(/[\x20-\x7E\t\r\n]{3,}/g);
   if (matches && matches.length > 0) {

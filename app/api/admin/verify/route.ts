@@ -14,7 +14,9 @@ export async function POST(request: NextRequest) {
     }
 
     const body = await request.json().catch(() => ({}));
-    const { userId, requestId, plan = "pro", status = "approve", reason = "" } = body;
+    const { userId, requestId, plan: rawPlan = "pro", status = "approve", reason = "" } = body;
+    const cleanedPlan = String(rawPlan || "pro").toLowerCase().trim().replace("-", "_");
+    const plan = cleanedPlan === "career" ? "career_pack" : cleanedPlan;
 
     if (!userId) {
       return NextResponse.json({ error: "Missing required userId parameter" }, { status: 400 });
@@ -64,7 +66,7 @@ export async function POST(request: NextRequest) {
           subscription_status: "active",
           current_period_start: new Date().toISOString(),
           expires_at: expiresAt,
-          analyses_limit: plan === "pro" ? 100 : 1000,
+          analyses_limit: plan === "free" ? 2 : 999,
         })
         .eq("id", userId);
 

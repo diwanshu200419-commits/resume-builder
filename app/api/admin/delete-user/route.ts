@@ -90,11 +90,35 @@ export async function POST(request: NextRequest) {
       })
       .eq("user_id", userId);
 
-    // Step 4: Delete candidate resume analysis records
+    // Step 4: Delete candidate resume analysis, notification, and support records
     await supabase.from("analyses").delete().eq("user_id", userId);
 
-    // Step 5: Delete candidate user feedback entries
+    // Step 5: Delete candidate user feedback, notifications, and anonymize financial/support rows
     await supabase.from("user_feedback").delete().eq("user_id", userId);
+    try {
+      await supabase.from("notifications").delete().eq("user_id", userId);
+    } catch {}
+    try {
+      await supabase
+        .from("payments")
+        .update({
+          user_id: null,
+          customer_email: "anonymized_deleted_user@vaylo.invalid",
+          customer_name: "Deleted User",
+        })
+        .eq("user_id", userId);
+    } catch {}
+    try {
+      const { data: userTickets } = await supabase
+        .from("support_tickets")
+        .select("id")
+        .eq("user_id", userId);
+      if (userTickets && userTickets.length > 0) {
+        const ticketIds = userTickets.map((t: any) => t.id);
+        await supabase.from("support_messages").delete().in("ticket_id", ticketIds);
+        await supabase.from("support_tickets").delete().eq("user_id", userId);
+      }
+    } catch {}
 
     // Step 6: Delete candidate profile row
     const { error: deleteProfileError } = await supabase.from("profiles").delete().eq("id", userId);

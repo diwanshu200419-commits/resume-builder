@@ -33,7 +33,13 @@ export async function POST(request: NextRequest) {
       const text = await parseResumeFile(buffer, file.name);
 
       if (!text.trim()) {
-        return NextResponse.json({ error: "Could not extract text from file" }, { status: 400 });
+        return NextResponse.json(
+          {
+            error:
+              "Could not extract readable text from this file (it may be a scanned/image-only PDF). Try a text-based PDF/DOCX/TXT or paste your resume text directly.",
+          },
+          { status: 400 }
+        );
       }
 
       return NextResponse.json({ text });

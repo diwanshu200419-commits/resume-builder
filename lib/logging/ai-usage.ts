@@ -63,6 +63,18 @@ export async function logAIUsage(params: LogAIUsageParams): Promise<void> {
     const model = params.geminiModel || (params.status === "success" ? "gemini-2.0-flash" : undefined);
     const feature = params.requestType || params.route.replace(/^\/api\//, "").replace(/\//g, "_");
 
+    const tokens = Number(params.estimatedTokens || 0);
+    const isZeroCostModel =
+      !model ||
+      model === "cache-hit" ||
+      model === "ats-v2-deterministic" ||
+      model === "recruiter-fixation-engine" ||
+      model === "rule-based-fallback";
+    const estimatedCostInr =
+      params.status === "success" && tokens > 0 && !isZeroCostModel
+        ? Number(((tokens / 1000) * 0.025).toFixed(4))
+        : 0;
+
     // Full schema payload
     const primaryPayload: Record<string, any> = {
       user_id: params.userId || null,
@@ -72,13 +84,14 @@ export async function logAIUsage(params: LogAIUsageParams): Promise<void> {
       status: params.status,
       http_status: params.httpStatus,
       gemini_model_used: model || null,
-      estimated_tokens: params.estimatedTokens || 0,
+      estimated_tokens: tokens,
+      estimated_cost_inr: estimatedCostInr,
       ip_address: params.ipAddress || null,
       // Legacy/fallback fields
       feature,
       model: model || "unknown",
       request_status: params.status,
-      total_tokens: params.estimatedTokens || 0,
+      total_tokens: tokens,
       error_code: params.errorMessage || null,
       latency_ms: params.latencyMs || 0,
     };
@@ -94,8 +107,8 @@ export async function logAIUsage(params: LogAIUsageParams): Promise<void> {
         model: model || "unknown",
         input_tokens: 0,
         output_tokens: 0,
-        total_tokens: params.estimatedTokens || 0,
-        estimated_cost_inr: 0,
+        total_tokens: tokens,
+        estimated_cost_inr: estimatedCostInr,
         request_status: params.status,
         latency_ms: params.latencyMs || 0,
         error_code: params.errorMessage || null,

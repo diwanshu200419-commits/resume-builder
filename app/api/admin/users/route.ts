@@ -22,7 +22,11 @@ export async function GET(request: NextRequest) {
 
     const planFilter = searchParams.get("plan") || "all";
     const roleFilter = searchParams.get("role") || "all";
-    const searchQuery = (searchParams.get("search") || "").trim().toLowerCase();
+    const searchQuery = (searchParams.get("search") || "")
+      .trim()
+      .toLowerCase()
+      .replace(/[,()%]/g, " ")
+      .slice(0, 100);
     const sortBy = searchParams.get("sortBy") || "created"; // 'created' | 'active' | 'scans'
 
     // 2. Query REAL profiles from Supabase production database
@@ -86,7 +90,7 @@ export async function GET(request: NextRequest) {
     // 6. Query REAL AI usage logs
     const { data: aiLogsData } = await supabase
       .from("ai_usage_logs")
-      .select("estimated_cost_inr, total_tokens, feature, request_status, created_at");
+      .select("estimated_cost_inr, total_tokens, feature, model, gemini_model_used, request_status, status, created_at");
 
     const aiLogs = aiLogsData || [];
 
@@ -133,10 +137,15 @@ export async function GET(request: NextRequest) {
     const active7d = allProfiles.filter((u: any) => u.last_seen_at && u.last_seen_at >= day7).length;
     const active30d = allProfiles.filter((u: any) => u.last_seen_at && u.last_seen_at >= day30).length;
 
-    // MRR Equivalent (Active Recurring Subscriptions ONLY - Pro ₹99 / Premium ₹299)
+    // MRR Equivalent (Active & Non-Expired Recurring Subscriptions ONLY - Pro ₹99 / Premium ₹299)
     // Lifetime Career Pack is ONE-TIME REVENUE, NOT MRR.
-    const activeProCount = allProfiles.filter((u: any) => u.plan === "pro" && u.subscription_status === "active").length;
-    const activePremiumCount = allProfiles.filter((u: any) => u.plan === "premium" && u.subscription_status === "active").length;
+    const isNotExpired = (u: any) => !u.expires_at || new Date(u.expires_at).getTime() >= now_ts;
+    const activeProCount = allProfiles.filter(
+      (u: any) => (u.plan || "").toLowerCase() === "pro" && u.subscription_status === "active" && isNotExpired(u)
+    ).length;
+    const activePremiumCount = allProfiles.filter(
+      (u: any) => (u.plan || "").toLowerCase() === "premium" && u.subscription_status === "active" && isNotExpired(u)
+    ).length;
     const mrrEquivalent = (activeProCount * 99) + (activePremiumCount * 299);
 
     const careerPackCount = allProfiles.filter((u: any) => u.plan === "career_pack").length;
@@ -206,9 +215,25 @@ export async function GET(request: NextRequest) {
       .map(([keyword, count]) => ({ keyword, count }));
 
     // AI Usage and Real Token Cost
-    const totalAiCostInr = aiLogs.reduce((sum: number, log: any) => sum + Number(log.estimated_cost_inr || 0), 0);
+    const computeLogCostInr = (log: any): number => {
+      const explicit = Number(log.estimated_cost_inr || 0);
+      if (explicit > 0) return explicit;
+      const tokens = Number(log.total_tokens || 0);
+      const usedModel = String(log.gemini_model_used || log.model || "");
+      const ok = (log.status || log.request_status) === "success";
+      if (!ok || tokens <= 0 || usedModel === "cache-hit" || usedModel === "ats-v2-deterministic" || usedModel === "rule-based-fallback") {
+        return 0;
+      }
+      return (tokens / 1000) * 0.025;
+    };
+
+    const totalAiCostInr = Number(
+      aiLogs.reduce((sum: number, log: any) => sum + computeLogCostInr(log), 0).toFixed(2)
+    );
     const aiLogsThisMonth = aiLogs.filter((log: any) => log.created_at >= monthStart);
-    const aiCostThisMonthInr = aiLogsThisMonth.reduce((sum: number, log: any) => sum + Number(log.estimated_cost_inr || 0), 0);
+    const aiCostThisMonthInr = Number(
+      aiLogsThisMonth.reduce((sum: number, log: any) => sum + computeLogCostInr(log), 0).toFixed(2)
+    );
 
     const totalTokensUsed = aiLogs.reduce((sum: number, log: any) => sum + Number(log.total_tokens || 0), 0);
 
@@ -303,8 +328,8 @@ export async function GET(request: NextRequest) {
       pagination: {
         page,
         limit,
-        total: totalUsersCount || totalUsers,
-        totalPages: Math.ceil((totalUsersCount || totalUsers) / limit),
+        total: totalUsersCount ?? totalUsers,
+        totalPages: Math.max(1, Math.ceil((totalUsersCount ?? totalUsers) / limit)),
       },
       users: usersArr,
       paymentRequests,
