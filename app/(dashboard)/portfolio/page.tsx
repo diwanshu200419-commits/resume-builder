@@ -1068,33 +1068,33 @@ export default function PortfolioGeneratorPage() {
         {/* Right Preview Studio */}
         <div className="xl:col-span-7 space-y-4 flex flex-col w-full min-w-0">
           {/* Preview Controls Bar */}
-          <div className="flex items-center justify-between p-3 rounded-2xl bg-slate-900 border border-slate-800 text-white flex-wrap gap-2">
-            <div className="flex items-center gap-1 bg-slate-950 p-1 rounded-xl border border-slate-800">
+          <div className="flex items-center justify-between p-3 rounded-2xl bg-surface border border-border text-text-primary flex-wrap gap-2 shadow-sm">
+            <div className="flex items-center gap-1 bg-surface-elevated p-1 rounded-xl border border-border">
               <button
                 onClick={() => setActiveTab("visual")}
                 className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
-                  activeTab === "visual" ? "bg-slate-800 text-white shadow" : "text-slate-400 hover:text-slate-200"
+                  activeTab === "visual" ? "bg-surface text-text-primary shadow-sm border border-border/50" : "text-text-secondary hover:text-text-primary"
                 }`}
               >
-                <Eye className="w-3.5 h-3.5 text-emerald-400" /> Visual Preview
+                <Eye className="w-3.5 h-3.5 text-emerald-500 dark:text-emerald-400" /> Visual Preview
               </button>
               <button
                 onClick={() => setActiveTab("code")}
                 className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
-                  activeTab === "code" ? "bg-slate-800 text-white shadow" : "text-slate-400 hover:text-slate-200"
+                  activeTab === "code" ? "bg-surface text-text-primary shadow-sm border border-border/50" : "text-text-secondary hover:text-text-primary"
                 }`}
               >
-                <Code className="w-3.5 h-3.5 text-blue-400" /> HTML Source
+                <Code className="w-3.5 h-3.5 text-blue-500 dark:text-blue-400" /> HTML Source
               </button>
             </div>
 
             {activeTab === "visual" && (
-              <div className="flex items-center gap-1 bg-slate-950 p-1 rounded-xl border border-slate-800">
+              <div className="flex items-center gap-1 bg-surface-elevated p-1 rounded-xl border border-border">
                 <button
                   onClick={() => setDeviceView("desktop")}
                   title="Desktop View"
                   className={`p-1.5 rounded-lg text-xs transition-colors ${
-                    deviceView === "desktop" ? "bg-slate-800 text-emerald-400 font-bold" : "text-slate-400 hover:text-slate-200"
+                    deviceView === "desktop" ? "bg-surface text-emerald-600 dark:text-emerald-400 font-bold shadow-sm" : "text-text-secondary hover:text-text-primary"
                   }`}
                 >
                   <Laptop className="w-4 h-4" />
@@ -1103,7 +1103,7 @@ export default function PortfolioGeneratorPage() {
                   onClick={() => setDeviceView("tablet")}
                   title="Tablet View"
                   className={`p-1.5 rounded-lg text-xs transition-colors ${
-                    deviceView === "tablet" ? "bg-slate-800 text-emerald-400 font-bold" : "text-slate-400 hover:text-slate-200"
+                    deviceView === "tablet" ? "bg-surface text-emerald-600 dark:text-emerald-400 font-bold shadow-sm" : "text-text-secondary hover:text-text-primary"
                   }`}
                 >
                   <Tablet className="w-4 h-4" />
@@ -1112,7 +1112,7 @@ export default function PortfolioGeneratorPage() {
                   onClick={() => setDeviceView("mobile")}
                   title="Mobile View"
                   className={`p-1.5 rounded-lg text-xs transition-colors ${
-                    deviceView === "mobile" ? "bg-slate-800 text-emerald-400 font-bold" : "text-slate-400 hover:text-slate-200"
+                    deviceView === "mobile" ? "bg-surface text-emerald-600 dark:text-emerald-400 font-bold shadow-sm" : "text-text-secondary hover:text-text-primary"
                   }`}
                 >
                   <Smartphone className="w-4 h-4" />
@@ -1126,28 +1126,28 @@ export default function PortfolioGeneratorPage() {
                   variant="ghost"
                   size="sm"
                   onClick={handleCopyCode}
-                  className="h-8 text-xs text-slate-300 hover:text-white gap-1.5"
+                  className="h-8 text-xs text-text-secondary hover:text-text-primary gap-1.5"
                 >
-                  {copied ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
+                  {copied ? <Check className="w-3.5 h-3.5 text-emerald-500 dark:text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
                   {copied ? "Copied" : "Copy"}
                 </Button>
                 <Button
                   size="sm"
                   onClick={handleDownloadZip}
                   variant="outline"
-                  className="h-8 text-xs border-slate-700 bg-slate-800 text-slate-200 hover:bg-slate-700 gap-1.5"
+                  className="h-8 text-xs border-border bg-surface-elevated text-text-primary hover:bg-surface gap-1.5"
                 >
-                  <FolderArchive className="w-3.5 h-3.5 text-blue-400" /> ZIP Bundle
+                  <FolderArchive className="w-3.5 h-3.5 text-blue-500 dark:text-blue-400" /> ZIP Bundle
                 </Button>
               </div>
             )}
           </div>
 
           {/* Viewport Frame */}
-          <div className="w-full flex items-center justify-center bg-slate-950 rounded-3xl border border-slate-800 p-2 sm:p-4 relative overflow-hidden shadow-2xl">
+          <div className="w-full flex items-center justify-center bg-surface-elevated rounded-3xl border border-border p-2 sm:p-4 relative overflow-hidden shadow-xl">
             {activeTab === "visual" ? (
               <div
-                className={`h-[680px] bg-slate-950 rounded-2xl overflow-hidden border border-slate-800 shadow-2xl transition-all duration-300 relative w-full ${
+                className={`h-[680px] bg-background rounded-2xl overflow-hidden border border-border shadow-xl transition-all duration-300 relative w-full ${
                   deviceView === "desktop"
                     ? "max-w-full"
                     : deviceView === "tablet"
@@ -1176,22 +1176,22 @@ export default function PortfolioGeneratorPage() {
       {/* Deployment Center Modal */}
       {deployModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4">
-          <Card className="bg-slate-900 border-slate-700 max-w-2xl w-full p-6 space-y-6 shadow-2xl relative max-h-[90vh] overflow-y-auto text-white">
-            <div className="flex items-center justify-between border-b border-slate-800 pb-4">
+          <Card className="bg-surface border-border max-w-2xl w-full p-6 space-y-6 shadow-2xl relative max-h-[90vh] overflow-y-auto text-text-primary">
+            <div className="flex items-center justify-between border-b border-border pb-4">
               <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400">
+                <div className="w-9 h-9 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-600 dark:text-emerald-400">
                   <Rocket className="w-5 h-5" />
                 </div>
                 <div>
-                  <h2 className="text-lg font-bold text-white">Free Deployment &amp; Hosting Center</h2>
-                  <p className="text-xs text-slate-400">Choose your preferred free hosting platform</p>
+                  <h2 className="text-lg font-bold text-text-primary">Free Deployment &amp; Hosting Center</h2>
+                  <p className="text-xs text-text-muted">Choose your preferred free hosting platform</p>
                 </div>
               </div>
               <Button
                 variant="ghost"
                 size="sm"
                 onClick={() => setDeployModalOpen(false)}
-                className="text-slate-400 hover:text-white"
+                className="text-text-muted hover:text-text-primary"
               >
                 ✕
               </Button>
@@ -1203,58 +1203,58 @@ export default function PortfolioGeneratorPage() {
                 onClick={() => setDeployPlatform("netlify")}
                 className={`p-3.5 rounded-2xl border text-center space-y-1 transition-all ${
                   deployPlatform === "netlify"
-                    ? "bg-emerald-950/40 border-emerald-500 text-white font-bold"
-                    : "bg-slate-950 border-slate-800 text-slate-400 hover:border-slate-700"
+                    ? "bg-emerald-500/15 dark:bg-emerald-950/40 border-emerald-500 text-text-primary font-bold"
+                    : "bg-surface-elevated border-border text-text-secondary hover:border-text-muted"
                 }`}
               >
                 <div className="font-bold text-xs">Netlify Drop</div>
-                <div className="text-[10px] text-emerald-400">1-Click (10 Seconds)</div>
+                <div className="text-[10px] text-emerald-600 dark:text-emerald-400">1-Click (10 Seconds)</div>
               </button>
               <button
                 onClick={() => setDeployPlatform("vercel")}
                 className={`p-3.5 rounded-2xl border text-center space-y-1 transition-all ${
                   deployPlatform === "vercel"
-                    ? "bg-blue-950/40 border-blue-500 text-white font-bold"
-                    : "bg-slate-950 border-slate-800 text-slate-400 hover:border-slate-700"
+                    ? "bg-blue-500/15 dark:bg-blue-950/40 border-blue-500 text-text-primary font-bold"
+                    : "bg-surface-elevated border-border text-text-secondary hover:border-text-muted"
                 }`}
               >
                 <div className="font-bold text-xs">Vercel CLI / Git</div>
-                <div className="text-[10px] text-blue-400">Custom Domains</div>
+                <div className="text-[10px] text-blue-600 dark:text-blue-400">Custom Domains</div>
               </button>
               <button
                 onClick={() => setDeployPlatform("github")}
                 className={`p-3.5 rounded-2xl border text-center space-y-1 transition-all ${
                   deployPlatform === "github"
-                    ? "bg-purple-950/40 border-purple-500 text-white font-bold"
-                    : "bg-slate-950 border-slate-800 text-slate-400 hover:border-slate-700"
+                    ? "bg-purple-500/15 dark:bg-purple-950/40 border-purple-500 text-text-primary font-bold"
+                    : "bg-surface-elevated border-border text-text-secondary hover:border-text-muted"
                 }`}
               >
                 <div className="font-bold text-xs">GitHub Pages</div>
-                <div className="text-[10px] text-purple-400">Free Open Source</div>
+                <div className="text-[10px] text-purple-600 dark:text-purple-400">Free Open Source</div>
               </button>
             </div>
 
             {/* Platform Instructions */}
             {deployPlatform === "netlify" && (
-              <div className="space-y-4 bg-slate-950/60 p-5 rounded-2xl border border-slate-800">
+              <div className="space-y-4 bg-surface-elevated p-5 rounded-2xl border border-border">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-emerald-400 uppercase tracking-wider">Fastest: Netlify Drop</span>
-                  <Badge variant="outline" className="text-[10px] border-emerald-500/40 text-emerald-300">
+                  <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400 uppercase tracking-wider">Fastest: Netlify Drop</span>
+                  <Badge variant="outline" className="text-[10px] border-emerald-500/40 text-emerald-700 dark:text-emerald-300">
                     No Account Needed
                   </Badge>
                 </div>
-                <ol className="space-y-2.5 text-xs text-slate-300 leading-relaxed">
+                <ol className="space-y-2.5 text-xs text-text-secondary leading-relaxed">
                   <li className="flex items-start gap-2">
-                    <span className="w-5 h-5 rounded-full bg-emerald-950 border border-emerald-700 text-emerald-300 font-bold flex items-center justify-center shrink-0">1</span>
+                    <span className="w-5 h-5 rounded-full bg-emerald-500/15 border border-emerald-500/40 text-emerald-700 dark:text-emerald-300 font-bold flex items-center justify-center shrink-0">1</span>
                     <span>Click below to download your ready-to-host file and launch Netlify Drop.</span>
                   </li>
                   <li className="flex items-start gap-2">
-                    <span className="w-5 h-5 rounded-full bg-emerald-950 border border-emerald-700 text-emerald-300 font-bold flex items-center justify-center shrink-0">2</span>
+                    <span className="w-5 h-5 rounded-full bg-emerald-500/15 border border-emerald-500/40 text-emerald-700 dark:text-emerald-300 font-bold flex items-center justify-center shrink-0">2</span>
                     <span>Drag and drop the downloaded file (or unzipped folder) directly into Netlify.</span>
                   </li>
                   <li className="flex items-start gap-2">
-                    <span className="w-5 h-5 rounded-full bg-emerald-950 border border-emerald-700 text-emerald-300 font-bold flex items-center justify-center shrink-0">3</span>
-                    <span>Your portfolio goes live instantly with a free SSL URL (e.g. <code className="text-emerald-300">https://yourname.netlify.app</code>).</span>
+                    <span className="w-5 h-5 rounded-full bg-emerald-500/15 border border-emerald-500/40 text-emerald-700 dark:text-emerald-300 font-bold flex items-center justify-center shrink-0">3</span>
+                    <span>Your portfolio goes live instantly with a free SSL URL (e.g. <code className="text-emerald-700 dark:text-emerald-300">https://yourname.netlify.app</code>).</span>
                   </li>
                 </ol>
 
@@ -1268,21 +1268,21 @@ export default function PortfolioGeneratorPage() {
                   <Button
                     onClick={handleLaunchNetlifyDropZip}
                     variant="outline"
-                    className="w-full border-slate-700 bg-slate-800 text-slate-200 hover:bg-slate-700 text-xs gap-2"
+                    className="w-full border-border bg-surface text-text-primary hover:bg-surface-elevated text-xs gap-2"
                   >
-                    <FolderArchive className="w-4 h-4 text-blue-400" /> Download ZIP &amp; Open Netlify ↗
+                    <FolderArchive className="w-4 h-4 text-blue-500 dark:text-blue-400" /> Download ZIP &amp; Open Netlify ↗
                   </Button>
                 </div>
               </div>
             )}
 
             {deployPlatform === "vercel" && (
-              <div className="space-y-4 bg-slate-950/60 p-5 rounded-2xl border border-slate-800">
-                <span className="text-xs font-bold text-blue-400 uppercase tracking-wider">Vercel CLI / Static Deploy</span>
-                <p className="text-xs text-slate-300 leading-relaxed">
+              <div className="space-y-4 bg-surface-elevated p-5 rounded-2xl border border-border">
+                <span className="text-xs font-bold text-blue-600 dark:text-blue-400 uppercase tracking-wider">Vercel CLI / Static Deploy</span>
+                <p className="text-xs text-text-secondary leading-relaxed">
                   Deploy via the official Vercel CLI in 2 commands:
                 </p>
-                <div className="bg-slate-900 p-3 rounded-xl border border-slate-800 font-mono text-xs text-blue-300 space-y-1">
+                <div className="bg-surface p-3 rounded-xl border border-border font-mono text-xs text-blue-700 dark:text-blue-300 space-y-1">
                   <div># 1. Download your ZIP bundle and unzip into a folder</div>
                   <div>cd my-portfolio</div>
                   <div># 2. Run Vercel CLI to deploy</div>
@@ -1298,13 +1298,13 @@ export default function PortfolioGeneratorPage() {
             )}
 
             {deployPlatform === "github" && (
-              <div className="space-y-4 bg-slate-950/60 p-5 rounded-2xl border border-slate-800">
-                <span className="text-xs font-bold text-purple-400 uppercase tracking-wider">GitHub Pages (Free Hosting)</span>
-                <ol className="space-y-2 text-xs text-slate-300 leading-relaxed">
-                  <li>1. Create a repository named <code className="text-purple-300 font-mono">&lt;username&gt;.github.io</code></li>
-                  <li>2. Upload your downloaded <code className="text-purple-300 font-mono">index.html</code> to the root branch.</li>
-                  <li>3. Go to Repo Settings → Pages → Deploy from branch <code className="text-purple-300 font-mono">main</code>.</li>
-                  <li>4. Your site will be live at <code className="text-purple-300 font-mono">https://&lt;username&gt;.github.io</code>.</li>
+              <div className="space-y-4 bg-surface-elevated p-5 rounded-2xl border border-border">
+                <span className="text-xs font-bold text-purple-600 dark:text-purple-400 uppercase tracking-wider">GitHub Pages (Free Hosting)</span>
+                <ol className="space-y-2 text-xs text-text-secondary leading-relaxed">
+                  <li>1. Create a repository named <code className="text-purple-700 dark:text-purple-300 font-mono">&lt;username&gt;.github.io</code></li>
+                  <li>2. Upload your downloaded <code className="text-purple-700 dark:text-purple-300 font-mono">index.html</code> to the root branch.</li>
+                  <li>3. Go to Repo Settings → Pages → Deploy from branch <code className="text-purple-700 dark:text-purple-300 font-mono">main</code>.</li>
+                  <li>4. Your site will be live at <code className="text-purple-700 dark:text-purple-300 font-mono">https://&lt;username&gt;.github.io</code>.</li>
                 </ol>
                 <Button
                   onClick={handleDownloadHtml}
@@ -1316,15 +1316,15 @@ export default function PortfolioGeneratorPage() {
             )}
 
             {/* Truthful Deployment Status & Persistence */}
-            <div className="pt-3 border-t border-slate-800 space-y-3">
-              <label className="text-xs font-bold uppercase tracking-wider text-slate-400 flex items-center justify-between">
+            <div className="pt-3 border-t border-border space-y-3">
+              <label className="text-xs font-bold uppercase tracking-wider text-text-muted flex items-center justify-between">
                 <span>Save Your Deployed Portfolio URL</span>
                 {savedLiveUrl ? (
-                  <span className="text-emerald-400 font-bold flex items-center gap-1">
+                  <span className="text-emerald-600 dark:text-emerald-400 font-bold flex items-center gap-1">
                     <CheckCircle2 className="w-3.5 h-3.5" /> Saved to Profile
                   </span>
                 ) : (
-                  <span className="text-slate-500 font-normal">Connects to your dashboard</span>
+                  <span className="text-text-muted font-normal">Connects to your dashboard</span>
                 )}
               </label>
               <div className="flex items-center gap-2">
@@ -1332,7 +1332,7 @@ export default function PortfolioGeneratorPage() {
                   value={userLiveUrl}
                   onChange={(e) => setUserLiveUrl(e.target.value)}
                   placeholder="e.g. https://my-portfolio.netlify.app or https://diwanshu.dev"
-                  className="bg-slate-950 border-slate-800 text-xs text-white"
+                  className="bg-surface-elevated border-border text-xs text-text-primary"
                 />
                 <Button
                   onClick={handleSaveLiveUrl}
@@ -1343,7 +1343,7 @@ export default function PortfolioGeneratorPage() {
                   Save URL
                 </Button>
               </div>
-              <p className="text-[11px] text-slate-400">
+              <p className="text-[11px] text-text-muted">
                 Once saved, your portfolio link will be displayed across your Vaylo dashboard and profile for easy sharing with recruiters.
               </p>
             </div>

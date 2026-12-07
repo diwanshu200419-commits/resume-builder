@@ -175,24 +175,24 @@ export function Hero() {
               </div>
 
               {/* Interactive AI Chat Assistant Box */}
-              <div className="p-3.5 rounded-xl bg-slate-900 text-white space-y-3 shadow-inner">
-                <div className="flex items-center justify-between text-[11px] border-b border-slate-800 pb-2">
-                  <span className="font-bold flex items-center gap-1.5 text-indigo-400">
+              <div className="p-3.5 rounded-xl bg-surface-elevated border border-border text-text-primary space-y-3 shadow-inner">
+                <div className="flex items-center justify-between text-[11px] border-b border-border pb-2">
+                  <span className="font-bold flex items-center gap-1.5 text-indigo-600 dark:text-indigo-400">
                     <Sparkles className="w-3.5 h-3.5" /> Interactive AI Career Assistant
                   </span>
-                  <span className="text-[10px] text-emerald-400 font-semibold flex items-center gap-1">
-                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" /> Ready
+                  <span className="text-[10px] text-emerald-600 dark:text-emerald-400 font-semibold flex items-center gap-1">
+                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 dark:bg-emerald-400 animate-pulse" /> Ready
                   </span>
                 </div>
 
                 <div className="max-h-36 overflow-y-auto space-y-2 pr-1 text-xs">
                   {chatMessages.map((m, idx) => (
-                    <div key={idx} className={`p-2.5 rounded-lg text-xs leading-relaxed ${m.sender === "user" ? "bg-indigo-600 text-white font-medium ml-4 text-right" : "bg-slate-800 text-slate-200 border border-slate-700 mr-4"}`}>
+                    <div key={idx} className={`p-2.5 rounded-lg text-xs leading-relaxed ${m.sender === "user" ? "bg-indigo-600 text-white font-medium ml-4 text-right" : "bg-surface text-text-primary border border-border mr-4"}`}>
                       {m.text}
                     </div>
                   ))}
                   {chatLoading && (
-                    <div className="flex items-center gap-1.5 text-xs text-indigo-300">
+                    <div className="flex items-center gap-1.5 text-xs text-indigo-600 dark:text-indigo-300">
                       <Loader2 className="w-3.5 h-3.5 animate-spin" /> AI is generating response...
                     </div>
                   )}
@@ -203,7 +203,7 @@ export function Hero() {
                     value={chatInput}
                     onChange={(e) => setChatInput(e.target.value)}
                     placeholder="Ask AI anything about your resume..."
-                    className="flex-1 bg-slate-800 border border-slate-700 rounded-lg px-3 py-1.5 text-xs text-slate-100 placeholder:text-slate-400 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                    className="flex-1 bg-surface border border-border rounded-lg px-3 py-1.5 text-xs text-text-primary placeholder:text-text-muted focus:outline-none focus:ring-1 focus:ring-indigo-500"
                   />
                   <button type="submit" disabled={chatLoading || !chatInput.trim()} className="p-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white transition disabled:opacity-50">
                     <Send className="w-3.5 h-3.5" />

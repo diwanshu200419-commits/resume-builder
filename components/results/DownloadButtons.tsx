@@ -103,7 +103,7 @@ export function DownloadButtons({ analysisId, profile, jobTitle }: DownloadButto
         <Button
           size="lg"
           variant="outline"
-          className="gap-2 flex-1 border-slate-700 hover:bg-slate-800/60 text-slate-200 font-semibold transition-all"
+          className="gap-2 flex-1 border-border hover:bg-surface-elevated text-text-primary font-semibold transition-all"
           onClick={() => handleDownload("docx")}
           disabled={downloading !== null}
         >

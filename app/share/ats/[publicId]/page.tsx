@@ -47,13 +47,13 @@ export default async function SharedATSResultPage({ params }: SharePageProps) {
 
   if (!shareData || !shareData.isPublic) {
     return (
-      <div className="min-h-screen bg-slate-950 flex items-center justify-center p-6 text-white text-center">
+      <div className="min-h-screen bg-background flex items-center justify-center p-6 text-text-primary text-center">
         <div className="max-w-md space-y-4">
           <div className="w-16 h-16 rounded-2xl bg-amber-500/10 border border-amber-500/20 text-amber-400 flex items-center justify-center mx-auto">
             <FileSearch className="w-8 h-8" />
           </div>
           <h1 className="text-2xl font-bold">Share Result Not Available</h1>
-          <p className="text-xs text-slate-400 leading-relaxed">
+          <p className="text-xs text-text-secondary leading-relaxed">
             This share link does not exist or the owner has stopped public sharing.
           </p>
           <Link href="/free-ats-resume-checker">
@@ -76,37 +76,37 @@ export default async function SharedATSResultPage({ params }: SharePageProps) {
   ];
 
   return (
-    <div className="min-h-screen bg-slate-950 text-white flex flex-col justify-between py-12 px-4 sm:px-6 lg:px-8 relative overflow-hidden">
+    <div className="min-h-screen bg-background text-text-primary flex flex-col justify-between py-12 px-4 sm:px-6 lg:px-8 relative overflow-hidden">
       {/* Background Ambient Glow */}
       <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[400px] bg-gradient-to-b from-indigo-500/15 via-purple-500/5 to-transparent blur-3xl pointer-events-none" />
 
       {/* Header Brand */}
       <div className="max-w-xl mx-auto w-full text-center mb-8 relative z-10">
-        <Link href="/" className="inline-flex items-center gap-2 text-2xl font-extrabold text-white tracking-tight">
+        <Link href="/" className="inline-flex items-center gap-2 text-2xl font-extrabold text-text-primary tracking-tight">
           <Sparkles className="w-6 h-6 text-indigo-400" />
           Vaylo<span className="text-indigo-400">AI</span>
         </Link>
-        <p className="text-xs text-slate-400 mt-1 font-medium">AI Career Copilot — Official ATS Match Analysis</p>
+        <p className="text-xs text-text-secondary mt-1 font-medium">AI Career Copilot — Official ATS Match Analysis</p>
       </div>
 
       {/* Main Score Card */}
       <div className="max-w-xl mx-auto w-full relative z-10">
-        <Card className="border-slate-800 bg-slate-900/80 backdrop-blur-xl shadow-2xl overflow-hidden">
+        <Card className="border-border bg-surface backdrop-blur-xl shadow-2xl overflow-hidden">
           <CardContent className="p-6 sm:p-8 space-y-6">
             {/* Score Circle Header */}
-            <div className="flex flex-col sm:flex-row items-center gap-6 p-6 rounded-2xl bg-slate-950/70 border border-slate-800/80">
+            <div className="flex flex-col sm:flex-row items-center gap-6 p-6 rounded-2xl bg-surface-elevated border border-border">
               <div className="relative w-24 h-24 rounded-full border-4 border-emerald-500/30 flex items-center justify-center bg-emerald-500/10 shrink-0">
                 <span className="text-4xl font-black text-emerald-400">{score}</span>
-                <span className="text-[10px] font-bold text-slate-400 absolute bottom-1">/100</span>
+                <span className="text-[10px] font-bold text-text-muted absolute bottom-1">/100</span>
               </div>
               <div className="text-center sm:text-left space-y-1">
                 <span className="text-[10px] font-bold uppercase tracking-wider text-indigo-400 bg-indigo-500/10 px-2.5 py-0.5 rounded-full border border-indigo-500/20">
                   Verified ATS Score
                 </span>
-                <h2 className="text-xl sm:text-2xl font-extrabold text-white">
+                <h2 className="text-xl sm:text-2xl font-extrabold text-text-primary">
                   {score >= 80 ? "Strong ATS Resume Match" : score >= 65 ? "Good ATS Match" : "Needs Optimization"}
                 </h2>
-                <p className="text-xs text-slate-400 leading-relaxed">
+                <p className="text-xs text-text-secondary leading-relaxed">
                   Evaluated using VayloAI&apos;s 100-Point ATS Matching System.
                 </p>
               </div>
@@ -114,15 +114,15 @@ export default async function SharedATSResultPage({ params }: SharePageProps) {
 
             {/* Category Scores */}
             <div className="space-y-3 pt-2">
-              <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">Score Breakdown By Category</p>
+              <p className="text-[11px] font-bold uppercase tracking-wider text-text-muted">Score Breakdown By Category</p>
               <div className="space-y-2.5">
                 {categories.map((cat) => (
                   <div key={cat.name} className="space-y-1">
-                    <div className="flex justify-between text-xs font-semibold text-slate-300">
+                    <div className="flex justify-between text-xs font-semibold text-text-primary">
                       <span>{cat.name}</span>
                       <span className="font-mono font-bold text-emerald-400">{cat.score}%</span>
                     </div>
-                    <div className="h-2 w-full bg-slate-950 rounded-full overflow-hidden border border-slate-800">
+                    <div className="h-2 w-full bg-surface-elevated rounded-full overflow-hidden border border-border">
                       <div className={`h-full ${cat.color} rounded-full transition-all duration-500`} style={{ width: `${cat.score}%` }} />
                     </div>
                   </div>
@@ -131,7 +131,7 @@ export default async function SharedATSResultPage({ params }: SharePageProps) {
             </div>
 
             {/* Privacy Proof Banner */}
-            <div className="p-3 bg-slate-950/80 rounded-xl border border-slate-800/80 text-[11px] text-slate-400 flex items-center gap-2">
+            <div className="p-3 bg-surface-elevated rounded-xl border border-border text-[11px] text-text-secondary flex items-center gap-2">
               <ShieldCheck className="w-4 h-4 text-emerald-400 shrink-0" />
               <span>Privacy Verified: No personal resume details or contact data are exposed on public share cards.</span>
             </div>

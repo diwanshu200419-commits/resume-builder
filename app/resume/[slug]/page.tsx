@@ -87,7 +87,7 @@ export default function RoleResumeGuidePage({ params }: RolePageProps) {
   const otherRoleSlugs = Object.keys(ROLE_PAGES_DATA).filter((s) => s !== data.slug).slice(0, 6);
 
   return (
-    <div className="min-h-screen bg-slate-950 text-white flex flex-col justify-between">
+    <div className="min-h-screen bg-background text-text-primary flex flex-col justify-between">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
@@ -97,12 +97,12 @@ export default function RoleResumeGuidePage({ params }: RolePageProps) {
       <main className="flex-1 pt-28 pb-16 px-4 sm:px-6 lg:px-8">
         <div className="max-w-4xl mx-auto space-y-12">
           {/* Breadcrumb Navigation */}
-          <nav className="flex items-center gap-2 text-xs text-slate-400">
+          <nav className="flex items-center gap-2 text-xs text-text-muted">
             <Link href="/" className="hover:text-indigo-400">Home</Link>
             <span>/</span>
             <Link href="/free-ats-resume-checker" className="hover:text-indigo-400">Resume Guides</Link>
             <span>/</span>
-            <span className="text-slate-200 font-semibold">{data.targetRole}</span>
+            <span className="text-text-primary font-semibold">{data.targetRole}</span>
           </nav>
 
           {/* Hero Section */}
@@ -110,20 +110,20 @@ export default function RoleResumeGuidePage({ params }: RolePageProps) {
             <Badge variant="outline" className="border-indigo-500/30 bg-indigo-500/10 text-indigo-300 text-xs font-semibold px-3 py-1">
               Official ATS Resume & Keywords Guide
             </Badge>
-            <h1 className="text-3xl sm:text-5xl font-black text-white tracking-tight leading-tight">
+            <h1 className="text-3xl sm:text-5xl font-black text-text-primary tracking-tight leading-tight">
               {data.title}
             </h1>
-            <p className="text-base sm:text-lg text-slate-400 max-w-3xl leading-relaxed">
+            <p className="text-base sm:text-lg text-text-secondary max-w-3xl leading-relaxed">
               {data.subtitle}
             </p>
 
             {/* Instant Scanner CTA Box */}
-            <div className="p-6 rounded-2xl bg-gradient-to-r from-indigo-900/40 via-purple-900/20 to-slate-900 border border-indigo-500/30 flex flex-col sm:flex-row items-center justify-between gap-6 shadow-xl mt-6">
+            <div className="p-6 rounded-2xl bg-gradient-to-r from-indigo-500/10 via-purple-500/10 to-surface dark:from-indigo-900/40 dark:via-purple-900/20 dark:to-slate-900 border border-indigo-500/30 flex flex-col sm:flex-row items-center justify-between gap-6 shadow-xl mt-6">
               <div className="space-y-1 text-center sm:text-left">
-                <h3 className="text-lg font-bold text-white flex items-center gap-2 justify-center sm:justify-start">
+                <h3 className="text-lg font-bold text-text-primary flex items-center gap-2 justify-center sm:justify-start">
                   <Sparkles className="w-5 h-5 text-indigo-400" /> Check Your {data.targetRole} ATS Score
                 </h3>
-                <p className="text-xs text-slate-300">
+                <p className="text-xs text-text-secondary">
                   Scan your resume against Greenhouse, Workday &amp; Lever ATS filters in 10 seconds.
                 </p>
               </div>
@@ -137,12 +137,12 @@ export default function RoleResumeGuidePage({ params }: RolePageProps) {
 
           {/* Recommended Structure */}
           <section className="space-y-4">
-            <h2 className="text-2xl font-extrabold text-white flex items-center gap-2">
+            <h2 className="text-2xl font-extrabold text-text-primary flex items-center gap-2">
               <FileText className="w-6 h-6 text-indigo-400" /> Recommended Resume Structure
             </h2>
-            <Card className="border-slate-800 bg-slate-900/80">
+            <Card className="border-border bg-surface shadow-sm">
               <CardContent className="p-6">
-                <ul className="space-y-3 text-sm text-slate-300">
+                <ul className="space-y-3 text-sm text-text-secondary">
                   {data.recommendedStructure.map((item, idx) => (
                     <li key={idx} className="flex items-start gap-3">
                       <span className="w-6 h-6 rounded-full bg-indigo-500/20 text-indigo-400 font-mono font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">
@@ -158,11 +158,11 @@ export default function RoleResumeGuidePage({ params }: RolePageProps) {
 
           {/* Must-Have & Preferred Keywords */}
           <section className="space-y-4">
-            <h2 className="text-2xl font-extrabold text-white flex items-center gap-2">
+            <h2 className="text-2xl font-extrabold text-text-primary flex items-center gap-2">
               <Code2 className="w-6 h-6 text-indigo-400" /> High-Intent ATS Keywords for {data.targetRole}
             </h2>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <Card className="border-slate-800 bg-slate-900/80">
+              <Card className="border-border bg-surface shadow-sm">
                 <CardContent className="p-6 space-y-3">
                   <h3 className="text-sm font-bold text-emerald-400 uppercase tracking-wider flex items-center gap-2">
                     <CheckCircle2 className="w-4 h-4" /> Must-Have Technical Keywords (35% Weight)
@@ -177,7 +177,7 @@ export default function RoleResumeGuidePage({ params }: RolePageProps) {
                 </CardContent>
               </Card>
 
-              <Card className="border-slate-800 bg-slate-900/80">
+              <Card className="border-border bg-surface shadow-sm">
                 <CardContent className="p-6 space-y-3">
                   <h3 className="text-sm font-bold text-purple-400 uppercase tracking-wider flex items-center gap-2">
                     <Sparkles className="w-4 h-4" /> Preferred / Bonus Keywords (30% Weight)
@@ -196,16 +196,16 @@ export default function RoleResumeGuidePage({ params }: RolePageProps) {
 
           {/* Before & After Bullet Formulas */}
           <section className="space-y-4">
-            <h2 className="text-2xl font-extrabold text-white">Google X-Y-Z Bullet Point Optimization Examples</h2>
+            <h2 className="text-2xl font-extrabold text-text-primary">Google X-Y-Z Bullet Point Optimization Examples</h2>
             <div className="space-y-4">
               {data.exampleBullets.map((bullet, idx) => (
-                <Card key={idx} className="border-slate-800 bg-slate-900/80">
+                <Card key={idx} className="border-border bg-surface shadow-sm">
                   <CardContent className="p-6 space-y-4">
                     <div className="space-y-2">
                       <div className="text-xs font-bold text-rose-400 uppercase tracking-wider flex items-center gap-1">
                         <AlertCircle className="w-3.5 h-3.5" /> Weak / Generic Bullet:
                       </div>
-                      <p className="text-xs font-mono bg-slate-950 p-3 rounded-lg text-slate-400 border border-slate-800">
+                      <p className="text-xs font-mono bg-surface-elevated p-3 rounded-lg text-text-secondary border border-border">
                         &quot;{bullet.before}&quot;
                       </p>
                     </div>
@@ -219,7 +219,7 @@ export default function RoleResumeGuidePage({ params }: RolePageProps) {
                       </p>
                     </div>
 
-                    <p className="text-xs text-slate-400 italic">💡 {bullet.explanation}</p>
+                    <p className="text-xs text-text-muted italic">💡 {bullet.explanation}</p>
                   </CardContent>
                 </Card>
               ))}
@@ -228,12 +228,12 @@ export default function RoleResumeGuidePage({ params }: RolePageProps) {
 
           {/* What Recruiters Look For vs Common Mistakes */}
           <section className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <Card className="border-slate-800 bg-slate-900/80">
+            <Card className="border-border bg-surface shadow-sm">
               <CardContent className="p-6 space-y-3">
                 <h3 className="text-base font-bold text-emerald-400 flex items-center gap-2">
                   <CheckCircle2 className="w-5 h-5" /> What Recruiters Look For
                 </h3>
-                <ul className="space-y-2 text-xs text-slate-300">
+                <ul className="space-y-2 text-xs text-text-secondary">
                   {data.recruiterFocus.map((item, idx) => (
                     <li key={idx} className="flex items-start gap-2">
                       <span className="text-emerald-400 font-bold">•</span>
@@ -244,12 +244,12 @@ export default function RoleResumeGuidePage({ params }: RolePageProps) {
               </CardContent>
             </Card>
 
-            <Card className="border-slate-800 bg-slate-900/80">
+            <Card className="border-border bg-surface shadow-sm">
               <CardContent className="p-6 space-y-3">
                 <h3 className="text-base font-bold text-rose-400 flex items-center gap-2">
                   <AlertCircle className="w-5 h-5" /> Common Screening Mistakes
                 </h3>
-                <ul className="space-y-2 text-xs text-slate-300">
+                <ul className="space-y-2 text-xs text-text-secondary">
                   {data.commonMistakes.map((item, idx) => (
                     <li key={idx} className="flex items-start gap-2">
                       <span className="text-rose-400 font-bold">•</span>
@@ -270,15 +270,15 @@ export default function RoleResumeGuidePage({ params }: RolePageProps) {
 
           {/* FAQ Section */}
           <section className="space-y-4">
-            <h2 className="text-2xl font-extrabold text-white flex items-center gap-2">
+            <h2 className="text-2xl font-extrabold text-text-primary flex items-center gap-2">
               <HelpCircle className="w-6 h-6 text-indigo-400" /> Frequently Asked Questions
             </h2>
             <div className="space-y-3">
               {data.faq.map((item, idx) => (
-                <Card key={idx} className="border-slate-800 bg-slate-900/80">
+                <Card key={idx} className="border-border bg-surface shadow-sm">
                   <CardContent className="p-5 space-y-2">
-                    <h3 className="text-sm font-bold text-slate-200">{item.question}</h3>
-                    <p className="text-xs text-slate-400 leading-relaxed">{item.answer}</p>
+                    <h3 className="text-sm font-bold text-text-primary">{item.question}</h3>
+                    <p className="text-xs text-text-secondary leading-relaxed">{item.answer}</p>
                   </CardContent>
                 </Card>
               ))}
@@ -286,11 +286,11 @@ export default function RoleResumeGuidePage({ params }: RolePageProps) {
           </section>
 
           {/* Bottom Conversion CTA */}
-          <div className="p-8 rounded-3xl bg-gradient-to-r from-indigo-900/60 via-purple-900/40 to-slate-900 border border-indigo-500/40 text-center space-y-4 shadow-2xl">
-            <h2 className="text-2xl sm:text-3xl font-extrabold text-white">
+          <div className="p-8 rounded-3xl bg-gradient-to-r from-indigo-500/15 via-purple-500/10 to-surface dark:from-indigo-900/60 dark:via-purple-900/40 dark:to-slate-900 border border-indigo-500/40 text-center space-y-4 shadow-2xl">
+            <h2 className="text-2xl sm:text-3xl font-extrabold text-text-primary">
               Ready to Scan Your {data.targetRole} Resume?
             </h2>
-            <p className="text-xs sm:text-sm text-slate-300 max-w-xl mx-auto">
+            <p className="text-xs sm:text-sm text-text-secondary max-w-xl mx-auto">
               Get your instant 100-Point ATS score breakdown, missing keyword alerts, and 1-click AI bullet fixes.
             </p>
             <div className="pt-2">
@@ -303,15 +303,15 @@ export default function RoleResumeGuidePage({ params }: RolePageProps) {
           </div>
 
           {/* Internal Links to Other Role Guides */}
-          <section className="pt-6 border-t border-slate-800 space-y-3">
-            <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400">Explore Other Role Guides</h3>
+          <section className="pt-6 border-t border-border space-y-3">
+            <h3 className="text-xs font-bold uppercase tracking-wider text-text-muted">Explore Other Role Guides</h3>
             <div className="flex flex-wrap gap-2">
               {otherRoleSlugs.map((slug) => {
                 const item = ROLE_PAGES_DATA[slug];
                 if (!item) return null;
                 return (
                   <Link key={slug} href={`/resume/${slug}`}>
-                    <span className="px-3 py-1.5 bg-slate-900 border border-slate-800 hover:border-indigo-500/50 text-slate-300 text-xs rounded-lg transition-colors inline-block">
+                    <span className="px-3 py-1.5 bg-surface border border-border hover:border-indigo-500/50 text-text-secondary hover:text-text-primary text-xs rounded-lg transition-colors inline-block">
                       {item.targetRole} Resume
                     </span>
                   </Link>

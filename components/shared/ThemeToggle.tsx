@@ -8,18 +8,36 @@ export function ThemeToggle() {
   const [theme, setTheme] = useState<"light" | "dark">("light");
 
   useEffect(() => {
-    const saved = localStorage.getItem("vaylo-theme") as "light" | "dark" | null;
-    if (saved) {
-      setTheme(saved);
-      if (saved === "dark") {
+    const syncTheme = (mode: "light" | "dark") => {
+      setTheme(mode);
+      if (mode === "dark") {
         document.documentElement.classList.add("dark");
       } else {
         document.documentElement.classList.remove("dark");
       }
-    } else {
-      setTheme("light");
-      document.documentElement.classList.remove("dark");
-    }
+    };
+
+    const saved = localStorage.getItem("vaylo-theme") as "light" | "dark" | null;
+    syncTheme(saved === "dark" ? "dark" : "light");
+
+    const onThemeChange = (event: Event) => {
+      const next = (event as CustomEvent<"light" | "dark">).detail;
+      if (next === "dark" || next === "light") {
+        syncTheme(next);
+      }
+    };
+    const onStorage = (event: StorageEvent) => {
+      if (event.key === "vaylo-theme") {
+        syncTheme(event.newValue === "dark" ? "dark" : "light");
+      }
+    };
+
+    window.addEventListener("vaylo-theme-change", onThemeChange);
+    window.addEventListener("storage", onStorage);
+    return () => {
+      window.removeEventListener("vaylo-theme-change", onThemeChange);
+      window.removeEventListener("storage", onStorage);
+    };
   }, []);
 
   const toggleTheme = () => {
@@ -31,6 +49,7 @@ export function ThemeToggle() {
     } else {
       document.documentElement.classList.remove("dark");
     }
+    window.dispatchEvent(new CustomEvent("vaylo-theme-change", { detail: next }));
   };
 
   return (

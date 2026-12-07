@@ -228,7 +228,7 @@ export default function RecruiterSimulationPage() {
                   </div>
                 </div>
 
-                <div className="space-y-2.5 font-mono text-xs bg-slate-950/90 text-slate-100 p-4 rounded-xl border border-slate-800 relative overflow-hidden">
+                <div className="space-y-2.5 font-mono text-xs bg-surface-elevated text-text-primary p-4 rounded-xl border border-border relative overflow-hidden">
                   {zones.map((z, idx) => {
                     const heatPct = Math.round((z.fixationDurationMs / 1800) * 100);
                     return (
@@ -239,29 +239,29 @@ export default function RecruiterSimulationPage() {
                             ? z.fixationDurationMs > 1200
                               ? "bg-rose-500/10 border-rose-500/30"
                               : "bg-amber-500/10 border-amber-500/30"
-                            : "bg-slate-900/40 border-slate-800 opacity-40"
+                            : "bg-surface border-border opacity-55"
                         }`}
                       >
                         <div className="flex items-center justify-between mb-1 text-[11px]">
-                          <span className="font-bold text-slate-300 flex items-center gap-2">
-                            <span className="text-[10px] text-slate-500">#{idx + 1}</span>
+                          <span className="font-bold text-text-primary flex items-center gap-2">
+                            <span className="text-[10px] text-text-muted">#{idx + 1}</span>
                             {z.label}
                           </span>
                           <span className={`text-[10px] font-bold ${
-                            z.reached ? "text-emerald-400" : "text-rose-400"
+                            z.reached ? "text-emerald-600 dark:text-emerald-400" : "text-rose-600 dark:text-rose-400"
                           }`}>
                             {z.reached ? `REACHED (${z.fixationDurationMs}ms)` : "UNREACHED (0ms)"}
                           </span>
                         </div>
 
                         {/* Text Snippet */}
-                        <div className="text-[11px] text-slate-400 font-sans truncate mb-2">
+                        <div className="text-[11px] text-text-secondary font-sans truncate mb-2">
                           "{z.textSnippet}"
                         </div>
 
                         {/* Eye-Tracking Heat Intensity Bar */}
                         {z.reached ? (
-                          <div className="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
+                          <div className="w-full h-1.5 bg-surface border border-border/50 rounded-full overflow-hidden">
                             <div
                               className={`h-full transition-all duration-500 ${
                                 heatPct > 65
@@ -272,7 +272,7 @@ export default function RecruiterSimulationPage() {
                             />
                           </div>
                         ) : (
-                          <div className="text-[10px] text-rose-400/90 font-sans italic">
+                          <div className="text-[10px] text-rose-600 dark:text-rose-400/90 font-sans italic">
                             ⚠️ Simulated 10-second recruiter scan stopped before reaching this zone.
                           </div>
                         )}

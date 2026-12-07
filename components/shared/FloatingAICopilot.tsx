@@ -116,27 +116,27 @@ export function FloatingAICopilot() {
           <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping" />
         </Button>
       ) : (
-        <Card className="w-[min(92vw,380px)] max-h-[min(90dvh,600px)] border-slate-800 bg-slate-900/95 backdrop-blur-xl shadow-2xl overflow-hidden rounded-2xl animate-in fade-in slide-in-from-bottom-2 flex flex-col">
-          <CardHeader className="p-3.5 bg-slate-950/80 border-b border-slate-800 flex flex-row items-center justify-between shrink-0">
+        <Card className="w-[min(92vw,380px)] max-h-[min(90dvh,600px)] border-border bg-surface/95 backdrop-blur-xl shadow-2xl overflow-hidden rounded-2xl animate-in fade-in slide-in-from-bottom-2 flex flex-col">
+          <CardHeader className="p-3.5 bg-surface-elevated/90 border-b border-border flex flex-row items-center justify-between shrink-0">
             <div className="flex items-center gap-2.5">
               <div className="w-8 h-8 rounded-full bg-indigo-600 text-white flex items-center justify-center font-bold shadow-md">
                 <Sparkles className="w-4 h-4" />
               </div>
               <div>
-                <CardTitle className="text-xs font-extrabold text-white flex items-center gap-1.5">
+                <CardTitle className="text-xs font-extrabold text-text-primary flex items-center gap-1.5">
                   VayloAI Copilot
-                  <span className="px-1.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 text-[9px] font-semibold border border-emerald-500/30">
+                  <span className="px-1.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 text-[9px] font-semibold border border-emerald-500/30">
                     Live
                   </span>
                 </CardTitle>
-                <p className="text-[10px] text-slate-400">Trained on 14 Career Tools</p>
+                <p className="text-[10px] text-text-muted">Trained on 14 Career Tools</p>
               </div>
             </div>
             <Button
               variant="ghost"
               size="sm"
               onClick={() => setIsOpen(false)}
-              className="h-7 w-7 p-0 text-slate-400 hover:text-white hover:bg-slate-800 rounded-lg"
+              className="h-7 w-7 p-0 text-text-muted hover:text-text-primary hover:bg-surface-elevated rounded-lg"
             >
               <X className="w-4 h-4" />
             </Button>
@@ -149,7 +149,7 @@ export function FloatingAICopilot() {
                 <button
                   key={i}
                   onClick={() => sendMessage(action.prompt)}
-                  className="px-2.5 py-1 rounded-full bg-slate-800/80 hover:bg-indigo-600/30 border border-slate-700/80 text-slate-300 hover:text-white transition-all shrink-0 font-medium"
+                  className="px-2.5 py-1 rounded-full bg-surface-elevated hover:bg-indigo-500/15 border border-border text-text-secondary hover:text-text-primary transition-all shrink-0 font-medium"
                 >
                   {action.label}
                 </button>
@@ -161,7 +161,7 @@ export function FloatingAICopilot() {
               {messages.map((m) => (
                 <div key={m.id} className={`flex gap-2 ${m.sender === "user" ? "justify-end" : "justify-start"}`}>
                   {m.sender === "bot" && (
-                    <div className="w-6 h-6 rounded-full bg-indigo-500/10 border border-indigo-500/30 text-indigo-400 flex items-center justify-center shrink-0 mt-0.5">
+                    <div className="w-6 h-6 rounded-full bg-indigo-500/10 border border-indigo-500/30 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0 mt-0.5">
                       <Bot className="w-3.5 h-3.5" />
                     </div>
                   )}
@@ -170,7 +170,7 @@ export function FloatingAICopilot() {
                       className={`p-3 rounded-2xl leading-relaxed text-xs break-word-safe ${
                         m.sender === "user"
                           ? "bg-indigo-600 text-white rounded-br-none shadow-md"
-                          : "bg-slate-800/90 border border-slate-700/80 text-slate-200 rounded-bl-none"
+                          : "bg-surface-elevated border border-border text-text-primary rounded-bl-none"
                       }`}
                     >
                       {m.text}
@@ -179,7 +179,7 @@ export function FloatingAICopilot() {
                     {m.actionRoute && (
                       <Button
                         size="sm"
-                        className="w-full h-7 text-[11px] bg-indigo-600/20 hover:bg-indigo-600/40 border border-indigo-500/30 text-indigo-300 font-semibold gap-1 justify-between"
+                        className="w-full h-7 text-[11px] bg-indigo-500/10 hover:bg-indigo-500/20 border border-indigo-500/30 text-indigo-700 dark:text-indigo-300 font-semibold gap-1 justify-between"
                         onClick={() => {
                           setIsOpen(false);
                           router.push(m.actionRoute!);
@@ -194,8 +194,8 @@ export function FloatingAICopilot() {
               ))}
 
               {loading && (
-                <div className="flex gap-2 justify-start items-center text-xs text-indigo-400 font-medium">
-                  <Loader2 className="w-3.5 h-3.5 animate-spin text-indigo-400" /> VayloAI is thinking...
+                <div className="flex gap-2 justify-start items-center text-xs text-indigo-600 dark:text-indigo-400 font-medium">
+                  <Loader2 className="w-3.5 h-3.5 animate-spin text-indigo-500" /> VayloAI is thinking...
                 </div>
               )}
               <div ref={messagesEndRef} />
@@ -207,13 +207,13 @@ export function FloatingAICopilot() {
                 e.preventDefault();
                 sendMessage(input);
               }}
-              className="flex gap-2 pt-2 border-t border-slate-800 shrink-0"
+              className="flex gap-2 pt-2 border-t border-border shrink-0"
             >
               <Input
                 placeholder="Ask VayloAI..."
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
-                className="text-xs bg-slate-950 border-slate-800 text-slate-100 placeholder:text-slate-500 focus:border-indigo-500 rounded-xl"
+                className="text-xs bg-surface-elevated border-border text-text-primary placeholder:text-text-muted focus:border-indigo-500 rounded-xl"
               />
               <Button
                 type="submit"

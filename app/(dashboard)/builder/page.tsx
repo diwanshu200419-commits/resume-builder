@@ -648,7 +648,7 @@ export default function ResumeBuilderPage() {
             <span className="text-[10px] font-mono text-text-muted">A4 Paper View</span>
           </div>
 
-          <div className="bg-slate-900/50 p-3 sm:p-6 rounded-2xl border border-border shadow-2xl overflow-x-auto flex justify-center">
+          <div className="bg-surface-elevated p-3 sm:p-6 rounded-2xl border border-border shadow-xl overflow-x-auto flex justify-center">
             <div
               className={`w-full max-w-[800px] bg-white text-black p-6 sm:p-10 rounded-xl shadow-xl space-y-5 h-auto print:border-none print:shadow-none print:p-0 ${
                 resumeData.template === "Developer"

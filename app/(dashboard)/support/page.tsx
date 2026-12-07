@@ -62,17 +62,17 @@ const CATEGORY_LABELS: Record<string, string> = {
 };
 
 const STATUS_COLORS: Record<string, string> = {
-  open: "bg-amber-500/15 text-amber-400 border border-amber-500/30",
-  in_progress: "bg-indigo-500/15 text-indigo-400 border border-indigo-500/30",
-  resolved: "bg-emerald-500/15 text-emerald-400 border border-emerald-500/30",
-  closed: "bg-slate-800 text-slate-400 border border-slate-700",
+  open: "bg-amber-500/15 text-amber-700 dark:text-amber-400 border border-amber-500/30",
+  in_progress: "bg-indigo-500/15 text-indigo-700 dark:text-indigo-400 border border-indigo-500/30",
+  resolved: "bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border border-emerald-500/30",
+  closed: "bg-surface-elevated text-text-muted border border-border",
 };
 
 const PRIORITY_COLORS: Record<string, string> = {
-  urgent: "bg-rose-500/15 text-rose-400 border border-rose-500/30 font-bold",
-  high: "bg-amber-500/15 text-amber-400 border border-amber-500/30 font-semibold",
-  normal: "bg-indigo-500/15 text-indigo-300 border border-indigo-500/30",
-  low: "bg-slate-800 text-slate-400 border border-slate-700",
+  urgent: "bg-rose-500/15 text-rose-700 dark:text-rose-400 border border-rose-500/30 font-bold",
+  high: "bg-amber-500/15 text-amber-700 dark:text-amber-400 border border-amber-500/30 font-semibold",
+  normal: "bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border border-indigo-500/30",
+  low: "bg-surface-elevated text-text-muted border border-border",
 };
 
 export default function CustomerSupportPage() {
@@ -225,12 +225,12 @@ export default function CustomerSupportPage() {
       </div>
 
       {/* SLA Banner */}
-      <div className="p-4 rounded-2xl bg-indigo-500/10 border border-indigo-500/30 text-xs text-indigo-300 flex items-center justify-between shadow-sm">
+      <div className="p-4 rounded-2xl bg-indigo-500/10 border border-indigo-500/30 text-xs text-indigo-700 dark:text-indigo-300 flex items-center justify-between shadow-sm">
         <span className="flex items-center gap-2 font-medium">
-          <HelpCircle className="w-4 h-4 text-indigo-400 shrink-0" />
+          <HelpCircle className="w-4 h-4 text-indigo-600 dark:text-indigo-400 shrink-0" />
           <span>Our team will review your request and respond directly in your dashboard support thread.</span>
         </span>
-        <span className="text-[11px] font-mono text-emerald-400 font-bold hidden sm:inline">
+        <span className="text-[11px] font-mono text-emerald-600 dark:text-emerald-400 font-bold hidden sm:inline">
           Status: Active Support Queue
         </span>
       </div>
@@ -238,10 +238,10 @@ export default function CustomerSupportPage() {
       {/* New Ticket Submission Form Drawer / Card */}
       {showNewTicketForm && (
         <Card className="border-indigo-500/40 bg-surface shadow-2xl animate-in zoom-in-95">
-          <CardHeader className="pb-3 border-b border-slate-800">
-            <CardTitle className="text-lg font-bold flex items-center justify-between text-white">
+          <CardHeader className="pb-3 border-b border-border">
+            <CardTitle className="text-lg font-bold flex items-center justify-between text-text-primary">
               <span>Create Customer Support Ticket</span>
-              <Badge className="bg-indigo-500/20 text-indigo-300 text-xs">Direct Admin Route</Badge>
+              <Badge className="bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 text-xs">Direct Admin Route</Badge>
             </CardTitle>
             <CardDescription className="text-xs">
               Fill in your issue details below. Your ticket reference number will be generated immediately.
@@ -251,10 +251,10 @@ export default function CustomerSupportPage() {
           <CardContent className="pt-6">
             {createdTicketRef ? (
               <div className="p-6 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 text-center space-y-3">
-                <CheckCircle2 className="w-12 h-12 text-emerald-400 mx-auto" />
-                <h3 className="text-lg font-bold text-white">Support Request Received!</h3>
-                <p className="text-xs text-slate-300 max-w-md mx-auto">
-                  Your ticket <span className="font-mono text-emerald-400 font-bold">#{createdTicketRef}</span> has been logged. Our team will review your account details.
+                <CheckCircle2 className="w-12 h-12 text-emerald-600 dark:text-emerald-400 mx-auto" />
+                <h3 className="text-lg font-bold text-text-primary">Support Request Received!</h3>
+                <p className="text-xs text-text-secondary max-w-md mx-auto">
+                  Your ticket <span className="font-mono text-emerald-600 dark:text-emerald-400 font-bold">#{createdTicketRef}</span> has been logged. Our team will review your account details.
                 </p>
                 <div className="pt-2 flex justify-center gap-2">
                   <Button
@@ -279,7 +279,7 @@ export default function CustomerSupportPage() {
                       id="category"
                       value={category}
                       onChange={(e) => setCategory(e.target.value)}
-                      className="w-full bg-slate-900 border border-slate-800 rounded-xl p-2.5 text-xs text-white"
+                      className="w-full bg-surface-elevated border border-border rounded-xl p-2.5 text-xs text-text-primary"
                     >
                       <option value="payment_issue">Payment / Billing UTR Issue</option>
                       <option value="refund_request">Refund Request</option>
@@ -298,7 +298,7 @@ export default function CustomerSupportPage() {
                       placeholder="e.g. 421098765432 or UTR number"
                       value={paymentReference}
                       onChange={(e) => setPaymentReference(e.target.value)}
-                      className="bg-slate-900 border-slate-800 text-xs font-mono text-amber-300 placeholder:text-slate-600"
+                      className="bg-surface-elevated border-border text-xs font-mono text-amber-700 dark:text-amber-300 placeholder:text-text-muted"
                     />
                   </div>
                 </div>
@@ -310,7 +310,7 @@ export default function CustomerSupportPage() {
                     placeholder="Brief summary of your question or issue"
                     value={subject}
                     onChange={(e) => setSubject(e.target.value)}
-                    className="bg-slate-900 border-slate-800 text-xs"
+                    className="bg-surface-elevated border-border text-xs text-text-primary"
                   />
                 </div>
 
@@ -322,29 +322,29 @@ export default function CustomerSupportPage() {
                     placeholder="Provide details about your query..."
                     value={message}
                     onChange={(e) => setMessage(e.target.value)}
-                    className="bg-slate-900 border-slate-800 text-xs leading-relaxed"
+                    className="bg-surface-elevated border-border text-xs text-text-primary leading-relaxed"
                   />
                 </div>
 
                 {category === "refund_request" && (
-                  <div className="p-3 bg-amber-500/10 border border-amber-500/30 rounded-xl text-[11px] text-amber-300 leading-normal space-y-1">
-                    <p className="font-bold flex items-center gap-1 text-amber-400">
+                  <div className="p-3 bg-amber-500/10 border border-amber-500/30 rounded-xl text-[11px] text-amber-800 dark:text-amber-300 leading-normal space-y-1">
+                    <p className="font-bold flex items-center gap-1 text-amber-700 dark:text-amber-400">
                       <CreditCard className="w-3.5 h-3.5" /> Refund Policy Reference:
                     </p>
                     <p>
-                      Refund eligibility is evaluated in accordance with our <Link href="/refund" target="_blank" className="underline font-bold text-amber-200">Refund Policy</Link>. Our team will check your account usage and payment records.
+                      Refund eligibility is evaluated in accordance with our <Link href="/refund" target="_blank" className="underline font-bold text-amber-900 dark:text-amber-200">Refund Policy</Link>. Our team will check your account usage and payment records.
                     </p>
                   </div>
                 )}
 
                 {formError && (
-                  <div className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/20 text-rose-400 text-xs flex items-center gap-2">
+                  <div className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/20 text-rose-600 dark:text-rose-400 text-xs flex items-center gap-2">
                     <AlertCircle className="w-4 h-4 shrink-0" />
                     <span>{formError}</span>
                   </div>
                 )}
 
-                <div className="flex justify-end gap-2 pt-2 border-t border-slate-800">
+                <div className="flex justify-end gap-2 pt-2 border-t border-border">
                   <Button
                     type="button"
                     variant="outline"
@@ -371,18 +371,18 @@ export default function CustomerSupportPage() {
       <div className="grid grid-cols-1 lg:grid-cols-[1fr_1.3fr] gap-6">
         {/* Left Column: Tickets List */}
         <div className="space-y-4">
-          <h2 className="text-base font-bold text-white flex items-center gap-2">
-            <MessageSquare className="w-4 h-4 text-indigo-400" /> My Support Requests ({tickets.length})
+          <h2 className="text-base font-bold text-text-primary flex items-center gap-2">
+            <MessageSquare className="w-4 h-4 text-indigo-500 dark:text-indigo-400" /> My Support Requests ({tickets.length})
           </h2>
 
           {loading ? (
-            <Card className="border-slate-800 bg-slate-900 p-8 text-center text-xs text-slate-400">
+            <Card className="border-border bg-surface p-8 text-center text-xs text-text-muted">
               Loading support tickets...
             </Card>
           ) : tickets.length === 0 ? (
-            <Card className="border-slate-800 bg-slate-900 p-8 text-center space-y-3">
-              <HelpCircle className="w-8 h-8 text-slate-500 mx-auto" />
-              <p className="text-xs text-slate-400">You don&apos;t have any support tickets yet.</p>
+            <Card className="border-border bg-surface p-8 text-center space-y-3">
+              <HelpCircle className="w-8 h-8 text-text-muted mx-auto" />
+              <p className="text-xs text-text-secondary">You don&apos;t have any support tickets yet.</p>
               <Button
                 size="sm"
                 onClick={() => setShowNewTicketForm(true)}
@@ -401,13 +401,13 @@ export default function CustomerSupportPage() {
                     onClick={() => fetchTicketDetail(t.id)}
                     className={`border transition-all cursor-pointer hover:border-indigo-500/50 ${
                       isSelected
-                        ? "bg-indigo-950/30 border-indigo-500/60 shadow-lg"
-                        : "bg-slate-900/90 border-slate-800"
+                        ? "bg-indigo-500/10 border-indigo-500/60 shadow-lg"
+                        : "bg-surface border-border"
                     }`}
                   >
                     <CardContent className="p-4 space-y-2">
                       <div className="flex items-center justify-between text-xs">
-                        <span className="font-mono text-[11px] font-bold text-indigo-400">#{t.ticket_ref}</span>
+                        <span className="font-mono text-[11px] font-bold text-indigo-600 dark:text-indigo-400">#{t.ticket_ref}</span>
                         <div className="flex gap-1.5">
                           <span className={`px-2 py-0.5 rounded text-[10px] uppercase font-bold ${STATUS_COLORS[t.status] || STATUS_COLORS.open}`}>
                             {t.status.replace("_", " ")}
@@ -418,9 +418,9 @@ export default function CustomerSupportPage() {
                         </div>
                       </div>
 
-                      <h3 className="text-xs font-bold text-white line-clamp-1">{t.subject}</h3>
+                      <h3 className="text-xs font-bold text-text-primary line-clamp-1">{t.subject}</h3>
 
-                      <div className="flex items-center justify-between text-[10px] text-slate-400 pt-1 border-t border-slate-800/80">
+                      <div className="flex items-center justify-between text-[10px] text-text-muted pt-1 border-t border-border">
                         <span>{CATEGORY_LABELS[t.category] || t.category}</span>
                         <span className="font-mono">{new Date(t.created_at).toLocaleDateString()}</span>
                       </div>
@@ -434,36 +434,36 @@ export default function CustomerSupportPage() {
 
         {/* Right Column: Active Ticket Thread View */}
         <div className="space-y-4">
-          <h2 className="text-base font-bold text-white flex items-center gap-2">
-            <MessageSquare className="w-4 h-4 text-indigo-400" /> Conversation Thread
+          <h2 className="text-base font-bold text-text-primary flex items-center gap-2">
+            <MessageSquare className="w-4 h-4 text-indigo-500 dark:text-indigo-400" /> Conversation Thread
           </h2>
 
           {!selectedTicket ? (
-            <Card className="border-slate-800 bg-slate-900/60 p-12 text-center text-xs text-slate-400 space-y-2">
-              <MessageSquare className="w-8 h-8 text-slate-600 mx-auto" />
+            <Card className="border-border bg-surface p-12 text-center text-xs text-text-muted space-y-2">
+              <MessageSquare className="w-8 h-8 text-text-muted/60 mx-auto" />
               <p>Select a support ticket on the left to read conversation messages and reply.</p>
             </Card>
           ) : (
-            <Card className="border-slate-800 bg-slate-900/90 shadow-xl flex flex-col justify-between min-h-[420px]">
-              <CardHeader className="pb-3 border-b border-slate-800">
+            <Card className="border-border bg-surface shadow-xl flex flex-col justify-between min-h-[420px]">
+              <CardHeader className="pb-3 border-b border-border">
                 <div className="flex items-start justify-between gap-3">
                   <div className="space-y-1">
                     <div className="flex items-center gap-2">
-                      <span className="font-mono text-xs font-bold text-indigo-400">#{selectedTicket.ticket_ref}</span>
+                      <span className="font-mono text-xs font-bold text-indigo-600 dark:text-indigo-400">#{selectedTicket.ticket_ref}</span>
                       <span className={`px-2 py-0.5 rounded text-[10px] font-bold ${STATUS_COLORS[selectedTicket.status] || STATUS_COLORS.open}`}>
                         {selectedTicket.status.toUpperCase()}
                       </span>
                     </div>
-                    <CardTitle className="text-sm font-bold text-white">{selectedTicket.subject}</CardTitle>
+                    <CardTitle className="text-sm font-bold text-text-primary">{selectedTicket.subject}</CardTitle>
                   </div>
 
-                  <span className="text-[10px] font-mono text-slate-400">
+                  <span className="text-[10px] font-mono text-text-muted">
                     Created: {new Date(selectedTicket.created_at).toLocaleDateString()}
                   </span>
                 </div>
 
                 {selectedTicket.payment_reference && (
-                  <div className="mt-2 text-[11px] font-mono text-amber-300 bg-slate-950 p-2 rounded-lg border border-slate-800">
+                  <div className="mt-2 text-[11px] font-mono text-amber-700 dark:text-amber-300 bg-surface-elevated p-2 rounded-lg border border-border">
                     Payment Ref / UTR: {selectedTicket.payment_reference}
                   </div>
                 )}
@@ -472,9 +472,9 @@ export default function CustomerSupportPage() {
               <CardContent className="p-4 flex-1 space-y-4 overflow-y-auto max-h-[380px]">
                 {/* Thread Messages */}
                 {(!selectedTicket.messages || selectedTicket.messages.length === 0) ? (
-                  <div className="p-4 bg-slate-950 rounded-xl border border-slate-800 space-y-1">
-                    <p className="text-xs text-white font-semibold">{selectedTicket.message}</p>
-                    <span className="text-[10px] text-slate-500 font-mono">Original Support Request</span>
+                  <div className="p-4 bg-surface-elevated rounded-xl border border-border space-y-1">
+                    <p className="text-xs text-text-primary font-semibold">{selectedTicket.message}</p>
+                    <span className="text-[10px] text-text-muted font-mono">Original Support Request</span>
                   </div>
                 ) : (
                   selectedTicket.messages.map((m) => {
@@ -484,16 +484,16 @@ export default function CustomerSupportPage() {
                         key={m.id}
                         className={`p-3.5 rounded-xl border space-y-1.5 ${
                           isAdminMsg
-                            ? "bg-indigo-950/40 border-indigo-500/40 text-indigo-100 ml-4"
-                            : "bg-slate-950 border-slate-800 text-slate-200 mr-4"
+                            ? "bg-indigo-500/10 border-indigo-500/30 text-text-primary ml-4"
+                            : "bg-surface-elevated border-border text-text-primary mr-4"
                         }`}
                       >
                         <div className="flex items-center justify-between text-[10px]">
-                          <span className={`font-bold flex items-center gap-1 ${isAdminMsg ? "text-indigo-400" : "text-slate-300"}`}>
-                            {isAdminMsg ? <Headphones className="w-3 h-3 text-indigo-400" /> : <User className="w-3 h-3 text-slate-400" />}
+                          <span className={`font-bold flex items-center gap-1 ${isAdminMsg ? "text-indigo-600 dark:text-indigo-400" : "text-text-secondary"}`}>
+                            {isAdminMsg ? <Headphones className="w-3 h-3 text-indigo-500 dark:text-indigo-400" /> : <User className="w-3 h-3 text-text-muted" />}
                             {m.sender_name}
                           </span>
-                          <span className="text-slate-500 font-mono">{new Date(m.created_at).toLocaleTimeString()}</span>
+                          <span className="text-text-muted font-mono">{new Date(m.created_at).toLocaleTimeString()}</span>
                         </div>
                         <p className="text-xs leading-relaxed whitespace-pre-wrap">{m.message}</p>
                       </div>
@@ -503,14 +503,14 @@ export default function CustomerSupportPage() {
               </CardContent>
 
               {/* Reply Box */}
-              <div className="p-4 border-t border-slate-800 bg-slate-950/80 rounded-b-xl">
+              <div className="p-4 border-t border-border bg-surface-elevated/50 rounded-b-xl">
                 <form onSubmit={handlePostReply} className="space-y-3">
                   <Textarea
                     rows={3}
                     placeholder="Write a response to the support team..."
                     value={replyMessage}
                     onChange={(e) => setReplyMessage(e.target.value)}
-                    className="bg-slate-900 border-slate-800 text-xs text-white leading-relaxed"
+                    className="bg-surface border-border text-xs text-text-primary leading-relaxed"
                   />
                   <div className="flex justify-end">
                     <Button

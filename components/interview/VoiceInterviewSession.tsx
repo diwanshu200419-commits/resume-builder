@@ -563,9 +563,9 @@ export function VoiceInterviewSession({
       {isSessionActive && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           {/* Left: Active Question & Persona Card */}
-          <Card className="lg:col-span-8 bg-slate-950 border-slate-800 text-white p-6 space-y-6 shadow-2xl rounded-3xl">
+          <Card className="lg:col-span-8 bg-surface border-border text-text-primary p-6 space-y-6 shadow-xl rounded-3xl">
             {/* Top Bar */}
-            <div className="flex items-center justify-between border-b border-slate-800 pb-4 flex-wrap gap-2">
+            <div className="flex items-center justify-between border-b border-border pb-4 flex-wrap gap-2">
               <div className="flex items-center gap-3">
                 <div
                   className="w-10 h-10 rounded-2xl flex items-center justify-center text-white font-bold shadow-md"
@@ -575,15 +575,15 @@ export function VoiceInterviewSession({
                 </div>
                 <div>
                   <div className="flex items-center gap-2">
-                    <span className="font-bold text-sm text-white">{persona.name}</span>
-                    <span className="text-xs text-slate-400">({persona.style} style)</span>
+                    <span className="font-bold text-sm text-text-primary">{persona.name}</span>
+                    <span className="text-xs text-text-muted">({persona.style} style)</span>
                     {isPlayingAudio && (
-                      <Badge className="bg-emerald-500/20 text-emerald-400 border-emerald-500/30 text-[10px] animate-pulse">
+                      <Badge className="bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border-emerald-500/30 text-[10px] animate-pulse">
                         Speaking...
                       </Badge>
                     )}
                   </div>
-                  <div className="text-[11px] text-slate-400">
+                  <div className="text-[11px] text-text-muted">
                     Question {currentQuestionIndex + 1} of {questionsList.length} • {role}
                   </div>
                 </div>
@@ -593,7 +593,7 @@ export function VoiceInterviewSession({
                   size="sm"
                   variant="outline"
                   onClick={handleEndEarly}
-                  className="text-xs border-slate-700 text-slate-300 hover:text-white hover:bg-slate-800"
+                  className="text-xs border-border text-text-secondary hover:text-text-primary hover:bg-surface-elevated"
                 >
                   End &amp; View Scorecard
                 </Button>
@@ -601,7 +601,7 @@ export function VoiceInterviewSession({
                   size="sm"
                   variant="ghost"
                   onClick={() => playPersonaSpeech(activeQuestionText)}
-                  className="text-xs text-slate-300 hover:text-white gap-1.5"
+                  className="text-xs text-text-secondary hover:text-text-primary gap-1.5"
                 >
                   <RotateCcw className="w-3.5 h-3.5" /> Replay Voice
                 </Button>
@@ -609,13 +609,13 @@ export function VoiceInterviewSession({
             </div>
 
             {/* Current Question Box */}
-            <div className="p-5 rounded-2xl bg-slate-900/90 border border-slate-800 space-y-2">
+            <div className="p-5 rounded-2xl bg-surface-elevated border border-border space-y-2">
               {isFollowUpTurn && (
-                <div className="flex items-center gap-1.5 text-xs text-amber-400 font-semibold mb-1">
+                <div className="flex items-center gap-1.5 text-xs text-amber-600 dark:text-amber-400 font-semibold mb-1">
                   <Zap className="w-3.5 h-3.5" /> Follow-Up Probing Question
                 </div>
               )}
-              <h3 className="text-base sm:text-lg font-semibold text-white leading-relaxed">
+              <h3 className="text-base sm:text-lg font-semibold text-text-primary leading-relaxed">
                 "{activeQuestionText}"
               </h3>
             </div>
@@ -623,10 +623,10 @@ export function VoiceInterviewSession({
             {/* Candidate Response Area */}
             <div className="space-y-3">
               <div className="flex items-center justify-between">
-                <label className="text-xs font-bold text-slate-400 uppercase tracking-wider flex items-center gap-1.5">
-                  <Mic className="w-3.5 h-3.5 text-blue-400" /> Your Live Spoken Answer
+                <label className="text-xs font-bold text-text-secondary uppercase tracking-wider flex items-center gap-1.5">
+                  <Mic className="w-3.5 h-3.5 text-blue-500 dark:text-blue-400" /> Your Live Spoken Answer
                 </label>
-                <span className="text-[11px] text-slate-500">Speak naturally or type below</span>
+                <span className="text-[11px] text-text-muted">Speak naturally or type below</span>
               </div>
 
               <Textarea
@@ -634,7 +634,7 @@ export function VoiceInterviewSession({
                 onChange={(e) => setCandidateTranscript(e.target.value)}
                 placeholder="Click 'Record Answer' to speak, or type your response here..."
                 rows={4}
-                className="bg-slate-900/90 border-slate-800 text-white placeholder:text-slate-600 text-sm focus:border-blue-500 focus:ring-1 focus:ring-blue-500 rounded-2xl resize-none p-4"
+                className="bg-surface-elevated border-border text-text-primary placeholder:text-text-muted text-sm focus:border-blue-500 focus:ring-1 focus:ring-blue-500 rounded-2xl resize-none p-4"
               />
 
               {/* Action Buttons */}
@@ -647,7 +647,7 @@ export function VoiceInterviewSession({
                     className={`gap-2 text-xs font-bold rounded-xl ${
                       isRecording
                         ? "bg-rose-600 hover:bg-rose-500 text-white animate-pulse"
-                        : "border-slate-700 text-slate-200 hover:bg-slate-800 hover:text-white"
+                        : "border-border text-text-primary hover:bg-surface-elevated"
                     }`}
                   >
                     {isRecording ? (
@@ -656,7 +656,7 @@ export function VoiceInterviewSession({
                       </>
                     ) : (
                       <>
-                        <Mic className="w-4 h-4 text-blue-400" /> Record Answer
+                        <Mic className="w-4 h-4 text-blue-500 dark:text-blue-400" /> Record Answer
                       </>
                     )}
                   </Button>
@@ -667,7 +667,7 @@ export function VoiceInterviewSession({
                       variant="ghost"
                       size="sm"
                       onClick={() => setCandidateTranscript("")}
-                      className="text-xs text-slate-400 hover:text-white"
+                      className="text-xs text-text-muted hover:text-text-primary"
                     >
                       Clear
                     </Button>

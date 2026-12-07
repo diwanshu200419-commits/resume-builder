@@ -184,28 +184,28 @@ export default function LoginForm() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-950 flex text-white">
-      <div className="hidden lg:flex flex-1 flex-col justify-between p-12 border-r border-slate-800/80 bg-slate-950/60 relative overflow-hidden">
+    <div className="min-h-screen bg-background flex text-text-primary">
+      <div className="hidden lg:flex flex-1 flex-col justify-between p-12 border-r border-border bg-surface-elevated/50 relative overflow-hidden">
         <div className="absolute -top-32 -left-32 w-96 h-96 bg-indigo-500/15 rounded-full blur-3xl pointer-events-none" />
         <div className="absolute -bottom-32 -right-32 w-96 h-96 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none" />
 
         <div className="relative z-10">
-          <Link href="/" className="flex items-center gap-2 text-2xl font-extrabold text-white mb-10 tracking-tight">
+          <Link href="/" className="flex items-center gap-2 text-2xl font-extrabold text-text-primary mb-10 tracking-tight">
             <Zap className="w-6 h-6 text-indigo-400 fill-indigo-400" />
             Vaylo<span className="text-indigo-400">AI</span>
           </Link>
 
-          <h2 className="text-3xl font-extrabold text-white leading-tight mb-4">
+          <h2 className="text-3xl font-extrabold text-text-primary leading-tight mb-4">
             Beat the ATS Filters.<br />
             Build a Stronger Application.
           </h2>
-          <p className="text-slate-400 text-sm mb-8 leading-relaxed">
+          <p className="text-text-secondary text-sm mb-8 leading-relaxed">
             Optimize your resume, prepare for interviews, improve your professional profile, and manage your job-search toolkit from one workspace.
           </p>
 
           <div className="space-y-3.5 mb-10">
             {marketingFeatures.map((f) => (
-              <div key={f} className="flex items-center gap-3 text-slate-300 text-sm font-medium">
+              <div key={f} className="flex items-center gap-3 text-text-primary text-sm font-medium">
                 <div className="w-5 h-5 rounded-full bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center shrink-0">
                   <Check className="w-3 h-3 text-emerald-400" />
                 </div>
@@ -215,13 +215,13 @@ export default function LoginForm() {
           </div>
         </div>
 
-        <div className="relative z-10 p-5 rounded-2xl bg-slate-900/80 border border-slate-800 backdrop-blur-md space-y-4">
+        <div className="relative z-10 p-5 rounded-2xl bg-surface border border-border backdrop-blur-md space-y-4 shadow-sm">
           <p className="text-[11px] font-bold text-indigo-400 tracking-widest uppercase">
             Built for Serious Job Searches
           </p>
           <div className="space-y-2.5">
             {seriousJobSearchFeatures.map((f) => (
-              <div key={f} className="flex items-center gap-2.5 text-slate-300 text-xs font-medium">
+              <div key={f} className="flex items-center gap-2.5 text-text-secondary text-xs font-medium">
                 <div className="w-4 h-4 rounded-full bg-indigo-500/20 border border-indigo-500/40 flex items-center justify-center shrink-0">
                   <Check className="w-2.5 h-2.5 text-indigo-400" />
                 </div>
@@ -234,28 +234,28 @@ export default function LoginForm() {
 
       <div className="flex-1 flex items-center justify-center p-6 sm:p-12 relative">
         <div className="w-full max-w-md space-y-6">
-          <div className="rounded-2xl border border-slate-800 bg-slate-900/70 backdrop-blur-xl p-8 shadow-card">
+          <div className="rounded-2xl border border-border bg-surface backdrop-blur-xl p-8 shadow-card">
             {view === "login" && (
               <>
                 <div className="lg:hidden mb-6">
-                  <Link href="/" className="flex items-center gap-2 text-xl font-extrabold text-white tracking-tight">
+                  <Link href="/" className="flex items-center gap-2 text-xl font-extrabold text-text-primary tracking-tight">
                     <Zap className="w-5 h-5 text-indigo-400 fill-indigo-400" />
                     Vaylo<span className="text-indigo-400">AI</span>
                   </Link>
                 </div>
 
                 <div className="mb-6">
-                  <h1 className="text-2xl font-bold text-white tracking-tight">
+                  <h1 className="text-2xl font-bold text-text-primary tracking-tight">
                     Welcome Back
                   </h1>
-                  <p className="text-slate-400 text-xs mt-1.5 leading-relaxed">
+                  <p className="text-text-secondary text-xs mt-1.5 leading-relaxed">
                     Sign in to access your AI resume copilot and tools
                   </p>
                 </div>
 
                 <form onSubmit={handleLogin} className="space-y-4">
                   <div>
-                    <Label htmlFor="email" className="text-xs font-semibold text-slate-300">
+                    <Label htmlFor="email" className="text-xs font-semibold text-text-secondary">
                       Email Address
                     </Label>
                     <Input
@@ -264,13 +264,13 @@ export default function LoginForm() {
                       placeholder="you@example.com"
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
-                      className="mt-1.5 bg-slate-950/60 border-slate-800 text-white placeholder:text-slate-500 focus:border-indigo-500 focus:ring-indigo-500/20"
+                      className="mt-1.5 bg-surface-elevated border-border text-text-primary placeholder:text-text-muted focus:border-indigo-500 focus:ring-indigo-500/20"
                       required
                     />
                   </div>
                   <div>
                     <div className="flex justify-between items-center">
-                      <Label htmlFor="password" className="text-xs font-semibold text-slate-300">
+                      <Label htmlFor="password" className="text-xs font-semibold text-text-secondary">
                         Password
                       </Label>
                       <button
@@ -291,7 +291,7 @@ export default function LoginForm() {
                       placeholder="••••••••"
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
-                      className="mt-1.5 bg-slate-950/60 border-slate-800 text-white placeholder:text-slate-500 focus:border-indigo-500 focus:ring-indigo-500/20"
+                      className="mt-1.5 bg-surface-elevated border-border text-text-primary placeholder:text-text-muted focus:border-indigo-500 focus:ring-indigo-500/20"
                       required
                     />
                   </div>
@@ -301,7 +301,7 @@ export default function LoginForm() {
                       <p>{error}</p>
                       {error.includes("verify your email") && (
                         <div className="pt-1 border-t border-rose-500/20 flex items-center justify-between">
-                          <span className="text-[11px] text-slate-400">Didn&apos;t receive email?</span>
+                          <span className="text-[11px] text-text-muted">Didn&apos;t receive email?</span>
                           <button
                             type="button"
                             onClick={handleResendVerification}
@@ -333,10 +333,10 @@ export default function LoginForm() {
 
                 <div className="relative my-6">
                   <div className="absolute inset-0 flex items-center">
-                    <div className="w-full border-t border-slate-800" />
+                    <div className="w-full border-t border-border" />
                   </div>
                   <div className="relative flex justify-center text-xs">
-                    <span className="bg-slate-900 px-3 text-slate-400 font-medium">
+                    <span className="bg-surface px-3 text-text-muted font-medium">
                       Or instant OAuth
                     </span>
                   </div>
@@ -344,7 +344,7 @@ export default function LoginForm() {
 
                 <Button
                   variant="outline"
-                  className="w-full border-slate-800 bg-slate-950/60 hover:bg-slate-800 text-slate-200 font-semibold gap-2 rounded-xl h-11"
+                  className="w-full border-border bg-surface-elevated hover:bg-surface text-text-primary font-semibold gap-2 rounded-xl h-11"
                   onClick={handleGoogleLogin}
                   disabled={loading}
                 >
@@ -357,7 +357,7 @@ export default function LoginForm() {
                   Continue with Google
                 </Button>
 
-                <p className="text-center text-xs text-slate-400 mt-6">
+                <p className="text-center text-xs text-text-muted mt-6">
                   Don&apos;t have an account?{" "}
                   <Link href="/signup" className="text-indigo-400 font-bold hover:underline">
                     Create account
@@ -381,10 +381,10 @@ export default function LoginForm() {
                 </button>
 
                 <div className="mb-6">
-                  <h1 className="text-2xl font-bold text-white tracking-tight">
+                  <h1 className="text-2xl font-bold text-text-primary tracking-tight">
                     Reset Your Password
                   </h1>
-                  <p className="text-slate-400 text-xs mt-1.5 leading-relaxed">
+                  <p className="text-text-secondary text-xs mt-1.5 leading-relaxed">
                     Enter your email to receive a password reset link
                   </p>
                 </div>
@@ -408,7 +408,7 @@ export default function LoginForm() {
                 ) : (
                   <form onSubmit={handleResetPassword} className="space-y-4">
                     <div>
-                      <Label htmlFor="resetEmail" className="text-xs font-semibold text-slate-300">
+                      <Label htmlFor="resetEmail" className="text-xs font-semibold text-text-secondary">
                         Email Address
                       </Label>
                       <div className="relative mt-1.5">
@@ -419,7 +419,7 @@ export default function LoginForm() {
                           placeholder="you@example.com"
                           value={resetEmail}
                           onChange={(e) => setResetEmail(e.target.value)}
-                          className="pl-10 bg-slate-950/60 border-slate-800 text-white placeholder:text-slate-500 focus:border-indigo-500 focus:ring-indigo-500/20"
+                          className="pl-10 bg-surface-elevated border-border text-text-primary placeholder:text-text-muted focus:border-indigo-500 focus:ring-indigo-500/20"
                           required
                         />
                       </div>

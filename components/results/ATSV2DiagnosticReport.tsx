@@ -113,7 +113,7 @@ export function ATSV2DiagnosticReport({
                       {cat.data.score}/{cat.data.max} pts
                     </span>
                   </div>
-                  <div className="w-full h-2 rounded-full bg-slate-800 overflow-hidden">
+                  <div className="w-full h-2 rounded-full bg-surface-elevated border border-border/50 overflow-hidden">
                     <div
                       className="h-full bg-indigo-500 transition-all rounded-full"
                       style={{ width: `${pct}%` }}

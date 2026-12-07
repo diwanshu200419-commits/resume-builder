@@ -169,37 +169,37 @@ export function PostSessionReview({
   return (
     <div className="space-y-8 max-w-5xl mx-auto pb-16 animate-in fade-in slide-in-from-bottom-2">
       {/* Header Banner */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 p-6 sm:p-8 rounded-3xl bg-gradient-to-r from-slate-950 via-slate-900 to-indigo-950 border border-slate-800 text-white shadow-2xl">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 p-6 sm:p-8 rounded-3xl bg-gradient-to-r from-surface via-surface-elevated to-indigo-500/10 dark:from-slate-950 dark:via-slate-900 dark:to-indigo-950 border border-border text-text-primary shadow-xl">
         <div className="space-y-2 max-w-2xl">
           <div className="flex items-center gap-2 flex-wrap">
-            <Badge className="bg-emerald-500/20 text-emerald-300 border-emerald-500/40 text-xs px-3 py-1 font-bold">
+            <Badge className="bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/40 text-xs px-3 py-1 font-bold">
               🎉 Session Completed
             </Badge>
-            <Badge variant="outline" className="text-xs text-slate-300 border-slate-700">
+            <Badge variant="outline" className="text-xs text-text-secondary border-border">
               Interviewer: {persona.name} ({persona.style})
             </Badge>
             {syncStatus === "synced" ? (
-              <Badge variant="outline" className="text-[10px] text-emerald-400 border-emerald-500/40 bg-emerald-950/30 flex items-center gap-1">
+              <Badge variant="outline" className="text-[10px] text-emerald-600 dark:text-emerald-400 border-emerald-500/40 bg-emerald-500/10 flex items-center gap-1">
                 <Cloud className="w-3 h-3" /> Account Synced
               </Badge>
             ) : syncStatus === "saving" ? (
-              <Badge variant="outline" className="text-[10px] text-blue-400 border-blue-500/40 bg-blue-950/30 flex items-center gap-1">
+              <Badge variant="outline" className="text-[10px] text-blue-600 dark:text-blue-400 border-blue-500/40 bg-blue-500/10 flex items-center gap-1">
                 <Loader2 className="w-3 h-3 animate-spin" /> Syncing to Account...
               </Badge>
             ) : (
-              <Badge variant="outline" className="text-[10px] text-amber-400 border-amber-500/40 bg-amber-950/30 flex items-center gap-1">
+              <Badge variant="outline" className="text-[10px] text-amber-600 dark:text-amber-400 border-amber-500/40 bg-amber-500/10 flex items-center gap-1">
                 <CloudOff className="w-3 h-3" /> Local Session Cache
               </Badge>
             )}
           </div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
+          <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-text-primary">
             Interview Coaching &amp; STAR Scorecard
           </h1>
-          <p className="text-sm text-slate-300">
-            Target Role: <span className="font-semibold text-white">{role}</span> ({seniority}) • {questionReviews.length} Questions Evaluated
+          <p className="text-sm text-text-secondary">
+            Target Role: <span className="font-semibold text-text-primary">{role}</span> ({seniority}) • {questionReviews.length} Questions Evaluated
           </p>
-          <div className="pt-2 text-emerald-400 text-xs sm:text-sm font-medium flex items-center gap-2">
-            <Sparkles className="w-4 h-4 shrink-0 text-emerald-400" />
+          <div className="pt-2 text-emerald-600 dark:text-emerald-400 text-xs sm:text-sm font-medium flex items-center gap-2">
+            <Sparkles className="w-4 h-4 shrink-0 text-emerald-500 dark:text-emerald-400" />
             <span>{verdict}</span>
           </div>
         </div>
@@ -214,7 +214,7 @@ export function PostSessionReview({
           <Button
             onClick={handleManualSave}
             variant="outline"
-            className="border-slate-700 text-white hover:bg-slate-800 text-xs gap-1.5"
+            className="border-border text-text-primary hover:bg-surface-elevated text-xs gap-1.5"
           >
             <Bookmark className="w-3.5 h-3.5" />
             {syncStatus === "synced" ? "Saved to Account ✓" : syncStatus === "saving" ? "Saving..." : "Save Session"}
@@ -280,14 +280,14 @@ export function PostSessionReview({
       </div>
 
       {/* C. Top 3 Focus Areas (High Impact Actionable Guidance) */}
-      <Card className="p-5 sm:p-6 bg-gradient-to-br from-indigo-950/20 via-slate-900 to-slate-900 border border-indigo-500/30 rounded-3xl shadow-md space-y-4">
+      <Card className="p-5 sm:p-6 bg-gradient-to-br from-indigo-500/10 via-surface to-surface dark:from-indigo-950/20 dark:via-slate-900 dark:to-slate-900 border border-indigo-500/30 rounded-3xl shadow-md space-y-4">
         <div className="flex items-center gap-2">
-          <div className="p-2 rounded-xl bg-indigo-500/20 text-indigo-400">
+          <div className="p-2 rounded-xl bg-indigo-500/15 text-indigo-600 dark:text-indigo-400">
             <TrendingUp className="w-5 h-5" />
           </div>
           <div>
-            <h2 className="text-base sm:text-lg font-bold text-white">Top 3 High-Impact Focus Areas</h2>
-            <p className="text-xs text-slate-400">Synthesized across your entire session for immediate interview improvement</p>
+            <h2 className="text-base sm:text-lg font-bold text-text-primary">Top 3 High-Impact Focus Areas</h2>
+            <p className="text-xs text-text-secondary">Synthesized across your entire session for immediate interview improvement</p>
           </div>
         </div>
 
@@ -295,15 +295,15 @@ export function PostSessionReview({
           {topFocusAreas.map((item, idx) => (
             <div
               key={idx}
-              className="p-4 rounded-2xl bg-slate-950/80 border border-slate-800 space-y-2 flex flex-col justify-between"
+              className="p-4 rounded-2xl bg-surface-elevated border border-border space-y-2 flex flex-col justify-between"
             >
               <div className="flex items-center gap-2">
-                <span className="w-6 h-6 rounded-full bg-indigo-600/30 text-indigo-400 border border-indigo-500/40 text-xs font-bold flex items-center justify-center">
+                <span className="w-6 h-6 rounded-full bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 border border-indigo-500/40 text-xs font-bold flex items-center justify-center">
                   #{idx + 1}
                 </span>
-                <span className="text-xs font-bold text-slate-200">Priority {idx + 1}</span>
+                <span className="text-xs font-bold text-text-primary">Priority {idx + 1}</span>
               </div>
-              <p className="text-xs text-slate-300 leading-relaxed font-normal">{item}</p>
+              <p className="text-xs text-text-secondary leading-relaxed font-normal">{item}</p>
             </div>
           ))}
         </div>

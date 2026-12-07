@@ -142,24 +142,24 @@ export function InterviewHistoryTracker({
   return (
     <div className="space-y-6 max-w-5xl mx-auto">
       {/* Header & High-level Metrics */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-6 rounded-3xl bg-slate-900 border border-slate-800 text-white shadow-xl">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-6 rounded-3xl bg-surface border border-border text-text-primary shadow-md">
         <div>
           <div className="flex items-center gap-2">
-            <Badge className="bg-blue-500/20 text-blue-300 border-blue-500/30 text-xs">
+            <Badge className="bg-blue-500/15 text-blue-700 dark:text-blue-300 border-blue-500/30 text-xs">
               <TrendingUp className="w-3.5 h-3.5 mr-1" /> Longitudinal Progress
             </Badge>
             {isCloudSynced ? (
-              <Badge variant="outline" className="text-[10px] text-emerald-400 border-emerald-500/40 bg-emerald-950/20 flex items-center gap-1">
+              <Badge variant="outline" className="text-[10px] text-emerald-600 dark:text-emerald-400 border-emerald-500/40 bg-emerald-500/10 flex items-center gap-1">
                 <Cloud className="w-3 h-3" /> Account Synced
               </Badge>
             ) : (
-              <Badge variant="outline" className="text-[10px] text-slate-400 border-slate-700">
+              <Badge variant="outline" className="text-[10px] text-text-muted border-border">
                 Local Session Cache
               </Badge>
             )}
           </div>
-          <h2 className="text-xl sm:text-2xl font-bold mt-1">My Interview Performance History</h2>
-          <p className="text-xs text-slate-400">
+          <h2 className="text-xl sm:text-2xl font-bold mt-1 text-text-primary">My Interview Performance History</h2>
+          <p className="text-xs text-text-secondary">
             Track your verbal fluency, STAR structure mastery, and camera presence across practice sessions.
           </p>
         </div>
@@ -170,7 +170,7 @@ export function InterviewHistoryTracker({
               onClick={handleClearHistory}
               variant="outline"
               size="sm"
-              className="text-xs border-slate-700 text-slate-400 hover:text-rose-400 hover:bg-slate-800 gap-1.5"
+              className="text-xs border-border text-text-secondary hover:text-rose-600 dark:hover:text-rose-400 hover:bg-surface-elevated gap-1.5"
             >
               <Trash2 className="w-3.5 h-3.5" /> Clear
             </Button>

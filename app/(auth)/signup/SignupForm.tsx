@@ -157,16 +157,16 @@ export default function SignupForm() {
 
   if (successState === "verify") {
     return (
-      <div className="min-h-screen bg-slate-950 flex items-center justify-center p-6 text-text-primary">
+      <div className="min-h-screen bg-background flex items-center justify-center p-6 text-text-primary">
         <div className="w-full max-w-md">
-          <div className="rounded-2xl border border-slate-800 bg-slate-900/70 backdrop-blur-xl p-8">
+          <div className="rounded-2xl border border-border bg-surface backdrop-blur-xl p-8 shadow-card">
             <div className="w-14 h-14 rounded-2xl bg-indigo-500/20 border border-indigo-500/40 flex items-center justify-center mb-5">
               <ShieldCheck className="w-7 h-7 text-indigo-400" />
             </div>
-            <h1 className="text-2xl font-bold text-white tracking-tight mb-2">
+            <h1 className="text-2xl font-bold text-text-primary tracking-tight mb-2">
               Verify your email
             </h1>
-            <p className="text-slate-400 text-sm leading-relaxed mb-6">
+            <p className="text-text-secondary text-sm leading-relaxed mb-6">
               Please verify your email to activate your account. If email verification is disabled in Supabase project settings, you may proceed to sign in directly.
             </p>
             <Link href="/login">
@@ -181,27 +181,27 @@ export default function SignupForm() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-950 flex text-text-primary">
-      <div className="hidden lg:flex flex-1 flex-col justify-between p-12 border-r border-slate-800/80 bg-slate-950/60 relative overflow-hidden">
+    <div className="min-h-screen bg-background flex text-text-primary">
+      <div className="hidden lg:flex flex-1 flex-col justify-between p-12 border-r border-border bg-surface-elevated/50 relative overflow-hidden">
         <div className="absolute -top-32 -left-32 w-96 h-96 bg-indigo-500/15 rounded-full blur-3xl pointer-events-none" />
         <div className="absolute -bottom-32 -right-32 w-96 h-96 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none" />
 
         <div className="relative z-10">
-          <Link href="/" className="flex items-center gap-2 text-2xl font-extrabold text-white mb-10 tracking-tight">
+          <Link href="/" className="flex items-center gap-2 text-2xl font-extrabold text-text-primary mb-10 tracking-tight">
             <Zap className="w-6 h-6 text-indigo-400 fill-indigo-400" />
             Vaylo<span className="text-indigo-400">AI</span>
           </Link>
 
-          <h2 className="text-3xl font-extrabold text-white leading-tight mb-4">
+          <h2 className="text-3xl font-extrabold text-text-primary leading-tight mb-4">
             Start free — no credit card needed
           </h2>
-          <p className="text-slate-400 text-sm mb-8 leading-relaxed">
+          <p className="text-text-secondary text-sm mb-8 leading-relaxed">
             Everything you need to beat ATS filters and land more interviews — free.
           </p>
 
           <div className="space-y-3.5">
             {features.map((f) => (
-              <div key={f} className="flex items-center gap-3 text-slate-300 text-sm font-medium">
+              <div key={f} className="flex items-center gap-3 text-text-primary text-sm font-medium">
                 <div className="w-5 h-5 rounded-full bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center shrink-0">
                   <Check className="w-3 h-3 text-emerald-400" />
                 </div>
@@ -212,8 +212,8 @@ export default function SignupForm() {
         </div>
 
         <div className="relative z-10">
-          <div className="px-5 py-4 rounded-2xl bg-slate-900/80 border border-slate-800 backdrop-blur-md">
-            <p className="text-xs text-slate-400 leading-relaxed">
+          <div className="px-5 py-4 rounded-2xl bg-surface border border-border backdrop-blur-md shadow-sm">
+            <p className="text-xs text-text-secondary leading-relaxed">
               Built for ambitious candidates in tech, product, and data roles.
             </p>
           </div>
@@ -222,19 +222,19 @@ export default function SignupForm() {
 
       <div className="flex-1 flex items-center justify-center p-6 sm:p-12 relative">
         <div className="w-full max-w-md space-y-6">
-          <div className="rounded-2xl border border-slate-800 bg-slate-900/70 backdrop-blur-xl p-8">
+          <div className="rounded-2xl border border-border bg-surface backdrop-blur-xl p-8 shadow-card">
             <div className="mb-6">
-              <h1 className="text-2xl font-bold text-white tracking-tight">
+              <h1 className="text-2xl font-bold text-text-primary tracking-tight">
                 Create your VayloAI Account
               </h1>
-              <p className="text-slate-400 text-xs mt-1.5 leading-relaxed">
+              <p className="text-text-secondary text-xs mt-1.5 leading-relaxed">
                 Get your ATS score in under 2 minutes
               </p>
             </div>
 
             <form onSubmit={handleSignUp} className="space-y-4">
               <div>
-                <Label htmlFor="name" className="text-xs font-semibold text-slate-300">Full name</Label>
+                <Label htmlFor="name" className="text-xs font-semibold text-text-secondary">Full name</Label>
                 <div className="relative mt-1.5">
                   <UserPlus className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500 pointer-events-none" />
                   <Input
@@ -242,14 +242,14 @@ export default function SignupForm() {
                     placeholder="Your full name"
                     value={fullName}
                     onChange={(e) => setFullName(e.target.value)}
-                    className="pl-9 bg-slate-950/60 border-slate-800 text-white focus:border-indigo-500 focus:ring-indigo-500/20"
+                    className="pl-9 bg-surface-elevated border-border text-text-primary focus:border-indigo-500 focus:ring-indigo-500/20"
                     required
                   />
                 </div>
               </div>
 
               <div>
-                <Label htmlFor="email" className="text-xs font-semibold text-slate-300">Email address</Label>
+                <Label htmlFor="email" className="text-xs font-semibold text-text-secondary">Email address</Label>
                 <div className="relative mt-1.5">
                   <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500 pointer-events-none" />
                   <Input
@@ -258,14 +258,14 @@ export default function SignupForm() {
                     placeholder="you@example.com"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    className="pl-9 bg-slate-950/60 border-slate-800 text-white focus:border-indigo-500 focus:ring-indigo-500/20"
+                    className="pl-9 bg-surface-elevated border-border text-text-primary focus:border-indigo-500 focus:ring-indigo-500/20"
                     required
                   />
                 </div>
               </div>
 
               <div>
-                <Label htmlFor="password" className="text-xs font-semibold text-slate-300">Password</Label>
+                <Label htmlFor="password" className="text-xs font-semibold text-text-secondary">Password</Label>
                 <div className="relative mt-1.5">
                   <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500 pointer-events-none" />
                   <Input
@@ -274,7 +274,7 @@ export default function SignupForm() {
                     placeholder="Min. 6 characters"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    className="pl-9 bg-slate-950/60 border-slate-800 text-white focus:border-indigo-500 focus:ring-indigo-500/20"
+                    className="pl-9 bg-surface-elevated border-border text-text-primary focus:border-indigo-500 focus:ring-indigo-500/20"
                     minLength={6}
                     required
                   />
@@ -288,7 +288,7 @@ export default function SignupForm() {
                   onCheckedChange={(c) => setTerms(c === true)}
                   className="mt-0.5"
                 />
-                <label htmlFor="terms" className="text-xs text-slate-400 leading-relaxed cursor-pointer select-none">
+                <label htmlFor="terms" className="text-xs text-text-secondary leading-relaxed cursor-pointer select-none">
                   I agree to the Terms of Service and Privacy Policy
                 </label>
               </div>
@@ -310,16 +310,16 @@ export default function SignupForm() {
 
             <div className="relative my-6">
               <div className="absolute inset-0 flex items-center">
-                <div className="w-full border-t border-slate-800" />
+                <div className="w-full border-t border-border" />
               </div>
               <div className="relative flex justify-center text-xs">
-                <span className="bg-slate-900 px-3 text-slate-400 font-medium">Or instant OAuth</span>
+                <span className="bg-surface px-3 text-text-muted font-medium">Or instant OAuth</span>
               </div>
             </div>
 
             <Button
               variant="outline"
-              className="w-full border-slate-800 bg-slate-950/60 hover:bg-slate-800 text-slate-200 font-semibold gap-2 rounded-xl"
+              className="w-full border-border bg-surface-elevated hover:bg-surface text-text-primary font-semibold gap-2 rounded-xl"
               onClick={handleGoogleSignup}
               disabled={googleLoading}
             >
@@ -336,7 +336,7 @@ export default function SignupForm() {
               Sign Up with Google
             </Button>
 
-            <p className="text-center text-xs text-slate-400 mt-6">
+            <p className="text-center text-xs text-text-muted mt-6">
               Already have an account?{" "}
               <Link href="/login" className="text-indigo-400 font-bold hover:underline">
                 Log in

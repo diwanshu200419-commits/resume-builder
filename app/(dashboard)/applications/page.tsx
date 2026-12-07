@@ -209,11 +209,11 @@ const LIVE_JOB_RECOMMENDATIONS: JobRecommendation[] = [
 ];
 
 const STAGES: { key: Application["stage"]; label: string; color: string; countBg: string }[] = [
-  { key: "wishlist", label: "Wishlist", color: "border-slate-500/30 text-slate-300", countBg: "bg-slate-800 text-slate-300" },
-  { key: "applied", label: "Applied", color: "border-blue-500/30 text-blue-400", countBg: "bg-blue-500/20 text-blue-400" },
-  { key: "interview", label: "Interviewing", color: "border-amber-500/30 text-amber-400", countBg: "bg-amber-500/20 text-amber-400" },
-  { key: "offer", label: "Offers", color: "border-emerald-500/30 text-emerald-400", countBg: "bg-emerald-500/20 text-emerald-400" },
-  { key: "rejected", label: "Archived", color: "border-rose-500/30 text-rose-400", countBg: "bg-rose-500/20 text-rose-400" },
+  { key: "wishlist", label: "Wishlist", color: "border-border text-text-secondary", countBg: "bg-surface-elevated text-text-secondary" },
+  { key: "applied", label: "Applied", color: "border-blue-500/30 text-blue-600 dark:text-blue-400", countBg: "bg-blue-500/15 text-blue-600 dark:text-blue-400" },
+  { key: "interview", label: "Interviewing", color: "border-amber-500/30 text-amber-600 dark:text-amber-400", countBg: "bg-amber-500/15 text-amber-600 dark:text-amber-400" },
+  { key: "offer", label: "Offers", color: "border-emerald-500/30 text-emerald-600 dark:text-emerald-400", countBg: "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400" },
+  { key: "rejected", label: "Archived", color: "border-rose-500/30 text-rose-600 dark:text-rose-400", countBg: "bg-rose-500/15 text-rose-600 dark:text-rose-400" },
 ];
 
 export default function KanbanBoardPage() {

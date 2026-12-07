@@ -363,18 +363,18 @@ export default function InterviewPrepLobbyPage() {
         /* Lobby View */
         <div className="space-y-8">
           {/* Hero Banner */}
-          <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-slate-950 via-slate-900 to-indigo-950 border border-slate-800 p-6 sm:p-10 shadow-2xl text-white">
+          <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-surface via-surface-elevated to-indigo-500/10 dark:from-slate-950 dark:via-slate-900 dark:to-indigo-950 border border-border p-6 sm:p-10 shadow-xl text-text-primary">
             <div className="relative z-10 max-w-2xl space-y-4">
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-500/40 text-emerald-400 text-xs font-bold font-mono">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/40 text-emerald-700 dark:text-emerald-400 text-xs font-bold font-mono">
                 <Mic className="w-3.5 h-3.5 animate-pulse" /> AI Voice Interview Coach • 4 Stock Personas
               </div>
 
-              <h1 className="text-2xl sm:text-4xl font-extrabold text-white tracking-tight leading-tight">
+              <h1 className="text-2xl sm:text-4xl font-extrabold text-text-primary tracking-tight leading-tight">
                 Realistic Voice Interviews with Conversational Follow-Ups
               </h1>
 
-              <p className="text-sm sm:text-base text-slate-300 leading-relaxed">
-                Practice out loud with lifelike synthetic interviewer personas. Get probed on vague answers in real time, receive objective camera eye-contact feedback, and evaluate your <strong className="text-white font-semibold">STAR framework</strong> score.
+              <p className="text-sm sm:text-base text-text-secondary leading-relaxed">
+                Practice out loud with lifelike synthetic interviewer personas. Get probed on vague answers in real time, receive objective camera eye-contact feedback, and evaluate your <strong className="text-text-primary font-semibold">STAR framework</strong> score.
               </p>
 
               <div className="flex flex-wrap items-center gap-3 pt-2">
@@ -399,7 +399,7 @@ export default function InterviewPrepLobbyPage() {
                     type="button"
                     variant="outline"
                     onClick={() => setIsChecklistOpen(true)}
-                    className="border-slate-700 bg-slate-900/80 text-slate-200 hover:bg-slate-800 text-xs px-4 py-5 gap-2 rounded-xl"
+                    className="border-border bg-surface text-text-primary hover:bg-surface-elevated text-xs px-4 py-5 gap-2 rounded-xl"
                   >
                     <Sliders className="w-3.5 h-3.5 text-sky-400" />
                     Pre-Session Calibration
@@ -527,13 +527,13 @@ export default function InterviewPrepLobbyPage() {
             </div>
 
             {/* Prominent Action Bar Below Persona Selection */}
-            <div className="p-4 sm:p-5 rounded-2xl bg-gradient-to-r from-emerald-950/40 via-slate-900 to-slate-900 border border-emerald-500/30 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-xl relative z-10">
+            <div className="p-4 sm:p-5 rounded-2xl bg-gradient-to-r from-emerald-500/10 via-surface to-surface dark:from-emerald-950/40 dark:via-slate-900 dark:to-slate-900 border border-emerald-500/30 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-md relative z-10">
               <div>
-                <div className="text-xs font-bold text-emerald-400 uppercase tracking-wider flex items-center gap-1.5">
+                <div className="text-xs font-bold text-emerald-600 dark:text-emerald-400 uppercase tracking-wider flex items-center gap-1.5">
                   <Sparkles className="w-3.5 h-3.5" /> Ready for your evaluation?
                 </div>
-                <div className="text-sm font-semibold text-white mt-1">
-                  Selected Role: <span className="text-emerald-300">{targetRoleTitle}</span> • Persona: <span className="text-blue-300">{INTERVIEWER_PERSONAS[selectedPersonaId]?.label}</span>
+                <div className="text-sm font-semibold text-text-primary mt-1">
+                  Selected Role: <span className="text-emerald-600 dark:text-emerald-300">{targetRoleTitle}</span> • Persona: <span className="text-blue-600 dark:text-blue-300">{INTERVIEWER_PERSONAS[selectedPersonaId]?.label}</span>
                 </div>
               </div>
 
@@ -544,7 +544,7 @@ export default function InterviewPrepLobbyPage() {
                     variant="outline"
                     size="sm"
                     onClick={() => setIsChecklistOpen(true)}
-                    className="border-slate-700 text-slate-300 hover:text-white hover:bg-slate-800 text-xs rounded-xl"
+                    className="border-border text-text-secondary hover:text-text-primary hover:bg-surface-elevated text-xs rounded-xl"
                   >
                     <Sliders className="w-3.5 h-3.5 text-sky-400 mr-1.5" />
                     Checklist

@@ -62,7 +62,7 @@ export default function GitHubSyncPage() {
     <div className="max-w-6xl mx-auto py-6 sm:py-10 space-y-8 text-text-primary">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-slate-900 dark:bg-slate-800 border border-slate-700 text-slate-100 text-xs font-bold mb-3">
+          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-surface-elevated border border-border text-text-primary text-xs font-bold mb-3">
             <Github className="w-3.5 h-3.5" /> Automatic Developer Sync
           </div>
           <h1 className="text-3xl font-extrabold flex items-center gap-2 tracking-tight">

@@ -117,26 +117,26 @@ export function BlogIndexClient({ posts }: BlogIndexClientProps) {
 
       {/* Featured Guide Card */}
       {!searchQuery && selectedCategory === "all" && featuredPost && (
-        <div className="rounded-3xl border border-indigo-500/30 bg-gradient-to-br from-slate-900 via-slate-900/90 to-indigo-950/40 p-8 sm:p-10 shadow-2xl relative overflow-hidden">
+        <div className="rounded-3xl border border-indigo-500/30 bg-gradient-to-br from-surface via-surface to-indigo-500/10 dark:from-slate-900 dark:via-slate-900/90 dark:to-indigo-950/40 p-8 sm:p-10 shadow-xl dark:shadow-2xl relative overflow-hidden">
           <div className="absolute top-0 right-0 w-96 h-96 bg-indigo-500/10 rounded-full blur-3xl pointer-events-none" />
           <div className="relative z-10 max-w-3xl space-y-4">
             <div className="flex items-center gap-3">
               <Badge className="bg-indigo-600 text-white font-bold text-xs px-3 py-1">Featured Masterclass</Badge>
-              <span className="text-xs text-indigo-300 font-medium flex items-center gap-1">
+              <span className="text-xs text-indigo-600 dark:text-indigo-300 font-medium flex items-center gap-1">
                 <Clock className="w-3.5 h-3.5" /> {featuredPost.readTime}
               </span>
             </div>
-            <h2 className="text-2xl sm:text-3xl font-extrabold text-white leading-tight">
-              <Link href={`/blog/${featuredPost.slug}`} className="hover:text-indigo-400 transition-colors">
+            <h2 className="text-2xl sm:text-3xl font-extrabold text-text-primary leading-tight">
+              <Link href={`/blog/${featuredPost.slug}`} className="hover:text-indigo-500 dark:hover:text-indigo-400 transition-colors">
                 {featuredPost.title}
               </Link>
             </h2>
-            <p className="text-slate-300 text-sm leading-relaxed">
+            <p className="text-text-secondary text-sm leading-relaxed">
               {featuredPost.description}
             </p>
-            <div className="pt-2 flex flex-wrap items-center justify-between gap-4 border-t border-slate-800 text-xs text-slate-400">
+            <div className="pt-2 flex flex-wrap items-center justify-between gap-4 border-t border-border text-xs text-text-muted">
               <div className="flex items-center gap-2">
-                <User className="w-3.5 h-3.5 text-indigo-400" />
+                <User className="w-3.5 h-3.5 text-indigo-500 dark:text-indigo-400" />
                 <span>{featuredPost.author}</span>
                 <span>•</span>
                 <span>{featuredPost.date}</span>
@@ -195,12 +195,12 @@ export function BlogIndexClient({ posts }: BlogIndexClientProps) {
 
       {/* Dual High-Converting Action Banners */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-6">
-        <div className="p-8 rounded-3xl bg-slate-900 border border-slate-800 space-y-4 shadow-xl">
-          <div className="w-10 h-10 rounded-xl bg-indigo-500/20 border border-indigo-500/30 flex items-center justify-center text-indigo-400">
+        <div className="p-8 rounded-3xl bg-surface border border-border space-y-4 shadow-lg">
+          <div className="w-10 h-10 rounded-xl bg-indigo-500/15 border border-indigo-500/30 flex items-center justify-center text-indigo-600 dark:text-indigo-400">
             <Sparkles className="w-5 h-5" />
           </div>
-          <h3 className="text-xl font-bold text-white">Test Your Resume ATS Score</h3>
-          <p className="text-slate-400 text-xs leading-relaxed">
+          <h3 className="text-xl font-bold text-text-primary">Test Your Resume ATS Score</h3>
+          <p className="text-text-secondary text-xs leading-relaxed">
             Get an instant 0–100% score breakdown against Greenhouse & Workday screening filters in under 10 seconds.
           </p>
           <Button asChild className="bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs">
@@ -210,12 +210,12 @@ export function BlogIndexClient({ posts }: BlogIndexClientProps) {
           </Button>
         </div>
 
-        <div className="p-8 rounded-3xl bg-gradient-to-br from-indigo-950/60 to-slate-900 border border-indigo-500/30 space-y-4 shadow-xl">
-          <div className="w-10 h-10 rounded-xl bg-accent/20 border border-accent/30 flex items-center justify-center text-accent">
+        <div className="p-8 rounded-3xl bg-gradient-to-br from-indigo-500/10 via-surface to-surface dark:from-indigo-950/60 dark:via-slate-900 dark:to-slate-900 border border-indigo-500/30 space-y-4 shadow-lg">
+          <div className="w-10 h-10 rounded-xl bg-accent/15 border border-accent/30 flex items-center justify-center text-accent">
             <MessageSquare className="w-5 h-5" />
           </div>
-          <h3 className="text-xl font-bold text-white">Practice Live AI Voice Interviews</h3>
-          <p className="text-slate-300 text-xs leading-relaxed">
+          <h3 className="text-xl font-bold text-text-primary">Practice Live AI Voice Interviews</h3>
+          <p className="text-text-secondary text-xs leading-relaxed">
             Speak into your microphone and receive instant AI evaluation on your STAR answers, filler words, and technical depth.
           </p>
           <Button asChild className="bg-accent hover:bg-accent-hover text-white font-bold text-xs">
