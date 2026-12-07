@@ -60,7 +60,7 @@ export async function logAIUsage(params: LogAIUsageParams): Promise<void> {
     if (!supabase) return;
 
     const planAtTime = params.planAtTime || (params.userId ? "free" : "unauthenticated");
-    const model = params.geminiModel || (params.status === "success" ? "gemini-2.0-flash" : undefined);
+    const model = params.geminiModel || (params.status === "success" ? "gemini-3.8-flash" : undefined);
     const feature = params.requestType || params.route.replace(/^\/api\//, "").replace(/\//g, "_");
 
     const tokens = Number(params.estimatedTokens || 0);

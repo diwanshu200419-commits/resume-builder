@@ -1,4 +1,5 @@
 import mammoth from "mammoth";
+import zlib from "zlib";
 
 export async function parseResumeFile(buffer: Buffer, filename: string): Promise<string> {
   const ext = filename.split(".").pop()?.toLowerCase();
@@ -29,6 +30,88 @@ function isReadableExtractedText(text: string): boolean {
   return alnumCount >= 20 && replacementCount < cleaned.length * 0.15;
 }
 
+function decodePdfLiteralString(raw: string): string {
+  return raw
+    .replace(/\\n/g, "\n")
+    .replace(/\\r/g, " ")
+    .replace(/\\t/g, " ")
+    .replace(/\\\(/g, "(")
+    .replace(/\\\)/g, ")")
+    .replace(/\\\\/g, "\\")
+    .replace(/\\([0-7]{1,3})/g, (_, oct) => String.fromCharCode(parseInt(oct, 8)));
+}
+
+/**
+ * Deterministic FlateDecode + BT..ET PDF text operator extractor.
+ * Recovers selectable PDF text when legacy pdf-parse (pdf.js v1.10) crashes on
+ * modern compressed streams (e.g. "Command token too long: 128" or "bad XRef entry"),
+ * while never leaking PDF structural/object markup (%PDF-, 1 0 obj, xref).
+ */
+function extractTextFromPdfStreams(buffer: Buffer): string {
+  const raw = buffer.toString("latin1");
+  const candidateChunks: string[] = [];
+
+  // Collect uncompressed content + FlateDecode-inflated streams
+  candidateChunks.push(raw);
+  const streamRegex = /stream\r?\n([\s\S]*?)\r?\nendstream/g;
+  let streamMatch: RegExpExecArray | null;
+  let inflatedCount = 0;
+
+  while ((streamMatch = streamRegex.exec(raw)) !== null && inflatedCount < 80) {
+    const chunkBuf = Buffer.from(streamMatch[1], "latin1");
+    for (const fn of [zlib.inflateSync, zlib.inflateRawSync]) {
+      try {
+        const out = fn(chunkBuf);
+        if (out && out.length > 0 && out.length < 2 * 1024 * 1024) {
+          candidateChunks.push(out.toString("latin1"));
+          inflatedCount++;
+          break;
+        }
+      } catch {
+        // Not deflate-compressed (e.g. image stream or already plain)
+      }
+    }
+  }
+
+  const lines: string[] = [];
+  const btEtRegex = /\bBT\b([\s\S]*?)\bET\b/g;
+
+  for (const chunk of candidateChunks) {
+    let btMatch: RegExpExecArray | null;
+    while ((btMatch = btEtRegex.exec(chunk)) !== null) {
+      const block = btMatch[1];
+      // Extract (...) Tj and [(...) -12 (...)] TJ strings inside text blocks only
+      const textOpRegex = /\(([^()\\]*(?:\\.[^()\\]*)*)\)\s*Tj|\[([\s\S]*?)\]\s*TJ/g;
+      let opMatch: RegExpExecArray | null;
+      const blockParts: string[] = [];
+
+      while ((opMatch = textOpRegex.exec(block)) !== null) {
+        if (opMatch[1] !== undefined) {
+          blockParts.push(decodePdfLiteralString(opMatch[1]));
+        } else if (opMatch[2] !== undefined) {
+          const innerRegex = /\(([^()\\]*(?:\\.[^()\\]*)*)\)/g;
+          let inner: RegExpExecArray | null;
+          let joined = "";
+          while ((inner = innerRegex.exec(opMatch[2])) !== null) {
+            joined += decodePdfLiteralString(inner[1]);
+          }
+          if (joined) blockParts.push(joined);
+        }
+      }
+
+      const line = blockParts
+        .join(" ")
+        .replace(/[^\x20-\x7E\n]/g, " ")
+        .replace(/\s+/g, " ")
+        .trim();
+      if (line.length >= 2) lines.push(line);
+    }
+  }
+
+  const combined = lines.join("\n").trim();
+  return isReadableExtractedText(combined) ? combined : "";
+}
+
 async function extractPdfViaGemini(buffer: Buffer): Promise<string> {
   const apiKey = process.env.GEMINI_API_KEY || process.env.GOOGLE_AI_KEY || "";
   if (!apiKey || buffer.length > 5 * 1024 * 1024) return "";
@@ -38,7 +121,7 @@ async function extractPdfViaGemini(buffer: Buffer): Promise<string> {
     const genAI = new GoogleGenerativeAI(apiKey);
     const base64Pdf = buffer.toString("base64");
 
-    for (const modelName of ["gemini-2.0-flash", "gemini-1.5-flash"]) {
+    for (const modelName of ["gemini-3.8-flash", "gemini-2.5-flash"]) {
       try {
         const model = genAI.getGenerativeModel({
           model: modelName,
@@ -65,7 +148,7 @@ async function extractPdfViaGemini(buffer: Buffer): Promise<string> {
         ]);
 
         const ocrText = result.response.text().trim();
-        if (ocrText && ocrText !== "EMPTY_PDF" && !ocrText.includes("EMPTY_PDF") && isReadableExtractedText(ocrText)) {
+        if (ocrText && !ocrText.includes("EMPTY_PDF") && isReadableExtractedText(ocrText)) {
           return ocrText;
         }
       } catch (err) {
@@ -93,10 +176,20 @@ async function parsePDF(buffer: Buffer): Promise<string> {
       }
     }
   } catch (e) {
-    console.warn("pdf-parse failed, attempting Gemini multimodal PDF extraction:", e);
+    console.warn("pdf-parse failed, attempting stream extraction / Gemini OCR:", e);
   }
 
-  // Layer 2: Gemini multimodal PDF reader (handles Canva outlined PDFs, scanned/image PDFs, and broken CMap fonts)
+  // Layer 2: Deterministic FlateDecode stream text-operator extractor (handles modern compressed text PDFs when legacy pdf-parse throws)
+  try {
+    const streamText = extractTextFromPdfStreams(buffer);
+    if (streamText) {
+      return streamText;
+    }
+  } catch (e) {
+    console.warn("Stream PDF fallback warning:", e);
+  }
+
+  // Layer 3: Gemini multimodal PDF reader (handles Canva outlined PDFs, scanned/image PDFs, and broken CMap fonts)
   const geminiExtracted = await extractPdfViaGemini(buffer);
   if (geminiExtracted) {
     return geminiExtracted;

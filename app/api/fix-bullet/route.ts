@@ -138,7 +138,7 @@ async function callGeminiForRewrite(
     const systemInstruction = buildSystemPrompt(domain);
 
     const model = client.getGenerativeModel({
-      model: "gemini-2.0-flash",
+      model: "gemini-3.8-flash",
       generationConfig: {
         responseMimeType: "application/json",
         temperature: 0.3,
@@ -303,7 +303,7 @@ export async function POST(req: NextRequest) {
         planAtTime,
         status: "success",
         httpStatus: 200,
-        geminiModel: "gemini-2.0-flash",
+        geminiModel: "gemini-3.8-flash",
         estimatedTokens: 350,
         latencyMs: Date.now() - startTime,
       });

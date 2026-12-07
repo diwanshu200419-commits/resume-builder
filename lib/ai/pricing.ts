@@ -9,6 +9,20 @@ export interface AiPricingConfig {
 }
 
 export const AI_PRICING_REGISTRY: Record<string, AiPricingConfig> = {
+  "gemini-3.8-flash": {
+    provider: "google",
+    model: "gemini-3.8-flash",
+    inputCostPer1kTokensInr: 0.008,
+    outputCostPer1kTokensInr: 0.025,
+    flatFallbackScanCostInr: 0.35,
+  },
+  "gemini-2.5-flash": {
+    provider: "google",
+    model: "gemini-2.5-flash",
+    inputCostPer1kTokensInr: 0.008,
+    outputCostPer1kTokensInr: 0.025,
+    flatFallbackScanCostInr: 0.35,
+  },
   "gemini-1.5-flash": {
     provider: "google",
     model: "gemini-1.5-flash",
@@ -30,7 +44,7 @@ export function calculateAiCostInr(
   inputTokens?: number,
   outputTokens?: number
 ): number {
-  const config = AI_PRICING_REGISTRY[model] || AI_PRICING_REGISTRY["gemini-1.5-flash"];
+  const config = AI_PRICING_REGISTRY[model] || AI_PRICING_REGISTRY["gemini-3.8-flash"];
 
   if (inputTokens !== undefined && outputTokens !== undefined) {
     const inputCost = (inputTokens / 1000) * config.inputCostPer1kTokensInr;

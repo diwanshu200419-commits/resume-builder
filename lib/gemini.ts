@@ -48,8 +48,8 @@ const genAI = new GoogleGenerativeAI(apiKey);
 
 // Model preference order
 const MODEL_PREFERENCES = [
-  "gemini-2.0-flash",       // primary high-performance model
-  "gemini-1.5-flash",       // stable fallback
+  "gemini-3.8-flash",       // primary current-generation model
+  "gemini-2.5-flash",       // stable fallback
 ];
 
 // Safety settings
@@ -226,7 +226,7 @@ export function getModel() {
       continue;
     }
   }
-  return genAI.getGenerativeModel({ model: "gemini-2.0-flash" });
+  return genAI.getGenerativeModel({ model: "gemini-3.8-flash" });
 }
 
 /**
@@ -249,7 +249,7 @@ export function getModelForCreative() {
     }
   }
   return genAI.getGenerativeModel({
-    model: "gemini-2.0-flash",
+    model: "gemini-3.8-flash",
     generationConfig: { temperature: 0.65, maxOutputTokens: 4096 },
   });
 }

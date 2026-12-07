@@ -71,7 +71,7 @@ export async function POST(request: NextRequest) {
     }
 
     try {
-      const model = genAI.getGenerativeModel({ model: "gemini-2.0-flash" });
+      const model = genAI.getGenerativeModel({ model: "gemini-3.8-flash" });
       const prompt = `You are a senior technical recruiter and talent acquisition lead.
 Analyze how well this candidate's resume matches the target job description.
 
@@ -115,7 +115,7 @@ Return ONLY valid JSON (no markdown fences, no extra text):
         planAtTime,
         status: "success",
         httpStatus: 200,
-        geminiModel: "gemini-2.0-flash",
+        geminiModel: "gemini-3.8-flash",
         estimatedTokens: 600,
         latencyMs: Date.now() - startTime,
       });

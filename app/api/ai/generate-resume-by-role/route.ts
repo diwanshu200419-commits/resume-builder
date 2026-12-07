@@ -454,7 +454,7 @@ export async function POST(req: NextRequest) {
       try {
         const client = new GoogleGenerativeAI(apiKey);
         const model = client.getGenerativeModel({
-          model: "gemini-2.0-flash",
+          model: "gemini-3.8-flash",
           generationConfig: {
             temperature: 0.55,
             maxOutputTokens: 4096,
@@ -488,7 +488,7 @@ export async function POST(req: NextRequest) {
         planAtTime: profile.plan || "free",
         status: "success",
         httpStatus: 200,
-        geminiModel: apiKey ? "gemini-2.0-flash" : "synthesizer",
+        geminiModel: apiKey ? "gemini-3.8-flash" : "synthesizer",
         estimatedTokens: 1200,
         latencyMs: Date.now() - startTime,
       }).catch(() => null);

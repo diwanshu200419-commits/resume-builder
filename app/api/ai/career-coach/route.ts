@@ -74,7 +74,7 @@ export async function POST(request: NextRequest) {
 
     const model = getModel();
     let reply = "";
-    let usedModel = "gemini-2.0-flash";
+    let usedModel = "gemini-3.8-flash";
 
     if (model) {
       try {

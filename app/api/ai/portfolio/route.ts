@@ -30,10 +30,8 @@ const apiKey = process.env.GEMINI_API_KEY || "";
 const genAI = new GoogleGenerativeAI(apiKey);
 
 const MODEL_PREFERENCES = [
-  "gemini-2.0-flash",
-  "gemini-2.0-flash-lite",
-  "gemini-1.5-flash-8b",
-  "gemini-1.5-flash",
+  "gemini-3.8-flash",
+  "gemini-2.5-flash",
 ];
 
 async function extractPortfolioWithGemini(
@@ -252,7 +250,7 @@ export async function POST(request: NextRequest) {
       profile.full_name || undefined
     );
 
-    const usedModel = portfolioData ? "gemini-2.0-flash" : "rule-based-fallback";
+    const usedModel = portfolioData ? "gemini-3.8-flash" : "rule-based-fallback";
 
     // Fallback if AI offline or returned null
     if (!portfolioData) {

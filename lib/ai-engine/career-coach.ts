@@ -9,7 +9,7 @@ export async function getCareerAdvice(userId: string, userMessage: string): Prom
   if (!apiKey) return "API Key not set";
 
   const genAI = new GoogleGenerativeAI(apiKey);
-  const model = genAI.getGenerativeModel({ model: "gemini-2.0-flash-lite" });
+  const model = genAI.getGenerativeModel({ model: "gemini-3.8-flash" });
 
   const prompt = buildPromptWithContext(profile, userMessage);
 

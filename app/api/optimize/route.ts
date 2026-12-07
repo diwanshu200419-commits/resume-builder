@@ -57,7 +57,7 @@ export async function POST(request: NextRequest) {
           planAtTime,
           status: "success",
           httpStatus: 200,
-          geminiModel: "gemini-2.0-flash",
+          geminiModel: "gemini-3.8-flash",
           estimatedTokens: 250,
           latencyMs: Date.now() - startTime,
         });
@@ -213,7 +213,7 @@ export async function POST(request: NextRequest) {
 
     if (type === "cover-letter") {
       let coverLetter: string;
-      let usedModel = "gemini-2.0-flash";
+      let usedModel = "gemini-3.8-flash";
       try {
         coverLetter = await generateCoverLetter(resumeText, jobDescription);
       } catch {
@@ -245,7 +245,7 @@ export async function POST(request: NextRequest) {
 
     if (type === "interview") {
       let interviewQuestions: any;
-      let usedModel = "gemini-2.0-flash";
+      let usedModel = "gemini-3.8-flash";
       try {
         interviewQuestions = await generateInterviewPrep(resumeText, jobDescription);
       } catch {
@@ -308,7 +308,7 @@ export async function POST(request: NextRequest) {
 
     if (type === "linkedin") {
       let linkedinSuggestions: any;
-      let usedModel = "gemini-2.0-flash";
+      let usedModel = "gemini-3.8-flash";
       try {
         linkedinSuggestions = await generateLinkedInSuggestions(
           resumeText,

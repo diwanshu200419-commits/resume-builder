@@ -141,7 +141,7 @@ export async function POST(req: NextRequest) {
     if (apiKey) {
       try {
         const model = genAI.getGenerativeModel({
-          model: "gemini-1.5-flash",
+          model: "gemini-3.8-flash",
           generationConfig: { responseMimeType: "application/json" },
         });
 
@@ -202,7 +202,7 @@ export async function POST(req: NextRequest) {
       planAtTime,
       status: "success",
       httpStatus: 200,
-      geminiModel: "gemini-1.5-flash",
+      geminiModel: "gemini-3.8-flash",
       estimatedTokens: 1500,
       latencyMs,
     });

@@ -90,7 +90,7 @@ export async function POST(request: NextRequest) {
       planAtTime,
       status: "success",
       httpStatus: 200,
-      geminiModel: source === "cache" ? "cache-hit" : "gemini-2.0-flash",
+      geminiModel: source === "cache" ? "cache-hit" : "gemini-3.8-flash",
       estimatedTokens: source === "cache" ? 0 : 800,
       latencyMs: Date.now() - startTime,
     });

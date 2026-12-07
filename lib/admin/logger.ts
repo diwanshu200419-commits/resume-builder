@@ -63,7 +63,7 @@ export interface LogAiUsageParams {
 export async function logAiUsage(params: LogAiUsageParams) {
   try {
     const supabase = await createServiceClient();
-    const model = params.model || "gemini-1.5-flash";
+    const model = params.model || "gemini-3.8-flash";
     const estimatedCostInr = calculateAiCostInr(
       model,
       params.inputTokens,

@@ -5,7 +5,7 @@ import { checkDailyRateLimit } from "@/lib/rate-limit";
 import { logAIUsage } from "@/lib/logging/ai-usage";
 import { GoogleGenerativeAI } from "@google/generative-ai";
 
-const TRANSLATION_MODELS = ["gemini-2.0-flash", "gemini-1.5-flash"];
+const TRANSLATION_MODELS = ["gemini-3.8-flash", "gemini-2.5-flash"];
 
 export async function POST(req: NextRequest) {
   const startTime = Date.now();

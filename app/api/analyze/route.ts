@@ -254,7 +254,7 @@ export async function POST(request: NextRequest) {
         planAtTime,
         status: "success",
         httpStatus: 200,
-        geminiModel: "gemini-2.0-flash",
+        geminiModel: "gemini-3.8-flash",
         estimatedTokens: 2200,
         latencyMs: Date.now() - startTime,
       });
