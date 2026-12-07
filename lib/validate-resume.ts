@@ -44,10 +44,10 @@ export function validateResumeBuffer(
     return { valid: false, error: "File exceeds 5MB limit." };
   }
 
-  // 1. PDF Magic Byte Validation: %PDF- (0x25, 0x50, 0x44, 0x46, 0x2D)
+  // 1. PDF Magic Byte Validation: %PDF- (allow optional UTF-8 BOM / leading whitespace)
   if (ext === ".pdf") {
-    const header = buffer.subarray(0, 5).toString("ascii");
-    if (header !== "%PDF-") {
+    const header = buffer.subarray(0, 64).toString("ascii");
+    if (!header.includes("%PDF-")) {
       return { valid: false, error: "Invalid PDF structure: magic bytes mismatch." };
     }
   }

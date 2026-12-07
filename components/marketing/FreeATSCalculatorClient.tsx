@@ -399,9 +399,25 @@ export function FreeATSCalculatorClient() {
               )}
 
               {error && (
-                <div className="bg-danger/10 border border-danger/30 text-danger rounded-xl p-4 text-xs sm:text-sm flex items-start gap-2.5">
-                  <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
-                  <span>{error}</span>
+                <div className="bg-danger/10 border border-danger/30 text-danger rounded-xl p-4 text-xs sm:text-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div className="flex items-start gap-2.5">
+                    <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+                    <span>{error}</span>
+                  </div>
+                  {inputMode === "upload" && (
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="outline"
+                      onClick={() => {
+                        setInputMode("paste");
+                        setError(null);
+                      }}
+                      className="shrink-0 border-danger/40 text-danger hover:bg-danger/10 text-xs font-semibold"
+                    >
+                      Paste Text Instead →
+                    </Button>
+                  )}
                 </div>
               )}
 

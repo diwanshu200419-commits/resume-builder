@@ -20,22 +20,89 @@ export async function parseResumeFile(buffer: Buffer, filename: string): Promise
   }
 }
 
-async function parsePDF(buffer: Buffer): Promise<string> {
+function isReadableExtractedText(text: string): boolean {
+  const cleaned = text.replace(/\u0000/g, "").trim();
+  if (cleaned.length < 30) return false;
+  const alnumCount = (cleaned.match(/[a-zA-Z0-9]/g) || []).length;
+  const replacementCount = (cleaned.match(/\ufffd/g) || []).length;
+  // Require meaningful alphanumeric content and avoid broken ToUnicode CMap mojibake
+  return alnumCount >= 20 && replacementCount < cleaned.length * 0.15;
+}
+
+async function extractPdfViaGemini(buffer: Buffer): Promise<string> {
+  const apiKey = process.env.GEMINI_API_KEY || process.env.GOOGLE_AI_KEY || "";
+  if (!apiKey || buffer.length > 5 * 1024 * 1024) return "";
+
   try {
-    const pdfParse = (await import("pdf-parse")).default;
-    const data = await pdfParse(buffer);
-    const extracted = (data?.text || "").trim();
-    if (extracted.length >= 20) {
-      return extracted;
+    const { GoogleGenerativeAI } = await import("@google/generative-ai");
+    const genAI = new GoogleGenerativeAI(apiKey);
+    const base64Pdf = buffer.toString("base64");
+
+    for (const modelName of ["gemini-2.0-flash", "gemini-1.5-flash"]) {
+      try {
+        const model = genAI.getGenerativeModel({
+          model: modelName,
+          generationConfig: { temperature: 0, maxOutputTokens: 4096 },
+        });
+
+        const timeoutPromise = new Promise<never>((_, reject) =>
+          setTimeout(() => reject(new Error("PDF OCR timeout")), 15000)
+        );
+
+        const result = await Promise.race([
+          model.generateContent([
+            {
+              inlineData: {
+                mimeType: "application/pdf",
+                data: base64Pdf,
+              },
+            },
+            {
+              text: "Extract all readable text verbatim from this resume PDF in clean plain text preserving section headings and bullet points. Do NOT summarize, add commentary, or invent any text. If the PDF is completely blank or contains no readable resume text, respond with exactly EMPTY_PDF.",
+            },
+          ]),
+          timeoutPromise,
+        ]);
+
+        const ocrText = result.response.text().trim();
+        if (ocrText && ocrText !== "EMPTY_PDF" && !ocrText.includes("EMPTY_PDF") && isReadableExtractedText(ocrText)) {
+          return ocrText;
+        }
+      } catch (err) {
+        console.warn(`Gemini PDF extraction fallback (${modelName}) warning:`, err);
+      }
     }
-    // Valid PDF parsed with almost no text (likely an image-only scan or vector-outlined export)
-    if (data && typeof data.numpages === "number") {
-      return "";
+  } catch (err) {
+    console.warn("Gemini PDF fallback initialization failed:", err);
+  }
+
+  return "";
+}
+
+async function parsePDF(buffer: Buffer): Promise<string> {
+  // Layer 1: Deterministic fast pdf-parse (zero tokens)
+  try {
+    const mod = await import("pdf-parse");
+    const pdfParse = mod?.default || mod;
+
+    if (typeof pdfParse === "function") {
+      const data = await pdfParse(buffer);
+      const extracted = (data?.text || "").replace(/\u0000/g, "").trim();
+      if (isReadableExtractedText(extracted)) {
+        return extracted;
+      }
     }
   } catch (e) {
-    console.warn("pdf-parse failed, falling back to raw buffer extraction", e);
+    console.warn("pdf-parse failed, attempting Gemini multimodal PDF extraction:", e);
   }
-  return extractRawTextFromBuffer(buffer);
+
+  // Layer 2: Gemini multimodal PDF reader (handles Canva outlined PDFs, scanned/image PDFs, and broken CMap fonts)
+  const geminiExtracted = await extractPdfViaGemini(buffer);
+  if (geminiExtracted) {
+    return geminiExtracted;
+  }
+
+  return "";
 }
 
 async function parseDOCX(buffer: Buffer): Promise<string> {
@@ -52,8 +119,8 @@ async function parseDOCX(buffer: Buffer): Promise<string> {
 
 function extractRawTextFromBuffer(buffer: Buffer): string {
   // Reject binary PDF object structure strings when no real text layer exists
-  const head = buffer.subarray(0, 5).toString("ascii");
-  if (head === "%PDF-") {
+  const head = buffer.subarray(0, 64).toString("ascii");
+  if (head.includes("%PDF-")) {
     return "";
   }
   const rawStr = buffer.toString("binary");
