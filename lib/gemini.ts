@@ -49,7 +49,7 @@ const genAI = new GoogleGenerativeAI(apiKey);
 // Model preference order
 const MODEL_PREFERENCES = [
   "gemini-3.8-flash",       // primary current-generation model
-  "gemini-2.5-flash",       // stable fallback
+  "gemini-3.5-flash-lite",  // fast current-generation fallback
 ];
 
 // Safety settings

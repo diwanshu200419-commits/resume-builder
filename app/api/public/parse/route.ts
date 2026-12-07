@@ -3,6 +3,8 @@ import { parseResumeFile } from "@/lib/parse-resume";
 import { validateResumeBuffer } from "@/lib/validate-resume";
 import { withRateLimit } from "@/lib/rate-limit";
 
+export const maxDuration = 60;
+
 const MAX_UPLOAD_BYTES = 5 * 1024 * 1024; // 5 MB
 
 export async function POST(request: NextRequest) {

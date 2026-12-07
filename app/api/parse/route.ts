@@ -3,6 +3,8 @@ import { parseResumeFile } from "@/lib/parse-resume";
 import { getUser } from "@/lib/auth";
 import { validateResumeBuffer } from "@/lib/validate-resume";
 
+export const maxDuration = 60;
+
 export async function POST(request: NextRequest) {
   try {
     const user = await getUser();

@@ -121,7 +121,7 @@ async function extractPdfViaGemini(buffer: Buffer): Promise<string> {
     const genAI = new GoogleGenerativeAI(apiKey);
     const base64Pdf = buffer.toString("base64");
 
-    for (const modelName of ["gemini-3.8-flash", "gemini-2.5-flash"]) {
+    for (const modelName of ["gemini-3.5-flash-lite", "gemini-3.8-flash"]) {
       try {
         const model = genAI.getGenerativeModel({
           model: modelName,
@@ -129,7 +129,7 @@ async function extractPdfViaGemini(buffer: Buffer): Promise<string> {
         });
 
         const timeoutPromise = new Promise<never>((_, reject) =>
-          setTimeout(() => reject(new Error("PDF OCR timeout")), 15000)
+          setTimeout(() => reject(new Error("PDF OCR timeout")), 25000)
         );
 
         const result = await Promise.race([
@@ -179,7 +179,20 @@ async function parsePDF(buffer: Buffer): Promise<string> {
     console.warn("pdf-parse failed, attempting stream extraction / Gemini OCR:", e);
   }
 
-  // Layer 2: Deterministic FlateDecode stream text-operator extractor (handles modern compressed text PDFs when legacy pdf-parse throws)
+  // Layer 1b: Modern unpdf extractor (handles modern compressed PDFs & 1.7/2.0 XRef streams where legacy pdf-parse fails)
+  try {
+    const { extractText } = await import("unpdf");
+    const result = await extractText(new Uint8Array(buffer), { mergePages: true });
+    const textVal = Array.isArray(result?.text) ? result.text.join("\n") : String(result?.text || "");
+    const cleaned = textVal.replace(/\u0000/g, "").trim();
+    if (isReadableExtractedText(cleaned)) {
+      return cleaned;
+    }
+  } catch (e) {
+    console.warn("unpdf extraction warning, falling back to stream/OCR:", e);
+  }
+
+  // Layer 2: Deterministic FlateDecode stream text-operator extractor (handles edge-case text PDFs when PDF.js fails)
   try {
     const streamText = extractTextFromPdfStreams(buffer);
     if (streamText) {

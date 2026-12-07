@@ -31,7 +31,7 @@ const genAI = new GoogleGenerativeAI(apiKey);
 
 const MODEL_PREFERENCES = [
   "gemini-3.8-flash",
-  "gemini-2.5-flash",
+  "gemini-3.5-flash-lite",
 ];
 
 async function extractPortfolioWithGemini(

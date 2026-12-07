@@ -21,7 +21,7 @@ const nextConfig = {
     ],
   },
   experimental: {
-    serverComponentsExternalPackages: ['pdf-parse'],
+    serverComponentsExternalPackages: ['pdf-parse', 'unpdf'],
     optimizePackageImports: [
       'lucide-react',
       '@radix-ui/react-icons',

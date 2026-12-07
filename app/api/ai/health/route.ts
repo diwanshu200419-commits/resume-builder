@@ -31,7 +31,7 @@ export async function GET() {
   let success = false;
 
   // Try models in order
-  const models = ["gemini-3.8-flash", "gemini-2.5-flash"];
+  const models = ["gemini-3.8-flash", "gemini-3.5-flash-lite"];
 
   for (const model of models) {
     try {

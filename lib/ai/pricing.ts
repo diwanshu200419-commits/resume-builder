@@ -16,12 +16,12 @@ export const AI_PRICING_REGISTRY: Record<string, AiPricingConfig> = {
     outputCostPer1kTokensInr: 0.025,
     flatFallbackScanCostInr: 0.35,
   },
-  "gemini-2.5-flash": {
+  "gemini-3.5-flash-lite": {
     provider: "google",
-    model: "gemini-2.5-flash",
-    inputCostPer1kTokensInr: 0.008,
-    outputCostPer1kTokensInr: 0.025,
-    flatFallbackScanCostInr: 0.35,
+    model: "gemini-3.5-flash-lite",
+    inputCostPer1kTokensInr: 0.005,
+    outputCostPer1kTokensInr: 0.02,
+    flatFallbackScanCostInr: 0.25,
   },
   "gemini-1.5-flash": {
     provider: "google",
