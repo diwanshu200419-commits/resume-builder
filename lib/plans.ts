@@ -274,6 +274,12 @@ export function canAccessCoverLetter(profile: Profile | null): boolean {
   return plan === "pro" || plan === "premium" || plan === "career_pack";
 }
 
+// AI Career Roadmap Planner: Pro+
+export function canAccessCareerRoadmap(profile: Profile | null): boolean {
+  const plan = getEffectivePlan(profile);
+  return plan === "pro" || plan === "premium" || plan === "career_pack";
+}
+
 // Premium All-Access
 export function canAccessPremium(profile: Profile | null): boolean {
   const plan = getEffectivePlan(profile);

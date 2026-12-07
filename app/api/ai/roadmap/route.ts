@@ -1,11 +1,25 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getProfile } from "@/lib/auth";
-import { getEffectivePlan } from "@/lib/plans";
+import { getEffectivePlan, canAccessCareerRoadmap } from "@/lib/plans";
 import { generateCareerRoadmap } from "@/lib/gemini";
 import { checkDailyRateLimit } from "@/lib/rate-limit";
 import { logAIUsage } from "@/lib/logging/ai-usage";
 
 export const dynamic = "force-dynamic";
+
+export async function GET() {
+  try {
+    const profile = await getProfile();
+    const effectivePlan = getEffectivePlan(profile);
+    return NextResponse.json({
+      authenticated: Boolean(profile),
+      effectivePlan,
+      allowed: Boolean(profile && canAccessCareerRoadmap(profile)),
+    });
+  } catch {
+    return NextResponse.json({ authenticated: false, effectivePlan: "free", allowed: false });
+  }
+}
 
 export async function POST(request: NextRequest) {
   const startTime = Date.now();
@@ -29,7 +43,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
-    if (effectivePlan === "free") {
+    if (!canAccessCareerRoadmap(profile)) {
       await logAIUsage({
         userId: profile.id,
         route: "/api/ai/roadmap",
@@ -62,9 +76,16 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: rateCheck.message }, { status: 429 });
     }
 
-    const { currentSkills, targetRole, dreamCompany, experienceLevel } = await request.json().catch(() => ({}));
+    const body = await request.json().catch(() => ({}));
+    const currentSkills = typeof body?.currentSkills === "string" ? body.currentSkills.trim() : "";
+    const targetRole = typeof body?.targetRole === "string" ? body.targetRole.trim() : "";
+    const dreamCompany = typeof body?.dreamCompany === "string" ? body.dreamCompany.trim() : "";
+    const experienceLevel = typeof body?.experienceLevel === "string" ? body.experienceLevel.trim() : "Entry Level";
+    const field = typeof body?.field === "string" ? body.field.trim() : "auto";
+    const goalFocus = typeof body?.goalFocus === "string" ? body.goalFocus.trim() : "Job Switch & Skill Mastery";
+    const weeklyHours = typeof body?.weeklyHours === "string" ? body.weeklyHours.trim() : "10–15 hrs/week";
 
-    if (!targetRole || !dreamCompany) {
+    if (!targetRole || targetRole.length < 2) {
       await logAIUsage({
         userId: profile.id,
         route: "/api/ai/roadmap",
@@ -72,17 +93,18 @@ export async function POST(request: NextRequest) {
         planAtTime,
         status: "error",
         httpStatus: 400,
-        errorMessage: "Target role and dream company are required",
+        errorMessage: "Target role is required",
         latencyMs: Date.now() - startTime,
       });
-      return NextResponse.json({ error: "Target role and dream company are required" }, { status: 400 });
+      return NextResponse.json({ error: "Please enter a target role, profession, or exam." }, { status: 400 });
     }
 
     const roadmap = await generateCareerRoadmap(
       currentSkills || "Foundational role skills",
       targetRole,
       dreamCompany,
-      experienceLevel || "Entry Level"
+      experienceLevel || "Entry Level",
+      { field, goalFocus, weeklyHours }
     );
 
     await logAIUsage({
@@ -93,7 +115,7 @@ export async function POST(request: NextRequest) {
       status: "success",
       httpStatus: 200,
       geminiModel: "gemini-3.8-flash",
-      estimatedTokens: 900,
+      estimatedTokens: 1100,
       latencyMs: Date.now() - startTime,
     });
 

@@ -1565,6 +1565,53 @@ const tests = [
       return true;
     },
   },
+  {
+    name: "Suite #44: Multi-Field Career Roadmap Domain Engine, Security & Plan Gating",
+    test: () => {
+      const engineFile = fs.readFileSync(path.join(process.cwd(), "lib", "roadmap-engine.ts"), "utf-8");
+      const geminiFile = fs.readFileSync(path.join(process.cwd(), "lib", "gemini.ts"), "utf-8");
+      const apiFile = fs.readFileSync(path.join(process.cwd(), "app", "api", "ai", "roadmap", "route.ts"), "utf-8");
+      const uiFile = fs.readFileSync(path.join(process.cwd(), "app", "(dashboard)", "roadmap", "page.tsx"), "utf-8");
+      const plansFile = fs.readFileSync(path.join(process.cwd(), "lib", "plans.ts"), "utf-8");
+
+      const requiredFields = [
+        "Software/IT",
+        "Finance/Accounting",
+        "Healthcare/Medicine",
+        "Core Engineering",
+        "Legal",
+        "Education/Teaching",
+        "Government/Public Sector",
+        "Sales/Business Development",
+        "Marketing/Growth",
+        "HR/People",
+        "Operations/Supply Chain",
+      ];
+      for (const f of requiredFields) {
+        if (!engineFile.includes(`"${f}"`)) {
+          throw new Error(`lib/roadmap-engine.ts missing preset for domain "${f}"`);
+        }
+      }
+
+      if (!geminiFile.includes("detectRoadmapField") || !geminiFile.includes("normalizeRoadmapResponse")) {
+        throw new Error("lib/gemini.ts generateCareerRoadmap must use detectRoadmapField & normalizeRoadmapResponse");
+      }
+      if (!geminiFile.includes('isolateUntrustedInput("target_role"')) {
+        throw new Error("lib/gemini.ts generateCareerRoadmap must isolate untrusted role/skills/org inputs");
+      }
+      if (!plansFile.includes("canAccessCareerRoadmap") || !apiFile.includes("canAccessCareerRoadmap")) {
+        throw new Error("Roadmap API must enforce authoritative canAccessCareerRoadmap() plan gate");
+      }
+      if (!uiFile.includes("w-4 h-4 rounded-full") || uiFile.includes("w-4.5")) {
+        throw new Error("app/(dashboard)/roadmap/page.tsx still contains invalid Tailwind dot size");
+      }
+      if (!uiFile.includes("upgradeRequired") || !uiFile.includes("/pricing")) {
+        throw new Error("app/(dashboard)/roadmap/page.tsx must show upgrade CTA on 403 gated plans");
+      }
+
+      return true;
+    },
+  },
 ];
 
 
