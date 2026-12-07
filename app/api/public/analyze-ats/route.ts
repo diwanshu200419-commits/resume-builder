@@ -31,11 +31,13 @@ export async function POST(request: NextRequest) {
       const jdInput =
         typeof jobDescription === "string" && jobDescription.trim().length >= 15
           ? jobDescription.trim().slice(0, 8000)
-          : typeof targetRole === "string" && targetRole.trim().length >= 2
-          ? `Target Role: ${targetRole.trim().slice(0, 120)}`
           : "";
+      const roleInput =
+        typeof targetRole === "string" && targetRole.trim().length >= 2
+          ? targetRole.trim().slice(0, 120)
+          : undefined;
 
-      const atsResult = await analyzeATS(resumeText.slice(0, 15000), jdInput);
+      const atsResult = await analyzeATS(resumeText.slice(0, 15000), jdInput, undefined, roleInput);
 
       await logAIUsage({
         userId: null,

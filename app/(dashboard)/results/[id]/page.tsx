@@ -8,7 +8,7 @@ import { BeforeAfterView } from "@/components/results/BeforeAfterView";
 import { ResumeEditor } from "@/components/results/ResumeEditor";
 import { DownloadButtons } from "@/components/results/DownloadButtons";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { canAccessCoverLetter, canAccessPremium } from "@/lib/plans";
+import { canAccessBrandingStudio, canAccessCoverLetter, canAccessPremium, canAutoFix } from "@/lib/plans";
 import type { Analysis } from "@/types";
 import { PremiumFeaturesTabs } from "@/components/results/PremiumFeaturesTabs";
 
@@ -85,26 +85,33 @@ export default async function ResultsPage({ params }: { params: { id: string } }
     optimizedText.includes(kw.toLowerCase())
   );
 
+  const metricBefore = analysis.metric_density_score ?? v2Analysis.metric_density_score ?? 60;
+  const verbBefore = analysis.verb_strength_score ?? v2Analysis.verb_strength_score ?? 65;
+  const seniorityBefore = analysis.seniority_match_score ?? v2Analysis.seniority_match_score ?? 75;
+
   const scoreBreakdown = [
     {
       label: "ATS Keyword Match",
-      before: analysis.keyword_match_score || v2Analysis.keyword_match_score || 72,
-      after: analysis.optimized_keyword_match || analysis.optimized_ats_score || 96,
+      before: analysis.keyword_match_score ?? v2Analysis.keyword_match_score ?? 72,
+      after: Math.max(
+        analysis.keyword_match_score ?? v2Analysis.keyword_match_score ?? 72,
+        analysis.optimized_keyword_match ?? analysis.optimized_ats_score ?? 90
+      ),
     },
     {
       label: "Metric Density",
-      before: analysis.metric_density_score || v2Analysis.metric_density_score || 60,
-      after: Math.min(100, (analysis.metric_density_score || 60) + 25),
+      before: metricBefore,
+      after: Math.min(100, Math.max(metricBefore, metricBefore + 20)),
     },
     {
       label: "Action Verb Strength",
-      before: analysis.verb_strength_score || v2Analysis.verb_strength_score || 65,
-      after: Math.min(100, (analysis.verb_strength_score || 65) + 30),
+      before: verbBefore,
+      after: Math.min(100, Math.max(verbBefore, verbBefore + 20)),
     },
     {
       label: "Seniority & Scope Match",
-      before: analysis.seniority_match_score || v2Analysis.seniority_match_score || 75,
-      after: Math.min(100, (analysis.seniority_match_score || 80) + 15),
+      before: seniorityBefore,
+      after: Math.min(100, Math.max(seniorityBefore, seniorityBefore + 12)),
     },
   ];
 
@@ -114,7 +121,7 @@ export default async function ResultsPage({ params }: { params: { id: string } }
         <h1 className="text-2xl sm:text-3xl font-bold text-text-primary">
           {analysis.job_title || "Analysis results"}
         </h1>
-        <p className="text-text-secondary mt-1">Your FAANG-optimized resume &amp; ATS V2 explainable diagnostic report</p>
+        <p className="text-text-secondary mt-1">Your ATS-optimized resume &amp; ATS V2 explainable diagnostic report</p>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
@@ -142,6 +149,7 @@ export default async function ResultsPage({ params }: { params: { id: string } }
         confidence={v2Analysis.confidence}
         confidenceReason={v2Analysis.confidence_reason}
         candidateContext={v2Analysis.candidate_context}
+        industryProfile={v2Analysis.industry_profile}
       />
 
       <Card>
@@ -177,6 +185,8 @@ export default async function ResultsPage({ params }: { params: { id: string } }
           <ResumeEditor
             initialContent={analysis.optimized_resume_text || ""}
             analysisId={analysis.id}
+            canAutoFix={canAutoFix(profile!)}
+            missingKeywords={missingKeywords}
           />
         </CardContent>
       </Card>
@@ -198,6 +208,7 @@ export default async function ResultsPage({ params }: { params: { id: string } }
         analysisId={analysis.id}
         profile={profile!}
         hasCoverLetter={canAccessCoverLetter(profile!)}
+        hasBrandingStudio={canAccessBrandingStudio(profile!)}
         hasPremium={canAccessPremium(profile!)}
         coverLetter={analysis.cover_letter}
       />

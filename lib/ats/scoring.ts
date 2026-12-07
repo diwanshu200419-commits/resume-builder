@@ -1,4 +1,4 @@
-import { TECHNICAL_ALIASES } from "@/lib/ats-v2";
+import { TECHNICAL_ALIASES, CROSS_DOMAIN_SKILLS, hasTermMatch } from "@/lib/ats-v2";
 
 export interface CanonicalATSScoreResult {
   overall: number; // 0-100
@@ -113,9 +113,9 @@ export function calculateATSScore(input: CalculateATSScoreInput): CanonicalATSSc
     let matchedCount = 0;
 
     for (const kw of extractedKeywords) {
-      const hasExact = lowerResume.includes(kw);
+      const hasExact = hasTermMatch(lowerResume, kw);
       const aliased = TECHNICAL_ALIASES[kw];
-      const hasAlias = aliased ? lowerResume.includes(aliased) : false;
+      const hasAlias = aliased ? hasTermMatch(lowerResume, aliased) : false;
 
       if (hasExact || hasAlias) {
         matchedCount++;
@@ -128,10 +128,16 @@ export function calculateATSScore(input: CalculateATSScoreInput): CanonicalATSSc
     const ratio = extractedKeywords.length > 0 ? matchedCount / extractedKeywords.length : 0.8;
     keywordScore = Math.min(100, Math.max(20, Math.round(ratio * 100)));
   } else {
-    // Quality mode: count known technical keywords present
-    const techCount = Object.keys(TECHNICAL_ALIASES).filter((k) => lowerResume.includes(k)).length;
-    keywordScore = Math.min(95, Math.max(50, 60 + techCount * 3));
-    matchedKeywords.push(...Object.keys(TECHNICAL_ALIASES).filter((k) => lowerResume.includes(k)).slice(0, 8));
+    // Quality mode: count known skills across BOTH technical and non-tech domains
+    const allMatched = new Set<string>();
+    for (const k of Object.keys(TECHNICAL_ALIASES)) {
+      if (hasTermMatch(lowerResume, k)) allMatched.add(TECHNICAL_ALIASES[k] || k);
+    }
+    for (const k of CROSS_DOMAIN_SKILLS) {
+      if (hasTermMatch(lowerResume, k)) allMatched.add(k);
+    }
+    keywordScore = Math.min(95, Math.max(50, 58 + allMatched.size * 3));
+    matchedKeywords.push(...Array.from(allMatched).slice(0, 8));
   }
 
   if (input.aiKeywordMatch !== undefined) {
@@ -190,7 +196,10 @@ export function calculateATSScore(input: CalculateATSScoreInput): CanonicalATSSc
     formatScore -= 10;
   }
 
-  const metricMatches = resumeText.match(/\b(\d+%\b|\$\d+|\d+\+|\d+x\b|\d+\s*(users|qps|ms|requests|k|m|gb|tb|hrs|days|months))\b/gi) || [];
+  const metricMatches =
+    resumeText.match(
+      /(?:^|[\s(])([$₹€£]\s?\d[\d.,]*(?:\s?(?:k|m|b|l|cr|lakhs?|crores?|million|billion))?|\d+(?:\.\d+)?\s?%|\d+(?:\.\d+)?x(?=\b|\s|$)|\d+(?:,\d{3})+(?:\+)?|\d+\+(?=\s|$)|\d+(?:\.\d+)?\s*(?:users|qps|ms|requests|clients|customers|patients|students|orders|accounts|contracts|deals|employees|hires|leads|hrs|hours|days|months|years|lakhs?|crores?|k|m|gb|tb)\b)/gi
+    ) || [];
   if (metricMatches.length < 2) {
     issues.push("Add more quantifiable metrics (%, $, scale, users) to experience bullets.");
     formatScore -= 10;

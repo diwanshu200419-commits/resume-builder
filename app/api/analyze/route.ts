@@ -145,7 +145,7 @@ export async function POST(request: NextRequest) {
       } catch {}
 
       // Run AI evaluation with resilient fallbacks & industry profile
-      const atsResult = await analyzeATS(resumeText, jobDescription, industry);
+      const atsResult = await analyzeATS(resumeText, jobDescription, industry, jobTitle || undefined);
       const optimization = await optimizeResume(
         resumeText,
         jobDescription,
@@ -163,7 +163,7 @@ export async function POST(request: NextRequest) {
         user_id: profile.id,
         original_resume_text: resumeText,
         job_description: jobDescription,
-        job_title: jobTitle || "Software Engineer",
+        job_title: jobTitle?.trim() || null,
         original_ats_score: atsResult.ats_score,
         optimized_ats_score: targetOptimizedScore,
         missing_keywords: atsResult.missing_keywords,
@@ -179,6 +179,23 @@ export async function POST(request: NextRequest) {
         skills_match_score: atsResult.skills_match_score,
         readability_score: atsResult.readability_score,
         format_score: atsResult.format_score,
+        metric_density_score: atsResult.metric_density_score,
+        verb_strength_score: atsResult.verb_strength_score,
+        seniority_match_score: atsResult.seniority_match_score,
+        structural_flags: atsResult.structural_flags,
+        metric_density_feedback: atsResult.metric_density_feedback,
+        score_breakdown: atsResult.score_breakdown,
+        matched_must_haves: atsResult.matched_must_haves,
+        missing_must_haves: atsResult.missing_must_haves,
+        matched_preferred: atsResult.matched_preferred,
+        missing_preferred: atsResult.missing_preferred,
+        detailed_requirements: atsResult.detailed_requirements,
+        priority_fixes: atsResult.priority_fixes,
+        confidence: atsResult.confidence,
+        confidence_reason: atsResult.confidence_reason,
+        candidate_context: atsResult.candidate_context,
+        industry_profile: atsResult.industry_profile,
+        analysis_type: atsResult.analysis_type,
         optimized_keyword_match: hasOptimizedScore
           ? Math.min(100, atsResult.keyword_match_score + Math.round(scoreDiff * 0.6))
           : atsResult.keyword_match_score,

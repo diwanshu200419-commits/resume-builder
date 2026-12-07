@@ -18,7 +18,7 @@ export default function AnalyzePage() {
   const [jobTitle, setJobTitle] = useState("");
   const [analyzing, setAnalyzing] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [remaining, setRemaining] = useState<number | null>(null);
+  const [remaining, setRemaining] = useState<number | "unlimited" | null>(null);
 
   useEffect(() => {
     fetch("/api/profile")
@@ -132,7 +132,9 @@ export default function AnalyzePage() {
           <CardContent className="space-y-4">
             {remaining !== null && (
               <Badge variant="outline" className="text-text-muted">
-                {remaining} of 2 free analyses remaining
+                {remaining === "unlimited"
+                  ? "Unlimited ATS scans included in your plan"
+                  : `${remaining} of 2 free analyses remaining`}
               </Badge>
             )}
 

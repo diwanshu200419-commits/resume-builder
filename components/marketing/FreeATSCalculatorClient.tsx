@@ -28,6 +28,21 @@ import { ShareATSModal } from "@/components/ats/ShareATSModal";
 import { trackEvent } from "@/lib/analytics";
 import { CareerSponsorBanner } from "@/components/monetization/CareerSponsorBanner";
 
+const INDUSTRY_PROFILE_LABELS: Record<string, string> = {
+  tech: "Tech & Software",
+  finance: "Finance & Accounting",
+  marketing: "Marketing & Growth",
+  healthcare: "Healthcare & Medical",
+  executive: "Executive Leadership",
+  sales: "Sales & Business Dev",
+  hr: "HR & Talent",
+  operations: "Operations & Supply Chain",
+  education: "Education & Teaching",
+  legal: "Legal & Compliance",
+  engineering: "Core Engineering",
+  general: "Universal Standard",
+};
+
 type PriorityFix = {
   rank: number;
   title: string;
@@ -427,6 +442,11 @@ export function FreeATSCalculatorClient() {
                   <Badge variant="outline" className="text-xs border-accent/40 text-accent bg-accent/10">
                     {atsResult.analysisType === "JOB_MATCH" ? "Targeted JD Match" : "Universal Resume Quality"}
                   </Badge>
+                  {atsResult.industryProfile && (
+                    <Badge variant="outline" className="text-xs border-indigo-500/40 text-indigo-400 bg-indigo-500/10">
+                      Domain: {INDUSTRY_PROFILE_LABELS[atsResult.industryProfile] || atsResult.industryProfile}
+                    </Badge>
+                  )}
                   {filename && (
                     <Badge variant="secondary" className="text-xs">
                       {filename}

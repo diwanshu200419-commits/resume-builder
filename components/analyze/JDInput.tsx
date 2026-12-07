@@ -225,33 +225,49 @@ export function JDInput({ jobDescription, jobTitle, onJDChange, onTitleChange }:
   };
 
   const handleGenerateAI = async () => {
-    const targetTitle = jobTitle.trim() || "Software Engineer";
+    const targetTitle = jobTitle.trim() || "Target Role";
     setGenerating(true);
 
     try {
-      // Generate dynamic prompt tailored to exact user title
       const promptTitle = targetTitle.toLowerCase();
-      
-      // Select best matching preset or generate dynamic
-      let baseJd = "";
-      if (promptTitle.includes("ai") || promptTitle.includes("ml") || promptTitle.includes("machine learning")) {
-        baseJd = ROLE_PRESETS.ai_engineer.jd;
-      } else if (promptTitle.includes("front") || promptTitle.includes("react") || promptTitle.includes("ui")) {
-        baseJd = ROLE_PRESETS.frontend.jd;
-      } else if (promptTitle.includes("devops") || promptTitle.includes("cloud") || promptTitle.includes("infra")) {
-        baseJd = ROLE_PRESETS.devops.jd;
-      } else if (promptTitle.includes("data") || promptTitle.includes("analyst")) {
-        baseJd = ROLE_PRESETS.data_scientist.jd;
-      } else if (promptTitle.includes("product") || promptTitle.includes("pm")) {
-        baseJd = ROLE_PRESETS.product_manager.jd;
-      } else {
-        baseJd = ROLE_PRESETS.fullstack.jd;
-      }
 
-      // Customize title
-      const customJd = baseJd.replace(/Senior [^\n]+/g, `${targetTitle} Role Requirements & Job Description`);
-      
-      onJDChange(customJd);
+      if (promptTitle.includes("ai") || promptTitle.includes("ml") || promptTitle.includes("machine learning")) {
+        onJDChange(ROLE_PRESETS.ai_engineer.jd.replace(/Senior AI \/ Machine Learning Engineer/g, targetTitle));
+      } else if (promptTitle.includes("front") || promptTitle.includes("react") || promptTitle.includes("ui")) {
+        onJDChange(ROLE_PRESETS.frontend.jd.replace(/Senior Frontend Engineer[^\n]*/g, targetTitle));
+      } else if (promptTitle.includes("devops") || promptTitle.includes("cloud") || promptTitle.includes("sre") || promptTitle.includes("infra")) {
+        onJDChange(ROLE_PRESETS.devops.jd.replace(/Senior DevOps[^\n]*/g, targetTitle));
+      } else if (promptTitle.includes("data") || promptTitle.includes("analyst") || promptTitle.includes("bi ")) {
+        onJDChange(ROLE_PRESETS.data_scientist.jd.replace(/Senior Data Scientist[^\n]*/g, targetTitle));
+      } else if (promptTitle.includes("product") || /\bpm\b/.test(promptTitle)) {
+        onJDChange(ROLE_PRESETS.product_manager.jd.replace(/Senior Technical Product Manager/g, targetTitle));
+      } else if (/(finance|account|chartered|audit|tax|bank|ca\b|cpa|cfa)/i.test(promptTitle)) {
+        onJDChange(ROLE_PRESETS.finance_accounting.jd.replace(/Finance & Accounting Manager[^\n]*/g, targetTitle));
+      } else if (/(market|seo|sem|growth|brand|social|content|copywrit)/i.test(promptTitle)) {
+        onJDChange(ROLE_PRESETS.marketing_growth.jd.replace(/Marketing & Growth Manager/g, targetTitle));
+      } else if (/(hr|human resource|recruit|talent|people ops)/i.test(promptTitle)) {
+        onJDChange(ROLE_PRESETS.hr_people.jd.replace(/HR & Talent Acquisition Lead/g, targetTitle));
+      } else if (/(operat|supply|logistic|procure|warehouse|inventory)/i.test(promptTitle)) {
+        onJDChange(ROLE_PRESETS.operations_supply.jd.replace(/Operations & Supply Chain Lead/g, targetTitle));
+      } else if (/(sales|business dev|bdr|sdr|account exec|account manager)/i.test(promptTitle)) {
+        onJDChange(ROLE_PRESETS.sales_bd.jd.replace(/Sales & Business Development Manager/g, targetTitle));
+      } else if (/(software|developer|fullstack|full stack|backend|engineer|programmer)/i.test(promptTitle)) {
+        onJDChange(ROLE_PRESETS.fullstack.jd.replace(/Senior Full Stack Software Engineer/g, targetTitle));
+      } else {
+        onJDChange(`${targetTitle} Role Requirements & Job Description
+
+We are hiring a qualified ${targetTitle} to drive key deliverables, cross-functional execution, and measurable outcomes across our team.
+
+Key Responsibilities:
+- Lead core ${targetTitle} workflows, planning, and day-to-day operational excellence.
+- Track KPIs, prepare stakeholder reports, and improve process turnaround and quality.
+- Collaborate with cross-functional teams to meet quarterly targets and compliance standards.
+
+Requirements:
+- Proven hands-on experience or academic foundation relevant to ${targetTitle}.
+- Strong communication, problem-solving, and measurable impact in previous roles or projects.
+- Proficiency with standard industry tools, documentation, and workflow management.`);
+      }
     } catch {
       onJDChange(ROLE_PRESETS.fullstack.jd);
     } finally {

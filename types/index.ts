@@ -129,7 +129,19 @@ export interface ATSAnalysisResult {
   confidence?: "HIGH" | "MEDIUM" | "LOW";
   confidence_reason?: string;
   candidate_context?: "Fresher/Student" | "Early Career" | "Experienced" | "Senior/Lead";
-  industry_profile?: "tech" | "finance" | "marketing" | "healthcare" | "executive" | "general";
+  industry_profile?:
+    | "tech"
+    | "finance"
+    | "marketing"
+    | "healthcare"
+    | "executive"
+    | "sales"
+    | "hr"
+    | "operations"
+    | "education"
+    | "legal"
+    | "engineering"
+    | "general";
 }
 
 export interface OptimizationResult {

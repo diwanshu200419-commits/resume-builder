@@ -64,9 +64,10 @@ export async function POST(request: NextRequest) {
         return NextResponse.json({ optimizedText });
       } catch {
         const fallbackText = text
-          .replace(/worked on/gi, "Spearheaded development of")
-          .replace(/helped with/gi, "Architected and optimized")
-          .replace(/responsible for/gi, "Delivered scalable solution for");
+          .replace(/\bworked on\b/gi, "Executed and delivered")
+          .replace(/\bhelped with\b/gi, "Collaborated on and streamlined")
+          .replace(/\bresponsible for\b/gi, "Managed and owned")
+          .replace(/\bhandled\b/gi, "Coordinated and resolved");
         await logAIUsage({
           userId: profile.id,
           route: "/api/optimize",
@@ -199,17 +200,16 @@ export async function POST(request: NextRequest) {
 
     if (!analysis) {
       analysis = {
-        job_title: "AI / ML Engineer",
-        optimized_resume_text:
-          "AI/ML Engineer with experience building LLM pipelines and RAG vector search microservices.",
-        job_description:
-          "Senior AI/ML Engineer responsible for LLM optimization, PyTorch, and FastAPI microservices.",
+        job_title: "Target Role",
+        optimized_resume_text: "",
+        job_description: "Target position requirements and core domain competencies.",
       };
     }
 
+    const roleName = analysis.job_title || "Target Role";
     const resumeText =
-      analysis.optimized_resume_text || analysis.original_resume_text || "Experienced Developer";
-    const jobDescription = analysis.job_description || "Software Engineer role";
+      analysis.optimized_resume_text || analysis.original_resume_text || "Experienced Professional";
+    const jobDescription = analysis.job_description || `${roleName} role`;
 
     if (type === "cover-letter") {
       let coverLetter: string;
@@ -218,9 +218,7 @@ export async function POST(request: NextRequest) {
         coverLetter = await generateCoverLetter(resumeText, jobDescription);
       } catch {
         usedModel = "rule-based-fallback";
-        coverLetter = `Dear Hiring Manager,\n\nI am writing to express my strong interest in the ${
-          analysis.job_title || "Engineering"
-        } position at your organization. With a solid foundation in software development and AI engineering, I am confident in my ability to contribute immediately.\n\nSincerely,\nCandidate`;
+        coverLetter = `Dear Hiring Manager,\n\nI am writing to express my strong interest in the ${roleName} position at your organization. With a solid track record in this domain and measurable project outcomes, I am confident in my ability to contribute immediately.\n\nSincerely,\nCandidate`;
       }
 
       const qualityScore = scoreCoverLetter({
@@ -255,38 +253,38 @@ export async function POST(request: NextRequest) {
         interviewQuestions = {
           hr_questions: [
             {
-              question: "Tell me about yourself and your experience in tech.",
+              question: `Tell me about yourself and your relevant experience for this ${roleName} role.`,
               suggested_answer:
-                "Highlight your background in software engineering, core accomplishments, and why you are excited about this role.",
-              tip: "Keep your response focused on recent achievements within 2 minutes.",
+                "Highlight your domain background, key measurable accomplishments, and why you are excited about this opportunity.",
+              tip: "Keep your response focused on recent impact within 2 minutes.",
             },
             {
-              question: "Why do you want to join our engineering team?",
+              question: `Why do you want to join our team as a ${roleName}?`,
               suggested_answer:
-                "Connect your career goals with the company's product vision and technical scale.",
-              tip: "Mention specific products or features built by the company.",
+                "Connect your career goals with the organization's mission and the core responsibilities of this position.",
+              tip: "Mention specific deliverables or initiatives aligned with the role.",
             },
           ],
           technical_questions: [
             {
-              question: "How do you optimize API latency and database queries in modern web apps?",
+              question: `How do you measure quality, efficiency, and success in your work as a ${roleName}?`,
               suggested_answer:
-                "Discuss Redis caching, database indexing, async non-blocking execution, and CDN edge caching.",
-              tip: "Use concrete metrics from past projects.",
+                "Walk through the key metrics, KPIs, and quality checks you track in day-to-day execution.",
+              tip: "Use concrete metrics from past roles or projects.",
             },
             {
-              question: "Describe your experience with system architecture and microservices.",
+              question: `Describe a complex workflow or process in your ${roleName} work that you improved.`,
               suggested_answer:
-                "Detail how you decoupled monolithic services into scalable APIs using Docker and CI/CD pipelines.",
-              tip: "Emphasize fault tolerance and monitoring.",
+                "Detail the bottleneck you identified, how you redesigned the workflow, and the measurable result.",
+              tip: "Emphasize stakeholder alignment and before/after metrics.",
             },
           ],
           behavioral_questions: [
             {
               question:
-                "Describe a high-pressure situation where a production deployment encountered a critical issue. How did you resolve it?",
+                "Describe a high-pressure situation with conflicting priorities or tight deadlines. How did you resolve it?",
               suggested_answer:
-                "SITUATION: Major traffic spike led to database timeouts.\nTASK: Restore system availability within 15 minutes.\nACTION: Rolled back release, applied index optimization, and scaled read replicas.\nRESULT: Restored 100% uptime with sub-50ms query speeds.",
+                "SITUATION: Urgent deliverable with shifting requirements.\nTASK: Align stakeholders and deliver on time.\nACTION: Prioritized critical milestones, communicated clearly, and streamlined execution.\nRESULT: Delivered on schedule while maintaining quality standards.",
               tip: "Use the STAR method clearly: Situation, Task, Action, Result.",
             },
           ],
@@ -319,9 +317,11 @@ export async function POST(request: NextRequest) {
       } catch {
         usedModel = "rule-based-fallback";
         linkedinSuggestions = {
-          headline: "AI & Full-Stack Software Engineer | Building High-Scale Systems",
-          about: "Passionate software engineer building resilient web applications and AI tools.",
-          skills: ["React", "TypeScript", "Next.js", "Python", "Supabase"],
+          headline: `${roleName} | Driving Measurable Impact & Operational Excellence`,
+          about: `Focused ${roleName} experienced in delivering high-impact outcomes, cross-functional execution, and continuous improvement.`,
+          skills: Array.isArray(analysis.found_keywords) && analysis.found_keywords.length > 0
+            ? analysis.found_keywords.slice(0, 6)
+            : ["Strategic Planning", "Stakeholder Management", "Process Optimization", "Analytics", "Communication"],
         };
       }
 

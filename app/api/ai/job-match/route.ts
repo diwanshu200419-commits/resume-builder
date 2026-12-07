@@ -123,31 +123,41 @@ Return ONLY valid JSON (no markdown fences, no extra text):
     } catch (aiError) {
       console.warn("AI generation failed for job match, using fallback analysis", aiError);
       
-      // Smart Fallback Match Calculation
+      // Smart Multi-Domain Fallback Match Calculation
       const jdLower = jobDescription.toLowerCase();
       const resumeLower = resumeText.toLowerCase();
-      
-      const commonTech = ["react", "node", "python", "javascript", "typescript", "sql", "aws", "docker", "agile", "git", "api", "rest", "ci/cd", "management", "communication", "leadership"];
-      const matching = commonTech.filter(t => jdLower.includes(t) && resumeLower.includes(t));
-      const missing = commonTech.filter(t => jdLower.includes(t) && !resumeLower.includes(t));
 
-      const matchScore = Math.min(95, Math.max(55, Math.round((matching.length / Math.max(1, matching.length + missing.length)) * 100)));
+      const multiDomainTerms = [
+        "react", "node.js", "python", "javascript", "typescript", "sql", "aws", "docker", "agile", "git", "rest api", "ci/cd",
+        "excel", "financial modeling", "accounting", "audit", "gst", "ifrs", "tally", "sap", "forecasting", "budgeting", "p&l",
+        "seo", "sem", "google analytics", "hubspot", "copywriting", "campaign", "roas", "cac", "conversion",
+        "salesforce", "crm", "b2b sales", "pipeline", "negotiation", "quota", "account management",
+        "talent acquisition", "onboarding", "recruitment", "hris", "employee relations", "payroll",
+        "supply chain", "logistics", "procurement", "inventory", "erp", "sla", "vendor management",
+        "patient care", "clinical", "hipaa", "nursing", "triage", "emr",
+        "curriculum", "pedagogy", "teaching", "compliance", "contract drafting", "autocad", "solidworks",
+        "project management", "stakeholder management", "leadership", "communication",
+      ];
+      const matching = multiDomainTerms.filter((t) => jdLower.includes(t) && resumeLower.includes(t));
+      const missing = multiDomainTerms.filter((t) => jdLower.includes(t) && !resumeLower.includes(t));
+
+      const matchScore = Math.min(95, Math.max(45, Math.round((matching.length / Math.max(1, matching.length + missing.length)) * 100)));
 
       return NextResponse.json({
         data: {
           overall_match_score: matchScore,
           skills_match_score: Math.min(100, matchScore + 5),
-          experience_match_score: Math.max(50, matchScore - 5),
+          experience_match_score: Math.max(45, matchScore - 5),
           match_grade: matchScore > 80 ? "A" : matchScore > 70 ? "B+" : "B",
-          matching_skills: matching.length > 0 ? matching : ["Core Communication", "Problem Solving", "Technical Execution"],
-          missing_critical_skills: missing.length > 0 ? missing : ["CI/CD Pipeline", "System Design"],
-          keyword_gap: ["Quantifiable Achievements", "Domain Architecture"],
-          strengths: ["Strong foundational experience", "Clear project deliverables"],
-          red_flags: ["Could quantify impact with more hard metrics"],
+          matching_skills: matching.length > 0 ? matching.slice(0, 8) : ["Domain Experience", "Problem Solving", "Communication"],
+          missing_critical_skills: missing.length > 0 ? missing.slice(0, 6) : ["Quantifiable KPI Outcomes"],
+          keyword_gap: missing.length > 0 ? missing.slice(0, 5) : ["Role-Specific Keywords", "Measurable Impact"],
+          strengths: ["Relevant foundational background", "Structured role responsibilities"],
+          red_flags: ["Could quantify outcomes with clearer percentages, currency, or volume metrics"],
           actionable_recommendations: [
-            "Incorporate key missing tech stack terms directly into your work experience bullet points.",
-            "Reframe responsibilities into metric-backed achievements (e.g. 'Reduced load times by 35%').",
-            "Align your professional summary header directly with the job title."
+            "Mirror exact role skills and terminology from the job description inside your Experience and Skills sections.",
+            "Reframe responsibilities into metric-backed achievements using numbers, percentages, or business impact.",
+            "Align your professional summary headline directly with the target job title."
           ]
         }
       });

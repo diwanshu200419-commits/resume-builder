@@ -13,6 +13,7 @@ interface PremiumFeaturesTabsProps {
   analysisId: string;
   profile: Profile;
   hasCoverLetter: boolean;
+  hasBrandingStudio?: boolean;
   hasPremium: boolean;
   coverLetter: string | null;
 }
@@ -20,9 +21,11 @@ interface PremiumFeaturesTabsProps {
 export function PremiumFeaturesTabs({
   analysisId,
   hasCoverLetter,
+  hasBrandingStudio,
   hasPremium,
   coverLetter,
 }: PremiumFeaturesTabsProps) {
+  const canUseLinkedIn = hasBrandingStudio ?? hasCoverLetter;
   const [showUpgrade, setShowUpgrade] = useState(false);
   const [requiredPlan, setRequiredPlan] = useState<"pro" | "premium">("pro");
 
@@ -90,15 +93,15 @@ export function PremiumFeaturesTabs({
             </TabsContent>
 
             <TabsContent value="linkedin">
-              {hasPremium ? (
+              {canUseLinkedIn ? (
                 <Link href={`/linkedin/${analysisId}`}>
                   <Button variant="outline" size="sm">Open LinkedIn optimizer</Button>
                 </Link>
               ) : (
                 <div className="text-center py-8">
                   <Lock className="w-8 h-8 text-text-muted mx-auto mb-3" />
-                  <p className="text-text-secondary text-sm mb-4">LinkedIn optimizer requires Premium plan</p>
-                  <Button size="sm" onClick={() => handleLocked("premium")}>Upgrade to Premium</Button>
+                  <p className="text-text-secondary text-sm mb-4">LinkedIn optimizer requires Pro or higher plan</p>
+                  <Button size="sm" onClick={() => handleLocked("pro")}>Upgrade to Pro</Button>
                 </div>
               )}
             </TabsContent>

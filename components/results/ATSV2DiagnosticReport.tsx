@@ -49,6 +49,12 @@ export function ATSV2DiagnosticReport({
     marketing: "Marketing & Growth",
     healthcare: "Healthcare & Medical",
     executive: "Executive & Leadership",
+    sales: "Sales & Business Dev",
+    hr: "HR & Talent",
+    operations: "Operations & Supply Chain",
+    education: "Education & Academia",
+    legal: "Legal & Compliance",
+    engineering: "Core Engineering",
     general: "General Model",
   };
 

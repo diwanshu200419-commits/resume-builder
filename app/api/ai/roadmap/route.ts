@@ -79,7 +79,7 @@ export async function POST(request: NextRequest) {
     }
 
     const roadmap = await generateCareerRoadmap(
-      currentSkills || "Basic coding",
+      currentSkills || "Foundational role skills",
       targetRole,
       dreamCompany,
       experienceLevel || "Entry Level"

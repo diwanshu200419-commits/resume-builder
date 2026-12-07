@@ -69,8 +69,12 @@ export default function BrandingStudioPage() {
       if (res.ok) {
         const json = await res.json();
         const p = json.profile || json;
-        if (p.full_name) setCurrentRole(p.full_name);
-        if (p.email) setIndustry("Technology");
+        if (p.current_role) setCurrentRole(p.current_role);
+        if (p.target_role) setTargetRole(p.target_role);
+        if (p.industry) setIndustry(p.industry);
+        if (Array.isArray(p.skills) && p.skills.length > 0) {
+          setSkills(p.skills.slice(0, 12).join(", "));
+        }
       }
 
       // Also try fetching latest analysis for skills/resume text
@@ -84,11 +88,13 @@ export default function BrandingStudioPage() {
           }
           if (a.found_keywords && Array.isArray(a.found_keywords) && a.found_keywords.length > 0) {
             setSkills(a.found_keywords.slice(0, 10).join(", "));
-          } else if (a.missing_keywords && Array.isArray(a.missing_keywords)) {
-            setSkills((prev) => `${prev}, ${a.missing_keywords.join(", ")}`);
+          } else if (a.after_skills) {
+            setSkills(a.after_skills.slice(0, 180));
+          } else if (a.missing_keywords && Array.isArray(a.missing_keywords) && a.missing_keywords.length > 0) {
+            setSkills((prev) => `${prev}, ${a.missing_keywords.slice(0, 5).join(", ")}`);
           }
-          if (a.summary) {
-            setCurrentAbout(a.summary);
+          if (a.after_summary || a.before_summary) {
+            setCurrentAbout(a.after_summary || a.before_summary);
           }
         }
       }
