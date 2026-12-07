@@ -31,6 +31,7 @@ export interface RoadmapResult {
   weekly_rhythm: string;
   target_role_resolved: string;
   target_org_resolved: string;
+  experience_level_resolved: string;
 }
 
 export interface RoadmapFieldPreset {
@@ -1051,20 +1052,38 @@ export function detectRoadmapField(
 
   // Expanded Healthcare / Pharma / Allied Health check (catches Dentist, Physio, Vet, Biotech, Lab Tech)
   if (
-    /\b(doctor|surgeon|cardiologist|pediatrician|dermatologist|dentist|bds|mds|mbbs|md|nurse|nursing|gnm|anm|bsc nursing|physiotherapist|pharmacist|b\.pharm|m\.pharm|clinical research|pathology|radiolog|paramedic|optometrist|ayurveda|bams|bhms|veterinary|medical)\b/i.test(
+    /\b(doctor|surgeon|cardiologist|pediatrician|dermatologist|dentist|bds|mds|mbbs|md|nurse|nursing|gnm|anm|bsc nursing|physiotherapist|pharmacist|b\.pharm|m\.pharm|clinical research|clinical trial|pathology|radiolog|paramedic|optometrist|ayurveda|bams|bhms|veterinary|medical)\b/i.test(
       combined
     )
   ) {
     return "Healthcare/Medicine";
   }
 
-  // Expanded Core Engineering check (Chemical, Aerospace, Mechanical, Civil, Electrical, Architecture, Marine)
+  // Expanded Legal, Company Secretary & Corporate Governance check (before general management/finance checks)
   if (
-    /\b(civil engineer|mechanical engineer|electrical engineer|electronics engineer|chemical engineer|aerospace engineer|industrial engineer|biomedical engineer|petroleum engineer|structural engineer|site engineer|cad|solidworks|catia|ansys|etabs|staad|revit|hvac|plc|scada|vlsi|embedded systems|architect|quantity surveyor|mechatronics|robotics engineer)\b/i.test(
+    /\b(lawyer|advocate|attorney|counsel|solicitor|paralegal|company secretary|corporate governance|roc filings|legal|judiciary|ll\.?b|ll\.?m|litigation|arbitration|contract drafting)\b/i.test(
+      combined
+    )
+  ) {
+    return "Legal";
+  }
+
+  // Expanded Core Engineering check (Chemical, Aerospace, Mechanical, Civil, Electrical, Marine, Manufacturing, Architecture)
+  if (
+    /\b(civil engineer|mechanical engineer|electrical engineer|electronics engineer|chemical engineer|aerospace engineer|industrial engineer|biomedical engineer|petroleum engineer|marine engineer|automotive engineer|automobile engineer|manufacturing engineer|production engineer|metallurg|structural engineer|site engineer|site supervisor|cad|solidworks|catia|ansys|etabs|staad|revit|hvac|plc|scada|vlsi|embedded systems|architect|quantity surveyor|mechatronics|robotics engineer)\b/i.test(
       combined
     )
   ) {
     return "Core Engineering";
+  }
+
+  // Expanded HR / People check before Finance catches "payroll" in HR roles
+  if (
+    /\b(hr|human resource|human resources|talent acquisition|recruiter|recruiting|people ops|people operations|employee relations|hrbp|hr executive|hr manager)\b/i.test(
+      combined
+    )
+  ) {
+    return "HR/People";
   }
 
   // Expanded Education & Academic Research check
@@ -1198,5 +1217,6 @@ export function normalizeRoadmapResponse(
         : `${ctx.weeklyHours}: dedicate 60% to core skill mastery & credentials, 25% to applied case/portfolio deliverables, and 15% to mock interviews.`,
     target_role_resolved: roleLabel,
     target_org_resolved: orgLabel,
+    experience_level_resolved: ctx.experienceLevel,
   };
 }

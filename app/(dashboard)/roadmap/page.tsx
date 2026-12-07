@@ -256,7 +256,30 @@ export default function CareerRoadmapPage() {
       await navigator.clipboard.writeText(lines.join("\n"));
       setCopiedMarkdown(true);
       setTimeout(() => setCopiedMarkdown(false), 2000);
-    } catch {}
+    } catch {
+      try {
+        const ta = document.createElement("textarea");
+        ta.value = lines.join("\n");
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+        setCopiedMarkdown(true);
+        setTimeout(() => setCopiedMarkdown(false), 2000);
+      } catch {}
+    }
+  };
+
+  const handleResetProgress = () => {
+    setCompletedSteps([]);
+    if (activeSavedId) {
+      const updated = savedRoadmaps.map((entry) =>
+        entry.id === activeSavedId ? { ...entry, completedSteps: [] } : entry
+      );
+      persistHistory(updated);
+    }
   };
 
   const totalActionSteps = useMemo(() => {
@@ -301,7 +324,7 @@ export default function CareerRoadmapPage() {
         <div className="text-xs font-semibold text-text-muted uppercase tracking-wider">
           Select Career Field (or Auto-Detect)
         </div>
-        <div className="flex flex-wrap gap-1.5">
+        <div className="flex sm:flex-wrap gap-1.5 overflow-x-auto pb-1.5 sm:pb-0 scrollbar-none">
           {ALL_FIELD_OPTIONS.map((f) => {
             const active = selectedField === f.id;
             return (
@@ -309,7 +332,7 @@ export default function CareerRoadmapPage() {
                 key={f.id}
                 type="button"
                 onClick={() => setSelectedField(f.id)}
-                className={`px-3 py-1.5 rounded-full text-xs font-semibold border transition-all ${
+                className={`px-3 py-1.5 rounded-full text-xs font-semibold border transition-all shrink-0 ${
                   active
                     ? "bg-accent text-white border-accent shadow-sm"
                     : "bg-surface border-border text-text-secondary hover:text-text-primary hover:border-border-active"
@@ -352,7 +375,14 @@ export default function CareerRoadmapPage() {
               <CardTitle className="text-lg text-text-primary">Configure Your Goal</CardTitle>
               <CardDescription className="text-xs">Tell VayloAI your role, field, and pace.</CardDescription>
             </CardHeader>
-            <CardContent className="space-y-4">
+            <CardContent>
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  handleGenerate();
+                }}
+                className="space-y-4"
+              >
               <div className="space-y-1.5">
                 <Label htmlFor="fieldSelect">Industry / Profession Field</Label>
                 <select
@@ -449,9 +479,9 @@ export default function CareerRoadmapPage() {
               </div>
 
               <Button
+                type="submit"
                 className="w-full bg-accent hover:bg-accent-hover text-white gap-2 font-bold h-11 rounded-xl shadow-md"
                 disabled={loading || !targetRole.trim()}
-                onClick={handleGenerate}
               >
                 {loading ? (
                   <>
@@ -468,6 +498,7 @@ export default function CareerRoadmapPage() {
                   {error}
                 </div>
               )}
+              </form>
             </CardContent>
           </Card>
 
@@ -569,7 +600,7 @@ export default function CareerRoadmapPage() {
                       {roadmap.target_role_resolved} → {roadmap.target_org_resolved}
                     </h2>
                     <p className="text-xs text-text-secondary">
-                      Calibrated for {experienceLevel} • Track &amp; check off your action steps below
+                      Calibrated for {roadmap.experience_level_resolved || experienceLevel} • Track &amp; check off your action steps below
                     </p>
                   </div>
 
@@ -595,11 +626,22 @@ export default function CareerRoadmapPage() {
                 {/* Progress + Weekly Rhythm Bar */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div className="p-3.5 rounded-xl bg-surface-elevated border border-border space-y-2">
-                    <div className="flex items-center justify-between text-xs font-semibold">
+                    <div className="flex items-center justify-between text-xs font-semibold gap-2">
                       <span className="text-text-primary">Checklist Progress</span>
-                      <span className="text-accent font-mono">
-                        {completedSteps.length}/{totalActionSteps} ({progressPct}%)
-                      </span>
+                      <div className="flex items-center gap-2">
+                        {completedSteps.length > 0 && (
+                          <button
+                            type="button"
+                            onClick={handleResetProgress}
+                            className="text-[11px] text-text-muted hover:text-text-primary underline"
+                          >
+                            Reset
+                          </button>
+                        )}
+                        <span className="text-accent font-mono">
+                          {completedSteps.length}/{totalActionSteps} ({progressPct}%)
+                        </span>
+                      </div>
                     </div>
                     <Progress value={progressPct} className="h-2" />
                   </div>
