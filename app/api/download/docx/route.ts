@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getProfile } from "@/lib/auth";
 import { canDownloadDOCX } from "@/lib/plans";
-import { createClient } from "@/lib/supabase/server";
+import { createClient, createServiceClient } from "@/lib/supabase/server";
 import { generateResumeDOCX, generateCoverLetterDOCX } from "@/lib/generate-docx";
 
 export async function POST(request: NextRequest) {
@@ -58,6 +58,18 @@ export async function POST(request: NextRequest) {
       const content = analysis.optimized_resume_text || analysis.original_resume_text;
       buffer = await generateResumeDOCX(content, title);
     }
+
+    // Track resume downloads & last activity for admin analytics
+    try {
+      const serviceClient = await createServiceClient();
+      await serviceClient
+        .from("profiles")
+        .update({
+          total_resume_downloads: (profile.total_resume_downloads || 0) + 1,
+          last_seen_at: new Date().toISOString(),
+        })
+        .eq("id", profile.id);
+    } catch {}
 
     return new NextResponse(new Uint8Array(buffer), {
       headers: {

@@ -56,7 +56,22 @@ export async function getProfile(): Promise<Profile | null> {
     return null;
   }
 
-  if (profile) return profile;
+  if (profile) {
+    // Keep last_seen_at accurate for password logins & dashboard navigation (throttled to >5m)
+    const lastSeenMs = profile.last_seen_at ? new Date(profile.last_seen_at).getTime() : 0;
+    if (!lastSeenMs || Date.now() - lastSeenMs > 5 * 60 * 1000) {
+      const nowIso = new Date().toISOString();
+      profile.last_seen_at = nowIso;
+      try {
+        const supabase = await createClient();
+        await supabase
+          .from("profiles")
+          .update({ last_seen_at: nowIso })
+          .eq("id", profile.id);
+      } catch {}
+    }
+    return profile;
+  }
 
   // Edge case: handle_new_user trigger failed to create a profiles row.
   // Try to insert one via service role if available, otherwise return

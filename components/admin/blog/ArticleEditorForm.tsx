@@ -127,10 +127,18 @@ export function ArticleEditorForm({
 
     const targetStatus = overrideStatus || status;
     const cleanSlug = slugify(slug || title);
-    const parsedKeywords = keywordsText
-      .split(",")
-      .map((k) => k.trim())
-      .filter(Boolean);
+    const rawParts = keywordsText.includes(",") || keywordsText.includes("\n")
+      ? keywordsText.split(/[,\n]+/)
+      : keywordsText.includes("#")
+      ? keywordsText.split(/\s+/)
+      : keywordsText.split(",");
+    const parsedKeywords = Array.from(
+      new Set(
+        rawParts
+          .map((k) => k.replace(/^#+/, "").trim())
+          .filter((k) => k.length >= 1 && k.length <= 80)
+      )
+    ).slice(0, 35);
 
     const validFaqs = faqs.filter((f) => f.question.trim().length >= 5 && f.answer.trim().length >= 5);
     const validLinks = internalLinks.filter((l) => l.label.trim().length >= 2 && l.href.trim().length >= 1);
@@ -625,16 +633,58 @@ export function ArticleEditorForm({
               />
             </div>
 
-            <div className="space-y-1">
-              <label className="text-xs font-semibold text-text-secondary">
-                Keywords (comma-separated)
-              </label>
+            <div className="space-y-1.5">
+              <div className="flex items-center justify-between gap-2">
+                <label className="text-xs font-semibold text-text-secondary">
+                  Keywords &amp; Hashtags (comma or #hashtag separated)
+                </label>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const globalBoost = [
+                      "AI career tools",
+                      "ATS resume checker",
+                      "global tech jobs",
+                      "remote career growth",
+                      "resume optimization",
+                      "interview preparation",
+                    ];
+                    const existing = keywordsText
+                      .split(/[,\n]+/)
+                      .map((k) => k.replace(/^#+/, "").trim())
+                      .filter(Boolean);
+                    const merged = Array.from(new Set([...existing, ...globalBoost])).slice(0, 35);
+                    setKeywordsText(merged.join(", "));
+                  }}
+                  className="text-[11px] font-semibold text-accent hover:underline"
+                >
+                  + Add Global SEO Keywords
+                </button>
+              </div>
               <Input
                 value={keywordsText}
                 onChange={(e) => setKeywordsText(e.target.value)}
-                placeholder="ai tools, llm comparison, developer productivity"
+                placeholder="ai tools, #ATSResume, #CareerGrowth, #RemoteJobs, developer productivity"
                 className="text-xs"
               />
+              {keywordsText.trim() && (
+                <div className="flex flex-wrap gap-1 pt-1">
+                  {(keywordsText.includes(",") || keywordsText.includes("\n")
+                    ? keywordsText.split(/[,\n]+/)
+                    : keywordsText.includes("#")
+                    ? keywordsText.split(/\s+/)
+                    : keywordsText.split(",")
+                  )
+                    .map((k) => k.replace(/^#+/, "").trim())
+                    .filter(Boolean)
+                    .slice(0, 12)
+                    .map((k) => (
+                      <Badge key={k} variant="outline" className="text-[10px] border-accent/30 text-accent">
+                        #{k.replace(/\s+/g, "")}
+                      </Badge>
+                    ))}
+                </div>
+              )}
             </div>
           </div>
         </div>

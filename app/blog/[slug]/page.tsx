@@ -24,6 +24,17 @@ export const dynamicParams = true;
 
 const APP_URL = "https://www.vayloai.online";
 
+function safeIsoDate(input: string | null | undefined): string {
+  if (!input) return new Date().toISOString();
+  const d = new Date(input);
+  return Number.isNaN(d.getTime()) ? new Date().toISOString() : d.toISOString();
+}
+
+function toHashtag(kw: string): string {
+  const clean = kw.trim().replace(/^#+/, "");
+  return clean ? `#${clean.replace(/\s+/g, "")}` : "";
+}
+
 export async function generateStaticParams() {
   return BLOG_POSTS.map((post) => ({
     slug: post.slug,
@@ -44,12 +55,35 @@ export async function generateMetadata({
     ? cover.src
     : `${APP_URL}${cover.src}`;
 
+  const publishedIso = safeIsoDate(post.date);
+  const modifiedIso = safeIsoDate(post.dateModified || post.date);
+
   return {
     title: post.seoTitle || post.title,
     description: post.description,
     keywords: post.keywords,
     alternates: {
       canonical: articleUrl,
+      languages: {
+        en: articleUrl,
+        "en-US": articleUrl,
+        "en-GB": articleUrl,
+        "en-IN": articleUrl,
+        "en-CA": articleUrl,
+        "en-AU": articleUrl,
+        "x-default": articleUrl,
+      },
+    },
+    robots: {
+      index: true,
+      follow: true,
+      googleBot: {
+        index: true,
+        follow: true,
+        "max-snippet": -1,
+        "max-image-preview": "large",
+        "max-video-preview": -1,
+      },
     },
     openGraph: {
       title: post.seoTitle || post.title,
@@ -58,9 +92,10 @@ export async function generateMetadata({
       siteName: "VayloAI",
       locale: "en_US",
       type: "article",
-      publishedTime: new Date(post.date).toISOString(),
-      modifiedTime: new Date(post.dateModified || post.date).toISOString(),
+      publishedTime: publishedIso,
+      modifiedTime: modifiedIso,
       authors: [post.author],
+      tags: post.keywords,
       images: [
         {
           url: ogImageUrl,
@@ -145,8 +180,8 @@ export default async function BlogPostPage({
           cssSelector: ["h1", ".aeo-direct-answer"],
         },
         image: [ogImageUrl],
-        datePublished: new Date(post.date).toISOString(),
-        dateModified: new Date(post.dateModified || post.date).toISOString(),
+        datePublished: safeIsoDate(post.date),
+        dateModified: safeIsoDate(post.dateModified || post.date),
         articleSection: post.categoryName,
         author: {
           "@type": "Organization",
@@ -323,13 +358,13 @@ export default async function BlogPostPage({
                 </p>
                 {post.keywords.length > 0 && (
                   <div className="flex flex-wrap items-center gap-1.5 pt-1">
-                    {post.keywords.slice(0, 6).map((kw) => (
+                    {post.keywords.slice(0, 8).map((kw) => (
                       <Link
                         key={kw}
-                        href={`/blog?q=${encodeURIComponent(kw)}`}
+                        href={`/blog?q=${encodeURIComponent(kw.replace(/^#+/, ""))}`}
                         className="px-2.5 py-1 rounded-full bg-surface-elevated border border-border text-[11px] font-medium text-text-secondary hover:border-accent/50 hover:text-text-primary transition-colors"
                       >
-                        {kw}
+                        {toHashtag(kw)}
                       </Link>
                     ))}
                   </div>
@@ -400,6 +435,29 @@ export default async function BlogPostPage({
                         <p className="text-text-secondary text-sm leading-relaxed">{faq.answer}</p>
                       </div>
                     ))}
+                  </div>
+                </section>
+              )}
+
+              {/* Topics, Keywords & Hashtags for Worldwide Discovery */}
+              {post.keywords.length > 0 && (
+                <section className="mt-10 p-5 rounded-2xl border border-border bg-surface space-y-3 max-w-[68ch]">
+                  <h2 className="text-xs font-bold uppercase tracking-wider text-accent">
+                    Topics, Keywords &amp; Hashtags
+                  </h2>
+                  <div className="flex flex-wrap gap-2">
+                    {post.keywords.map((kw) => {
+                      const cleanKw = kw.replace(/^#+/, "");
+                      return (
+                        <Link
+                          key={kw}
+                          href={`/blog?q=${encodeURIComponent(cleanKw)}`}
+                          className="px-3 py-1 rounded-full bg-surface-elevated border border-border text-xs font-medium text-text-secondary hover:border-accent/50 hover:text-accent transition-colors"
+                        >
+                          {toHashtag(kw)} <span className="text-text-muted text-[11px]">({cleanKw})</span>
+                        </Link>
+                      );
+                    })}
                   </div>
                 </section>
               )}
@@ -482,7 +540,7 @@ export default async function BlogPostPage({
                   Free 10-Second ATS Resume Audit
                 </p>
                 <p className="text-xs text-text-secondary leading-relaxed">
-                  Check keyword match and parser compatibility before applying to engineering roles.
+                  Check keyword match and parser compatibility before applying to your next role.
                 </p>
                 <Link
                   href="/free-ats-resume-checker"

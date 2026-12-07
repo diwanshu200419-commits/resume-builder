@@ -236,13 +236,14 @@ export async function POST(request: NextRequest) {
           })
           .eq("id", dbAnalysisId);
 
-        // Increment user's analyses_used count
+        // Increment user's analyses_used count and refresh last_seen_at
         const serviceClient = await createServiceClient();
         await serviceClient
           .from("profiles")
           .update({
             analyses_used: (profile.analyses_used || 0) + 1,
             total_ats_checks: (profile.total_ats_checks || 0) + 1,
+            last_seen_at: new Date().toISOString(),
           })
           .eq("id", profile.id);
       } catch {}

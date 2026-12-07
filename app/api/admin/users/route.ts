@@ -148,7 +148,10 @@ export async function GET(request: NextRequest) {
     ).length;
     const mrrEquivalent = (activeProCount * 99) + (activePremiumCount * 299);
 
-    const careerPackCount = allProfiles.filter((u: any) => u.plan === "career_pack").length;
+    const careerPackCount = allProfiles.filter((u: any) => {
+      const p = (u.plan || "").toLowerCase().replace("-", "_");
+      return p === "career_pack" || p === "career";
+    }).length;
     const careerPackRevenueTotal = careerPackCount * 499;
 
     // Verified Revenue calculations from payment_requests
@@ -307,53 +310,60 @@ export async function GET(request: NextRequest) {
       (a, b) => new Date(b.created_at || 0).getTime() - new Date(a.created_at || 0).getTime()
     );
 
-    return NextResponse.json({
-      timestamp: new Date().toISOString(),
-      overview: {
-        totalUsers,
-        planCounts,
-        signups: { today: signupsToday, week: signupsThisWeek, month: signupsThisMonth },
-        activity: { activeToday, active7d, active30d },
-        mrrEquivalent,
-        careerPackRevenueTotal,
-        revenueThisMonth,
-        lifetimeVerifiedRevenue,
-        conversionRate,
-        paymentStats: {
-          pending: pendingPaymentsCount,
-          approved: approvedPayments.length,
-          rejected: rejectedPaymentsCount,
+    return NextResponse.json(
+      {
+        timestamp: new Date().toISOString(),
+        overview: {
+          totalUsers,
+          planCounts,
+          signups: { today: signupsToday, week: signupsThisWeek, month: signupsThisMonth },
+          activity: { activeToday, active7d, active30d },
+          mrrEquivalent,
+          careerPackRevenueTotal,
+          revenueThisMonth,
+          lifetimeVerifiedRevenue,
+          conversionRate,
+          paymentStats: {
+            pending: pendingPaymentsCount,
+            approved: approvedPayments.length,
+            rejected: rejectedPaymentsCount,
+          },
         },
-      },
-      pagination: {
-        page,
-        limit,
-        total: totalUsersCount ?? totalUsers,
-        totalPages: Math.max(1, Math.ceil((totalUsersCount ?? totalUsers) / limit)),
-      },
-      users: usersArr,
-      paymentRequests,
-      userFeedback,
-      flaggedDuplicateUtrs,
-      analytics: {
-        totalAtsScans,
-        avgAtsScore,
-        topMissingKeywords,
-        aiUsage: {
-          totalRequests: aiLogs.length,
-          totalTokens: totalTokensUsed,
-          estimatedCostTotalInr: totalAiCostInr,
-          estimatedCostThisMonthInr: aiCostThisMonthInr,
+        pagination: {
+          page,
+          limit,
+          total: totalUsersCount ?? totalUsers,
+          totalPages: Math.max(1, Math.ceil((totalUsersCount ?? totalUsers) / limit)),
         },
+        users: usersArr,
+        paymentRequests,
+        userFeedback,
+        flaggedDuplicateUtrs,
+        analytics: {
+          totalAtsScans,
+          avgAtsScore,
+          topMissingKeywords,
+          aiUsage: {
+            totalRequests: aiLogs.length,
+            totalTokens: totalTokensUsed,
+            estimatedCostTotalInr: totalAiCostInr,
+            estimatedCostThisMonthInr: aiCostThisMonthInr,
+          },
+        },
+        systemHealth: {
+          databaseStatus: "Healthy (Supabase Cloud)",
+          aiServiceStatus: "Operational (Google Gemini API)",
+          lastCheckedAt: new Date().toISOString(),
+        },
+        auditLogs,
+        systemErrors,
       },
-      systemHealth: {
-        databaseStatus: "Healthy (Supabase Cloud)",
-        aiServiceStatus: "Operational (Google Gemini API)",
-        lastCheckedAt: new Date().toISOString(),
-      },
-      auditLogs,
-      systemErrors,
-    });
+      {
+        headers: {
+          "Cache-Control": "no-store, no-cache, must-revalidate",
+        },
+      }
+    );
   } catch (error: any) {
     console.error("[Admin GET /api/admin/users] Error:", error);
     return NextResponse.json({ error: "Failed to fetch admin console data" }, { status: 500 });

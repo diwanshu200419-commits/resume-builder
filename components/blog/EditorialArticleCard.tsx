@@ -56,6 +56,19 @@ export function EditorialArticleCard({
           <p className="mt-2.5 text-sm text-text-secondary leading-relaxed line-clamp-3">
             {post.description}
           </p>
+
+          {post.keywords && post.keywords.length > 0 && (
+            <div className="mt-3 flex flex-wrap gap-1.5">
+              {post.keywords.slice(0, 3).map((kw) => (
+                <span
+                  key={kw}
+                  className="px-2 py-0.5 rounded-full bg-surface-elevated border border-border text-[10px] font-medium text-text-muted"
+                >
+                  #{kw.replace(/^#+/, "").replace(/\s+/g, "")}
+                </span>
+              ))}
+            </div>
+          )}
         </div>
       </div>
 

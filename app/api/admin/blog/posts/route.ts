@@ -1,3 +1,4 @@
+import { revalidatePath } from "next/cache";
 import { NextRequest, NextResponse } from "next/server";
 import { requireAdmin } from "@/lib/admin/auth";
 import { checkAdminRateLimit } from "@/lib/admin/rate-limit";
@@ -179,6 +180,9 @@ export async function POST(request: NextRequest) {
     }
 
     if (created?.status === "published" && created?.slug) {
+      revalidatePath("/blog");
+      revalidatePath(`/blog/${created.slug}`);
+      revalidatePath("/sitemap.xml");
       await notifyIndexNow([`/blog/${created.slug}`, "/blog", "/sitemap.xml"]);
     }
 

@@ -216,7 +216,7 @@ export default function AdminPage() {
       queryParams.set("sortBy", sortBy);
       queryParams.set("page", String(overridePage ?? userPage));
 
-      const res = await fetch(`/api/admin/users?${queryParams.toString()}`);
+      const res = await fetch(`/api/admin/users?${queryParams.toString()}`, { cache: "no-store" });
       if (res.status === 403 || res.status === 401) {
         const errBody = await res.json().catch(() => null);
         if (
@@ -290,6 +290,27 @@ export default function AdminPage() {
       .on(
         "postgres_changes",
         { event: "INSERT", schema: "public", table: "profiles" },
+        () => {
+          fetchData();
+        }
+      )
+      .on(
+        "postgres_changes",
+        { event: "UPDATE", schema: "public", table: "profiles" },
+        () => {
+          fetchData();
+        }
+      )
+      .on(
+        "postgres_changes",
+        { event: "UPDATE", schema: "public", table: "payment_requests" },
+        () => {
+          fetchData();
+        }
+      )
+      .on(
+        "postgres_changes",
+        { event: "INSERT", schema: "public", table: "analyses" },
         () => {
           fetchData();
         }

@@ -55,10 +55,27 @@ export async function generateMetadata({
       canonical,
       languages: {
         en: canonical,
+        "en-US": canonical,
+        "en-GB": canonical,
+        "en-IN": canonical,
+        "en-CA": canonical,
+        "en-AU": canonical,
         "x-default": canonical,
       },
     },
-    robots: query ? { index: false, follow: true } : undefined,
+    robots: query
+      ? { index: false, follow: true }
+      : {
+          index: true,
+          follow: true,
+          googleBot: {
+            index: true,
+            follow: true,
+            "max-snippet": -1,
+            "max-image-preview": "large",
+            "max-video-preview": -1,
+          },
+        },
     openGraph: {
       title: "VayloAI Publication — Discover Better AI. Build Smarter.",
       description:
@@ -324,6 +341,35 @@ export default async function BlogIndexPage({
                 </Link>
               </div>
             )}
+          </section>
+
+          {/* Global Trending Hashtags & Keywords */}
+          <section aria-label="Trending Topics" className="pt-6 border-t border-border space-y-3">
+            <p className="text-xs font-bold uppercase tracking-wider text-accent">
+              Worldwide Topics &amp; Hashtags
+            </p>
+            <div className="flex flex-wrap gap-2">
+              {[
+                { label: "#AITools", q: "AI" },
+                { label: "#ATSResume", q: "ATS" },
+                { label: "#RemoteJobs", q: "Remote" },
+                { label: "#SystemDesign", q: "System Design" },
+                { label: "#InterviewPrep", q: "Interview" },
+                { label: "#SoftwareEngineering", q: "Software" },
+                { label: "#GenerativeAI", q: "LLM" },
+                { label: "#SalaryNegotiation", q: "Salary" },
+                { label: "#CareerGrowth", q: "Career" },
+                { label: "#TechHiring2026", q: "Hiring" },
+              ].map((tag) => (
+                <Link
+                  key={tag.label}
+                  href={`/blog?q=${encodeURIComponent(tag.q)}`}
+                  className="px-3 py-1.5 rounded-full border border-border bg-surface text-xs font-semibold text-text-secondary hover:border-accent/50 hover:text-accent transition-colors"
+                >
+                  {tag.label}
+                </Link>
+              ))}
+            </div>
           </section>
 
           {/* Explore Categories */}

@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getProfile } from "@/lib/auth";
 import { getEffectivePlan } from "@/lib/plans";
-import { createClient } from "@/lib/supabase/server";
+import { createClient, createServiceClient } from "@/lib/supabase/server";
 import { generateResumePDF, generateCoverLetterPDF } from "@/lib/generate-pdf";
 
 export async function POST(request: NextRequest) {
@@ -58,6 +58,18 @@ export async function POST(request: NextRequest) {
       const content = directContent || analysis?.optimized_resume_text || analysis?.original_resume_text;
       buffer = await generateResumePDF(content, filename, isWatermarked);
     }
+
+    // Track resume downloads & last activity for admin analytics
+    try {
+      const serviceClient = await createServiceClient();
+      await serviceClient
+        .from("profiles")
+        .update({
+          total_resume_downloads: (profile.total_resume_downloads || 0) + 1,
+          last_seen_at: new Date().toISOString(),
+        })
+        .eq("id", profile.id);
+    } catch {}
 
     return new NextResponse(new Uint8Array(buffer), {
       headers: {

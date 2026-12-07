@@ -225,7 +225,7 @@ export function filterPublishedPosts(
   query?: string,
   categorySlug?: string
 ): PublicBlogPostView[] {
-  const q = (query || "").toLowerCase().trim();
+  const q = (query || "").replace(/^#+/, "").toLowerCase().trim();
   return posts.filter((post) => {
     if (categorySlug && post.categorySlug !== categorySlug) return false;
     if (!q) return true;

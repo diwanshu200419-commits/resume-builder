@@ -1,3 +1,4 @@
+import { revalidatePath } from "next/cache";
 import { NextRequest, NextResponse } from "next/server";
 import { requireAdmin } from "@/lib/admin/auth";
 import { checkAdminRateLimit } from "@/lib/admin/rate-limit";
@@ -166,6 +167,11 @@ export async function PATCH(
       );
     }
 
+    if (updated?.slug) {
+      revalidatePath("/blog");
+      revalidatePath(`/blog/${updated.slug}`);
+      revalidatePath("/sitemap.xml");
+    }
     if (updated?.status === "published" && updated?.slug) {
       await notifyIndexNow([`/blog/${updated.slug}`, "/blog", "/sitemap.xml"]);
     }
@@ -194,6 +200,8 @@ export async function DELETE(
     if (error) {
       return NextResponse.json({ error: error.message }, { status: 500 });
     }
+    revalidatePath("/blog");
+    revalidatePath("/sitemap.xml");
     return NextResponse.json({ success: true });
   } catch (err: any) {
     console.error("[Admin Blog Post DELETE]:", err);

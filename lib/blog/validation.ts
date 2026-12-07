@@ -46,7 +46,7 @@ const BasePostObjectSchema = z.object({
     .refine((u) => u.startsWith("https://"), "Canonical URL must use https://")
     .nullable()
     .optional(),
-  keywords: z.array(z.string().trim().min(1).max(80)).max(25).default([]),
+  keywords: z.array(z.string().trim().min(1).max(80)).max(35).default([]),
   faqs: z.array(FaqItemSchema).max(20).default([]),
   internal_links: z.array(InternalLinkSchema).max(30).default([]),
   is_featured: z.boolean().default(false),
