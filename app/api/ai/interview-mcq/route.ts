@@ -40,7 +40,7 @@ export async function POST(req: NextRequest) {
       roleCategory = "software_engineering",
       customRole = "",
       subRole = "all",
-      difficulty = "medium",
+      difficulty = "all",
       answers = {},
       history = [],
       adaptive = true,
