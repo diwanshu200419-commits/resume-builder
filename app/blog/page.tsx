@@ -607,8 +607,8 @@ export default async function BlogIndexPage({
                   { href: "/resume/usa", label: "USA Tech Resume" },
                   { href: "/resume/germany", label: "Germany Resume" },
                   { href: "/mcq/software-engineering", label: "Software Engineering MCQs" },
-                  { href: "/mcq/government-civil-services", label: "Civil Services & UPSC MCQs" },
-                  { href: "/mcq/nursing-healthcare", label: "Healthcare & Nursing MCQs" },
+                  { href: "/mcq/civil-services", label: "Civil Services & UPSC MCQs" },
+                  { href: "/mcq/healthcare-medicine", label: "Healthcare & Nursing MCQs" },
                   { href: "/mcq/finance-accounting", label: "Finance & Accounting MCQs" },
                 ].map((lnk) => (
                   <Link

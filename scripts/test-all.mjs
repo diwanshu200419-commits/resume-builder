@@ -1709,6 +1709,22 @@ const tests = [
         throw new Error("app/sitemap.ts missing standalone career guide routes");
       }
 
+      // Cross-check every /mcq/<slug> and /resume/<slug> href inside app/blog/page.tsx against canonical registries
+      const mcqFieldsSrc = fs.readFileSync(path.join(process.cwd(), "lib", "interview", "mcq-fields.ts"), "utf8");
+      const rolePagesSrc = fs.readFileSync(path.join(process.cwd(), "lib", "seo", "role-pages.ts"), "utf8");
+      const validMcqSlugs = new Set([...mcqFieldsSrc.matchAll(/slug:\s*"([^"]+)"/g)].map((m) => m[1]));
+      const validRoleSlugs = new Set([...rolePagesSrc.matchAll(/slug:\s*"([^"]+)"/g)].map((m) => m[1]));
+      for (const m of blogPage.matchAll(/\/mcq\/([a-z0-9-]+)/g)) {
+        if (!validMcqSlugs.has(m[1])) {
+          throw new Error(`app/blog/page.tsx contains dead /mcq/${m[1]} link`);
+        }
+      }
+      for (const m of blogPage.matchAll(/\/resume\/([a-z0-9-]+)/g)) {
+        if (!validRoleSlugs.has(m[1])) {
+          throw new Error(`app/blog/page.tsx contains dead /resume/${m[1]} link`);
+        }
+      }
+
       return true;
     },
   },
