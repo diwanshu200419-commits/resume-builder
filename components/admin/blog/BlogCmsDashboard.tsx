@@ -105,7 +105,7 @@ export function BlogCmsDashboard() {
   };
 
   const handleSeedAction = async (
-    action: "seed_legacy" | "seed_phase5_drafts" | "seed_phase7_drafts"
+    action: "seed_legacy" | "seed_phase5_drafts" | "seed_phase7_drafts" | "seed_phase8_drafts"
   ) => {
     setSeeding(true);
     setErrorMsg(null);
@@ -119,11 +119,13 @@ export function BlogCmsDashboard() {
       if (!res.ok) throw new Error(data.error || "Seed failed");
       const r = data.seedResult;
       const actionLabel =
-        action === "seed_phase7_drafts"
-          ? "2027 Trending Drafts"
-          : action === "seed_phase5_drafts"
-            ? "Phase 5 Drafts"
-            : "Static Articles";
+        action === "seed_phase8_drafts"
+          ? "Viral SEO Drafts (10)"
+          : action === "seed_phase7_drafts"
+            ? "2027 Trending Drafts"
+            : action === "seed_phase5_drafts"
+              ? "Phase 5 Drafts"
+              : "Static Articles";
       setInfoMsg(
         `Processed ${actionLabel}: inserted ${r.inserted}, skipped ${r.skippedExisting} existing.`
       );
@@ -226,6 +228,16 @@ export function BlogCmsDashboard() {
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => handleSeedAction("seed_phase8_drafts")}
+            disabled={seeding || migrationPending}
+            className="gap-1.5 text-xs border-emerald-500/40 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/10"
+          >
+            {seeding ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Database className="w-3.5 h-3.5" />}
+            Import Viral SEO Drafts (10)
+          </Button>
           <Button
             variant="outline"
             size="sm"

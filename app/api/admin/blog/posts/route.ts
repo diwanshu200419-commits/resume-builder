@@ -9,6 +9,7 @@ import {
   migrateStaticBlogPostsToSupabase,
   seedPhase5DraftsToSupabase,
   seedPhase7DraftsToSupabase,
+  seedPhase8DraftsToSupabase,
 } from "@/lib/blog/migration-mapper";
 import { notifyIndexNow } from "@/lib/seo/indexnow";
 
@@ -110,6 +111,10 @@ export async function POST(request: NextRequest) {
     }
     if (body.action === "seed_phase7_drafts") {
       const seedResult = await seedPhase7DraftsToSupabase();
+      return NextResponse.json({ success: true, seedResult });
+    }
+    if (body.action === "seed_phase8_drafts") {
+      const seedResult = await seedPhase8DraftsToSupabase();
       return NextResponse.json({ success: true, seedResult });
     }
 

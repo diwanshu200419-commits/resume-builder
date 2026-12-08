@@ -2,6 +2,7 @@ import "server-only";
 import { BLOG_POSTS, type BlogPost } from "@/lib/blog";
 import { PHASE5_DRAFT_ARTICLES, type Phase5DraftArticle } from "@/lib/blog/phase5-drafts";
 import { PHASE7_2027_DRAFT_ARTICLES } from "@/lib/blog/phase7-2027-drafts";
+import { PHASE8_VIRAL_DRAFT_ARTICLES } from "@/lib/blog/phase8-viral-drafts";
 import { createServiceClient } from "@/lib/supabase/server";
 import { calculateReadingTime, countArticleWords, sanitizeArticleHtml } from "@/lib/blog/sanitize";
 import type { CanonicalCategorySlug } from "@/lib/blog/types";
@@ -259,4 +260,8 @@ export async function seedPhase5DraftsToSupabase(): Promise<SeedMigrationResult>
 
 export async function seedPhase7DraftsToSupabase(): Promise<SeedMigrationResult> {
   return seedDraftPackToSupabase(PHASE7_2027_DRAFT_ARTICLES);
+}
+
+export async function seedPhase8DraftsToSupabase(): Promise<SeedMigrationResult> {
+  return seedDraftPackToSupabase(PHASE8_VIRAL_DRAFT_ARTICLES);
 }

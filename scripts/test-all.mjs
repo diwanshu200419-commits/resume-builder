@@ -13,6 +13,8 @@ import {
   sanitizePortfolioHtml,
 } from "../lib/portfolio/sanitize.ts";
 import { sanitizeArticleHtml, slugify, calculateReadingTime } from "../lib/blog/sanitize.ts";
+import { PHASE8_VIRAL_ARTICLES } from "../lib/blog/phase8-viral-data.mjs";
+import { ARTICLE_COVER_MAP } from "../lib/blog/covers.ts";
 import { evaluateAdminAccess } from "../lib/admin/mfa-policy.ts";
 import { INTERVIEWER_PERSONAS } from "../lib/interview/voice-personas.ts";
 import {
@@ -1503,6 +1505,24 @@ const tests = [
       const nextConfig = fs.readFileSync(path.join(process.cwd(), "next.config.mjs"), "utf-8");
       if (!nextConfig.includes("https://pagead2.googlesyndication.com") || !nextConfig.includes("https://googleads.g.doubleclick.net")) {
         throw new Error("next.config.mjs missing required Google AdSense CSP directives");
+      }
+
+      const phase8Sql = fs.readFileSync(path.join(process.cwd(), "supabase", "migrations", "20261208_phase8_viral_drafts.sql"), "utf-8");
+      if (!phase8Sql.includes("'draft'") || PHASE8_VIRAL_ARTICLES.length !== 10) {
+        throw new Error("Phase 8 viral draft pack must contain 10 articles strictly in draft mode");
+      }
+      for (const draft of PHASE8_VIRAL_ARTICLES) {
+        if (!draft.featuredImageUrl.startsWith("/images/blog/posts/")) {
+          throw new Error(`Phase 8 draft missing bespoke cover image path: ${draft.slug}`);
+        }
+        const coverDiskPath = path.join(process.cwd(), "public", draft.featuredImageUrl.replace(/^\//, ""));
+        if (!fs.existsSync(coverDiskPath) || ARTICLE_COVER_MAP[draft.slug] !== draft.featuredImageUrl) {
+          throw new Error(`Missing Phase 8 cover file on disk or in ARTICLE_COVER_MAP: ${draft.slug}`);
+        }
+        const cleanBody = sanitizeArticleHtml(draft.contentHtml);
+        if (cleanBody.length < 700 || (draft.faqs || []).length < 3 || (draft.keywords || []).length < 5) {
+          throw new Error(`Phase 8 draft SEO/AEO depth check failed: ${draft.slug}`);
+        }
       }
 
       return true;

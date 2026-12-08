@@ -11,6 +11,28 @@ export const GENERIC_CATEGORY_COVER_PATHS = new Set<string>([
 ]);
 
 export const ARTICLE_COVER_MAP: Record<string, string> = {
+  // Global Viral SEO / GEO / AEO Draft Pack (10)
+  "best-free-ai-tools-for-students-and-job-seekers-2026":
+    "/images/blog/posts/best-free-ai-tools-for-students-and-job-seekers-2026.png",
+  "perplexity-vs-chatgpt-search-vs-google-ai-mode-2026":
+    "/images/blog/posts/perplexity-vs-chatgpt-search-vs-google-ai-mode-2026.png",
+  "best-ai-coding-agents-2026-cursor-copilot-windsurf-devin":
+    "/images/blog/posts/best-ai-coding-agents-2026-cursor-copilot-windsurf-devin.png",
+  "deepfake-detection-ai-watermarking-security-guide-2026":
+    "/images/blog/posts/deepfake-detection-ai-watermarking-security-guide-2026.png",
+  "nextjs-vs-astro-vs-react-router-architecture-2026":
+    "/images/blog/posts/nextjs-vs-astro-vs-react-router-architecture-2026.png",
+  "how-to-build-ai-portfolio-website-gets-recruiter-interviews-2026":
+    "/images/blog/posts/how-to-build-ai-portfolio-website-gets-recruiter-interviews-2026.png",
+  "how-to-get-remote-usd-tech-job-from-anywhere-2026":
+    "/images/blog/posts/how-to-get-remote-usd-tech-job-from-anywhere-2026.png",
+  "cloudflare-workers-vs-aws-lambda-vs-cloud-run-ai-2026":
+    "/images/blog/posts/cloudflare-workers-vs-aws-lambda-vs-cloud-run-ai-2026.png",
+  "api-rate-limiting-idempotency-distributed-systems-2026":
+    "/images/blog/posts/api-rate-limiting-idempotency-distributed-systems-2026.png",
+  "how-ai-agents-reshaping-saas-recession-proof-tech-skills-2026":
+    "/images/blog/posts/how-ai-agents-reshaping-saas-recession-proof-tech-skills-2026.png",
+
   // 2027 Global Trending Draft Pack (20)
   "small-language-models-in-production-2027-guide":
     "/images/blog/posts/small-language-models-in-production-2027-guide.png",
