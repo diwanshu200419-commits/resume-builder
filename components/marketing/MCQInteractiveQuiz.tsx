@@ -277,10 +277,13 @@ export function MCQInteractiveQuiz({
   const startTimedExam = () => {
     const basePool = questions.filter((q) => matchesCategoryFilter(q, selectedCategory));
     const pool = basePool.length > 0 ? basePool : questions;
+    const diffFiltered =
+      selectedDifficulty === "all" ? pool : pool.filter((q) => q.difficulty === selectedDifficulty);
+    const examDifficulty = diffFiltered.length >= 3 ? selectedDifficulty : "all";
     const limit = Math.min(8, pool.length);
     const batch = selectAdaptiveMCQBatch({
       questions: pool,
-      difficulty: selectedDifficulty,
+      difficulty: examDifficulty,
       limit,
       adaptive: true,
     });
@@ -303,13 +306,27 @@ export function MCQInteractiveQuiz({
   };
 
   const adaptiveReport = useMemo(
-    () => (adaptiveDone ? computeMCQDiagnosticReport(adaptiveAnswers, questions) : null),
-    [adaptiveDone, adaptiveAnswers, questions]
+    () =>
+      adaptiveDone
+        ? computeMCQDiagnosticReport(
+            adaptiveAnswers,
+            questions,
+            adaptiveHistory.map((h) => h.questionId)
+          )
+        : null,
+    [adaptiveDone, adaptiveAnswers, adaptiveHistory, questions]
   );
 
   const examReport = useMemo(
-    () => (examSubmitted ? computeMCQDiagnosticReport(examAnswers, questions) : null),
-    [examSubmitted, examAnswers, questions]
+    () =>
+      examSubmitted
+        ? computeMCQDiagnosticReport(
+            examAnswers,
+            questions,
+            examQuestions.map((q) => q.id)
+          )
+        : null,
+    [examSubmitted, examAnswers, examQuestions, questions]
   );
 
   const adaptiveProgress = useMemo(() => {

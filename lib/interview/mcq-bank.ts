@@ -506,10 +506,37 @@ const CORE_TECH_MCQ_BANK: MCQQuestion[] = [
   }
 ];
 
+function deterministicallyBalanceOptions(q: MCQQuestion, saltIndex: number): MCQQuestion {
+  // Rotate/permute 4 options deterministically from question index + id so canonical A/B/C/D keys are evenly distributed
+  let hash = saltIndex * 2654435761;
+  for (let i = 0; i < q.id.length; i++) {
+    hash = (hash * 31 + q.id.charCodeAt(i)) >>> 0;
+  }
+  const indexed = q.options.map((text, idx) => ({ text, isCorrect: idx === q.correctIndex }));
+  // Deterministic Fisher-Yates using LCG seeded by hash + balanced target slot
+  let seed = (hash ^ 0x9e3779b9) >>> 0;
+  for (let i = indexed.length - 1; i > 0; i--) {
+    seed = (seed * 1664525 + 1013904223) >>> 0;
+    const j = seed % (i + 1);
+    [indexed[i], indexed[j]] = [indexed[j], indexed[i]];
+  }
+  // Ensure uniform 0,1,2,3 rotation target across items to guarantee balanced key distribution
+  const targetSlot = saltIndex % indexed.length;
+  const currentSlot = indexed.findIndex((o) => o.isCorrect);
+  if (currentSlot !== -1 && currentSlot !== targetSlot) {
+    [indexed[currentSlot], indexed[targetSlot]] = [indexed[targetSlot], indexed[currentSlot]];
+  }
+  return {
+    ...q,
+    options: indexed.map((o) => o.text),
+    correctIndex: targetSlot,
+  };
+}
+
 export const MCQ_QUESTION_BANK: MCQQuestion[] = [
   ...CORE_TECH_MCQ_BANK,
   ...MULTI_FIELD_MCQ_BANK,
-];
+].map((q, idx) => deterministicallyBalanceOptions(q, idx));
 
 function fisherYatesShuffle<T>(arr: T[]): T[] {
   const copy = [...arr];

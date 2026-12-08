@@ -87,6 +87,7 @@ const DOMAIN_PRESETS = [
 export default function InterviewPrepLobbyPage() {
   const [activeTab, setActiveTab] = useState<"studio" | "history">("studio");
   const [practiceMode, setPracticeMode] = useState<"voice" | "mcq">("voice");
+  const [mcqFieldOverride, setMcqFieldOverride] = useState<string>("");
   const [isChecklistOpen, setIsChecklistOpen] = useState(false);
   const [selectedDomain, setSelectedDomain] = useState("software_engineering");
   const [customRoleText, setCustomRoleText] = useState("");
@@ -340,19 +341,45 @@ export default function InterviewPrepLobbyPage() {
               </p>
             </div>
 
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => setPracticeMode("voice")}
-              className="text-xs border-slate-300 dark:border-slate-700 gap-1.5"
-            >
-              🎙️ Switch to Voice Mode
-            </Button>
+            <div className="flex flex-wrap items-center gap-2">
+              <select
+                aria-label="MCQ Field Selector"
+                value={mcqFieldOverride || resolveMCQRoleCategory(selectedDomain, customRoleText)}
+                onChange={(e) => setMcqFieldOverride(e.target.value)}
+                className="bg-surface border border-border rounded-lg px-3 py-1.5 text-base sm:text-xs text-text-primary focus:outline-none focus:ring-1 focus:ring-accent"
+              >
+                <option value="all">All Career Fields (Mixed)</option>
+                <option value="software_engineering">Software Engineering &amp; QA</option>
+                <option value="data_ai">Data Science, SQL &amp; AI</option>
+                <option value="product_management">Product Management</option>
+                <option value="finance_accounting">Finance, CA &amp; Valuation</option>
+                <option value="healthcare_medicine">Healthcare, Nursing &amp; Clinical</option>
+                <option value="core_engineering">Core Engineering (Civil/Mech/Elec)</option>
+                <option value="marketing_growth">Marketing &amp; SEO/GEO</option>
+                <option value="sales_bizdev">B2B Sales &amp; Account Exec</option>
+                <option value="hr_people">HR &amp; People Operations</option>
+                <option value="operations_supply_chain">Operations &amp; Supply Chain</option>
+                <option value="design_ux">UI/UX Design &amp; Accessibility</option>
+                <option value="legal_compliance">Legal &amp; Corporate Compliance</option>
+                <option value="business_consulting">Management Consulting</option>
+                <option value="education_teaching">Education &amp; Teaching</option>
+                <option value="civil_services">Civil Services &amp; Policy</option>
+              </select>
+
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setPracticeMode("voice")}
+                className="text-xs border-slate-300 dark:border-slate-700 gap-1.5"
+              >
+                🎙️ Switch to Voice Mode
+              </Button>
+            </div>
           </div>
 
           <MCQInterviewSession
-            roleCategory={resolveMCQRoleCategory(selectedDomain, customRoleText)}
-            customRole={customRoleText}
+            roleCategory={mcqFieldOverride || resolveMCQRoleCategory(selectedDomain, customRoleText)}
+            customRole={mcqFieldOverride ? "" : customRoleText}
             difficulty={seniority === "senior" || seniority === "leadership" ? "hard" : "all"}
             onExit={() => setPracticeMode("voice")}
             onSwitchToVoice={() => {

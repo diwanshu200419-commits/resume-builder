@@ -303,7 +303,8 @@ export function selectAdaptiveMCQBatch(options: MCQSelectionOptions): {
  */
 export function computeMCQDiagnosticReport(
   submittedAnswers: Record<string, number>,
-  bank: MCQQuestion[] = MCQ_QUESTION_BANK
+  bank: MCQQuestion[] = MCQ_QUESTION_BANK,
+  expectedQuestionIds?: string[]
 ): MCQDiagnosticReport {
   const questionMap = new Map(bank.map((q) => [q.id, q]));
   let correctCount = 0;
@@ -314,10 +315,17 @@ export function computeMCQDiagnosticReport(
   const historyItems: MCQHistoryItem[] = [];
   const results: MCQDiagnosticReport["results"] = [];
 
-  for (const [qId, candidateChoice] of Object.entries(submittedAnswers)) {
+  const targetIds =
+    Array.isArray(expectedQuestionIds) && expectedQuestionIds.length > 0
+      ? expectedQuestionIds
+      : Object.keys(submittedAnswers);
+
+  for (const qId of targetIds) {
     const fullQ = questionMap.get(qId);
     if (!fullQ) continue;
 
+    const rawChoice = submittedAnswers[qId];
+    const candidateChoice = typeof rawChoice === "number" ? rawChoice : -1;
     const isCorrect = candidateChoice === fullQ.correctIndex;
     const weight = DIFFICULTY_WEIGHT[fullQ.difficulty] ?? 1.0;
 

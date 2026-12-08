@@ -66,6 +66,7 @@ export function MCQInterviewSession({
   const [submitting, setSubmitting] = useState(false);
   const [isCompleted, setIsCompleted] = useState(false);
   const [reviewData, setReviewData] = useState<any>(null);
+  const [submitError, setSubmitError] = useState<string | null>(null);
   const [timerSeconds, setTimerSeconds] = useState(0);
 
   // Fetch Adaptive Questions
@@ -138,6 +139,7 @@ export function MCQInterviewSession({
 
   const handleSubmitBatch = async () => {
     setSubmitting(true);
+    setSubmitError(null);
     try {
       const res = await fetch("/api/ai/interview-mcq", {
         method: "POST",
@@ -145,27 +147,30 @@ export function MCQInterviewSession({
         body: JSON.stringify({
           action: "evaluate_batch",
           answers: selectedAnswers,
+          questionIds: questions.map((q) => q.id),
         }),
       });
 
       const data = await res.json();
-      if (data.success) {
-        setReviewData(data);
-        setIsCompleted(true);
-        const batchHistory = Array.isArray(data.results)
-          ? data.results.map((r: any) => ({
-              questionId: r.id,
-              isCorrect: r.isCorrect,
-              difficulty: r.difficulty,
-              category: r.category,
-              tags: r.tags || [],
-            }))
-          : [];
-        setHistoryLog((prev) => [...prev, ...batchHistory]);
-        setSeenIds((prev) => [...prev, ...questions.map((q) => q.id)]);
+      if (!res.ok || !data.success) {
+        throw new Error(data.error || "Could not evaluate your MCQ answers. Please retry.");
       }
-    } catch (err) {
+      setReviewData(data);
+      setIsCompleted(true);
+      const batchHistory = Array.isArray(data.results)
+        ? data.results.map((r: any) => ({
+            questionId: r.id,
+            isCorrect: r.isCorrect,
+            difficulty: r.difficulty,
+            category: r.category,
+            tags: r.tags || [],
+          }))
+        : [];
+      setHistoryLog((prev) => [...prev, ...batchHistory]);
+      setSeenIds((prev) => [...prev, ...questions.map((q) => q.id)]);
+    } catch (err: any) {
       console.error("Failed to submit MCQ drill:", err);
+      setSubmitError(err?.message || "Evaluation failed. Please click Submit Assessment again.");
     } finally {
       setSubmitting(false);
     }
@@ -454,6 +459,11 @@ export function MCQInterviewSession({
               )}
             </Button>
           </div>
+          {submitError && (
+            <div className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/25 text-xs text-rose-600 dark:text-rose-400">
+              {submitError}
+            </div>
+          )}
         </CardContent>
       </Card>
     </div>

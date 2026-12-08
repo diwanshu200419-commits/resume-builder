@@ -84,7 +84,14 @@ export async function POST(req: NextRequest) {
     if (action === "evaluate_batch") {
       const submittedAnswers: Record<string, number> =
         answers && typeof answers === "object" ? answers : {};
-      const report = computeMCQDiagnosticReport(submittedAnswers, MCQ_QUESTION_BANK);
+      const expectedQuestionIds: string[] | undefined = Array.isArray(body.questionIds)
+        ? body.questionIds.filter((id: unknown) => typeof id === "string")
+        : undefined;
+      const report = computeMCQDiagnosticReport(
+        submittedAnswers,
+        MCQ_QUESTION_BANK,
+        expectedQuestionIds
+      );
 
       return NextResponse.json({
         success: true,

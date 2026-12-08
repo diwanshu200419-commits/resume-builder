@@ -41,6 +41,14 @@ export function runMCQTests() {
     countByCategory[q.roleCategory] = (countByCategory[q.roleCategory] || 0) + 1;
   }
 
+  // Balanced Answer-Key Distribution Check (no single A/B/C/D option exceeds 30% across the bank)
+  const indexDist: Record<number, number> = { 0: 0, 1: 0, 2: 0, 3: 0 };
+  for (const q of MCQ_QUESTION_BANK) {
+    indexDist[q.correctIndex] = (indexDist[q.correctIndex] || 0) + 1;
+  }
+  const maxShare = Math.max(...Object.values(indexDist)) / MCQ_QUESTION_BANK.length;
+  assert(maxShare <= 0.3, `Answer option distribution is biased (${JSON.stringify(indexDist)})`);
+
   // Every single global career field must have at least 3 high-signal MCQs
   for (const cat of requiredCategories) {
     assert(
@@ -92,7 +100,7 @@ export function runMCQTests() {
   assert.strictEqual(qaOnly.length, 3);
   assert(qaOnly.every((q) => q.subRole === "qa_testing"));
 
-  // 5. Diagnostic Evaluation Report
+  // 5. Diagnostic Evaluation Report (including skipped / timed-out questions penalty)
   const sampleQs = MCQ_QUESTION_BANK.slice(0, 4);
   const perfectAnswers: Record<string, number> = {};
   for (const q of sampleQs) perfectAnswers[q.id] = q.correctIndex;
@@ -100,6 +108,15 @@ export function runMCQTests() {
   assert.strictEqual(perfectReport.correctCount, 4);
   assert.strictEqual(perfectReport.scorePercent, 100);
   assert(perfectReport.estimatedAbility >= 80);
+
+  const partialTimedReport = computeMCQDiagnosticReport(
+    { [sampleQs[0].id]: sampleQs[0].correctIndex },
+    MCQ_QUESTION_BANK,
+    sampleQs.map((q) => q.id)
+  );
+  assert.strictEqual(partialTimedReport.correctCount, 1);
+  assert.strictEqual(partialTimedReport.totalQuestions, 4);
+  assert.strictEqual(partialTimedReport.scorePercent, 25, "Skipped timed exam questions must count against score");
 
   // 6. SEO / GEO / AEO Field Landing Pages Integrity
   const slugSet = new Set<string>();
