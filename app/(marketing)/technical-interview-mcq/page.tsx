@@ -4,66 +4,77 @@ import { Navbar } from '@/components/shared/Navbar';
 import { Footer } from '@/components/shared/Footer';
 import { MCQInteractiveQuiz } from '@/components/marketing/MCQInteractiveQuiz';
 import { MCQ_QUESTION_BANK } from '@/lib/interview/mcq-bank';
-import { 
-  Sparkles, 
-  CheckCircle2, 
-  HelpCircle, 
-  BookOpen, 
-  Code2, 
-  Cpu, 
-  ArrowRight, 
-  Layers, 
-  Zap, 
+import { MCQ_FIELD_PAGES } from '@/lib/interview/mcq-fields';
+import {
+  Sparkles,
+  CheckCircle2,
+  BookOpen,
+  Code2,
+  Cpu,
+  ArrowRight,
+  Layers,
+  Zap,
   FileCheck2,
-  ChevronRight
+  ChevronRight,
+  Brain,
+  Globe,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 
 export const metadata: Metadata = {
-  title: 'Technical Interview MCQ Practice 2026 — 50+ Real Questions with Explanations',
-  description: 'Practice high-frequency technical interview MCQs for Frontend, Backend, System Design, DevOps, Python, AI & Core CS. Real-time scoring, detailed architectural explanations & FAANG assessment prep.',
+  title: 'Technical & Career Interview MCQ Practice 2026 — Adaptive Quiz Across All Fields',
+  description: 'Free adaptive MCQ interview practice across 15+ fields: Frontend, Backend, System Design, DevOps, QA, Data & AI, Finance/CA, Medical/Nursing, Core Engineering, Legal, Marketing, Sales, HR & Civil Services.',
   alternates: {
     canonical: 'https://www.vayloai.online/technical-interview-mcq',
   },
   openGraph: {
-    title: 'Technical Interview MCQ Practice 2026 — Full Stack, Backend & System Design Quiz',
-    description: 'Free technical interview MCQ practice test with explanations. Master React, Next.js, PostgreSQL, Redis, System Design & Core CS concepts for 2026 tech placements.',
+    title: 'Technical & Multi-Field Interview MCQ Practice 2026 — Adaptive Quiz | VayloAI',
+    description: 'Practice scenario-based technical & professional interview MCQs with IRT adaptive difficulty, timed mock tests, and detailed explanations across every industry.',
     url: 'https://www.vayloai.online/technical-interview-mcq',
     siteName: 'VayloAI',
     type: 'website',
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Technical Interview MCQ Practice 2026 — 50+ Real Questions with Explanations',
-    description: 'Practice technical multiple-choice questions for software engineering interviews with in-depth answers and explanations.',
+    title: 'Technical & Career Interview MCQ Practice 2026 — Every Field Covered',
+    description: 'Free adaptive scenario MCQs with instant explanations across Software Engineering, Data/AI, Finance/CA, Healthcare, Core Engineering, Legal, Sales, HR & UPSC.',
   },
   keywords: [
     'technical interview mcq',
+    'multi field interview mcqs',
     'full stack interview questions mcq',
     'react mcq questions and answers',
-    'backend interview mcqs with explanation',
+    'backend sql interview mcqs with explanation',
     'system design mcq quiz',
-    'sql database mcqs for interview',
+    'finance ca valuation interview mcq',
+    'healthcare nursing clinical mcq',
+    'civil mechanical electrical engineering mcq',
     'campus placement technical mcqs 2026',
-    'software engineer online assessment practice',
-    'VayloAI technical mcq'
+    'adaptive mcq interview simulator',
+    'VayloAI technical mcq',
   ],
 };
 
 export default function TechnicalMCQPage() {
+  // Sample diverse cross-field items for Quiz JSON-LD
+  const schemaSampleQuestions = [
+    ...MCQ_QUESTION_BANK.slice(0, 6),
+    ...MCQ_QUESTION_BANK.filter((q) => q.roleCategory !== "software_engineering").slice(0, 8),
+  ];
+
   // Schema.org Quiz structured data for rich snippets in Google Search
   const jsonLdQuiz = {
     "@context": "https://schema.org",
     "@type": "Quiz",
-    "name": "Technical Software Engineering Interview MCQ Practice Quiz 2026",
-    "description": "Comprehensive multiple choice questions testing frontend, backend, system design, databases, and core computer science concepts for technical interviews.",
+    "name": "Technical & Multi-Field Career Interview MCQ Practice Quiz 2026",
+    "description": "Adaptive scenario-based multiple choice questions spanning Software Engineering, Data/AI, Finance/CA, Healthcare, Core Engineering, Product, Marketing, Sales, HR, Legal, Education, and Civil Services.",
     "educationalLevel": "Intermediate to Advanced",
     "about": {
       "@type": "Thing",
-      "name": "Software Engineering Technical Interviews"
+      "name": "Technical & Professional Job Interview Assessments"
     },
-    "hasPart": MCQ_QUESTION_BANK.slice(0, 10).map((q) => ({
+    "hasPart": schemaSampleQuestions.map((q) => ({
       "@type": "Question",
       "name": q.scenario,
       "text": q.scenario,
@@ -82,16 +93,30 @@ export default function TechnicalMCQPage() {
     }))
   };
 
+  const jsonLdLearning = {
+    "@context": "https://schema.org",
+    "@type": "LearningResource",
+    "name": "VayloAI Adaptive Interview MCQ Simulator",
+    "description": "Free interactive multiple-choice assessment engine covering 15+ technical and non-technical career tracks with IRT-lite adaptive difficulty.",
+    "url": "https://www.vayloai.online/technical-interview-mcq",
+    "isAccessibleForFree": true,
+    "learningResourceType": "Adaptive Practice Assessment",
+    "speakable": {
+      "@type": "SpeakableSpecification",
+      "cssSelector": ["#aeo-mcq-summary", "h1"]
+    }
+  };
+
   const jsonLdFaq = {
     "@context": "https://schema.org",
     "@type": "FAQPage",
     "mainEntity": [
       {
         "@type": "Question",
-        "name": "What topics are covered in VayloAI Technical Interview MCQs?",
+        "name": "What topics are covered in VayloAI Technical & Career Interview MCQs?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "The question bank covers Frontend (React 18, Next.js App Router, JavaScript Event Loop, TypeScript), Backend (Node.js, PostgreSQL transactions, Redis caching), System Design (CAP Theorem, Idempotency, Microservices), DevOps (Docker, Kubernetes), Data AI (Python generators, Vector Search RAG), and Core Computer Science fundamentals (OS Paging, DBMS B+ Trees, TCP/TLS)."
+          "text": "The question bank covers Software Engineering (React, Next.js, Node.js, PostgreSQL, Redis, System Design, DevOps, QA Testing, Core CS), Data & AI, Product Management, Finance & CA (DCF/FCFF, IFRS 15/Ind AS 115, Audit NRV), Healthcare (Sepsis Bundle, SBAR, ICH-GCP), Core Engineering (Civil Concrete, GD&T, LOTO Electrical Safety), Marketing/GEO, B2B Sales (MEDDPICC, NRR), HR, Operations/Six Sigma, UI/UX Design, Legal, Consulting, Education, and Civil Services."
         }
       },
       {
@@ -163,6 +188,10 @@ export default function TechnicalMCQPage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLdBreadcrumb) }}
       />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLdLearning) }}
+      />
 
       <main className="pt-28 pb-20">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-16">
@@ -173,39 +202,123 @@ export default function TechnicalMCQPage() {
             <ChevronRight className="w-3 h-3" />
             <Link href="/interview-preparation" className="hover:text-text-primary transition-colors">Interview Preparation</Link>
             <ChevronRight className="w-3 h-3" />
-            <span className="text-text-primary font-medium">Technical MCQ Quiz</span>
+            <span className="text-text-primary font-medium">Technical &amp; All-Field MCQ Practice</span>
           </nav>
 
           {/* Hero Section */}
           <div className="text-center max-w-3xl mx-auto space-y-5">
             <Badge className="bg-accent/15 text-accent border-accent/30 px-3.5 py-1 text-xs font-bold tracking-wide uppercase">
-              <Sparkles className="w-3.5 h-3.5 mr-1" /> 2026 Tech Screening Simulator
+              <Sparkles className="w-3.5 h-3.5 mr-1" /> 2026 Universal Screening Simulator · 15+ Career Fields
             </Badge>
 
             <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-text-primary leading-tight">
-              Technical Interview <span className="text-accent">MCQ Practice</span> with In-Depth Explanations
+              Technical &amp; Multi-Field <span className="text-accent">MCQ Practice</span> with Adaptive Scoring
             </h1>
 
-            <p className="text-base sm:text-lg text-text-secondary leading-relaxed">
-              Master the core technical scenarios asked in online assessments (OA), campus placements, and FAANG screening rounds. Test your knowledge in Frontend, Backend, Databases, System Design, and Core CS.
+            <p id="aeo-mcq-summary" className="text-base sm:text-lg text-text-secondary leading-relaxed">
+              Test yourself on {MCQ_QUESTION_BANK.length}+ scenario-based interview MCQs across Software, Data &amp; AI, Finance/CA, Healthcare, Core Engineering, Product, Marketing, Sales, HR, Legal, Design &amp; Civil Services—powered by an IRT-lite adaptive difficulty engine.
             </p>
 
             <div className="flex flex-wrap items-center justify-center gap-6 pt-2 text-xs text-text-muted">
               <div className="flex items-center gap-1.5">
-                <CheckCircle2 className="w-4 h-4 text-emerald-400" /> Instant Answers & Explanations
+                <Brain className="w-4 h-4 text-accent" /> Smart Adaptive Algorithm
               </div>
               <div className="flex items-center gap-1.5">
-                <CheckCircle2 className="w-4 h-4 text-emerald-400" /> 100% Free & Interactive
+                <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400" /> Timed Mock Exams &amp; Explanations
               </div>
               <div className="flex items-center gap-1.5">
-                <CheckCircle2 className="w-4 h-4 text-emerald-400" /> Real FAANG & Indian Unicorn Scenarios
+                <Globe className="w-4 h-4 text-emerald-600 dark:text-emerald-400" /> 100% Free Worldwide Access
               </div>
             </div>
           </div>
 
           {/* Interactive Quiz Engine */}
-          <section aria-label="Technical Quiz Engine">
+          <section aria-label="Technical & Career MCQ Quiz Engine">
             <MCQInteractiveQuiz questions={MCQ_QUESTION_BANK} />
+          </section>
+
+          {/* Field-Specific MCQ Tracks (SEO / Internal Link Hub) */}
+          <section className="pt-8 border-t border-border space-y-6">
+            <div className="max-w-3xl space-y-2">
+              <h2 className="text-2xl font-extrabold text-text-primary">
+                Practice Interview MCQs by Career Field
+              </h2>
+              <p className="text-sm text-text-secondary">
+                Open a dedicated field simulator with tailored concept briefs, adaptive practice tests, and exam cheat sheets.
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+              {MCQ_FIELD_PAGES.map((field) => (
+                <Link
+                  key={field.slug}
+                  href={`/mcq/${field.slug}`}
+                  className="p-4 rounded-2xl bg-surface border border-border hover:border-accent/50 transition-all space-y-1.5 group shadow-sm"
+                >
+                  <div className="text-xs font-bold text-accent flex items-center justify-between">
+                    <span>{field.shortLabel}</span>
+                    <ArrowRight className="w-3.5 h-3.5 opacity-60 group-hover:translate-x-0.5 transition-transform" />
+                  </div>
+                  <div className="text-sm font-bold text-text-primary leading-snug">{field.title}</div>
+                  <p className="text-[11px] text-text-muted line-clamp-2">{field.aeoDirectSummary}</p>
+                </Link>
+              ))}
+            </div>
+          </section>
+
+          {/* AEO / GEO Direct-Answer Comparison Matrix */}
+          <section className="pt-8 border-t border-border space-y-4">
+            <div className="max-w-3xl space-y-1">
+              <h2 className="text-xl sm:text-2xl font-extrabold text-text-primary">
+                What Hiring Assessments Test Across Every Field (Quick Reference)
+              </h2>
+              <p className="text-xs sm:text-sm text-text-secondary">
+                Structured benchmark matrix summarizing high-frequency interview MCQ concepts and common distractor traps.
+              </p>
+            </div>
+            <div className="overflow-x-auto rounded-2xl border border-border bg-surface">
+              <table className="w-full text-left text-xs sm:text-sm">
+                <thead className="bg-surface-elevated border-b border-border text-text-primary">
+                  <tr>
+                    <th className="p-3.5 font-bold">Career Field</th>
+                    <th className="p-3.5 font-bold">Primary Screened Concepts</th>
+                    <th className="p-3.5 font-bold">Common Assessment Trap</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-border text-text-secondary">
+                  <tr>
+                    <td className="p-3.5 font-semibold text-text-primary">Software &amp; Core CS</td>
+                    <td className="p-3.5">RSC bundles, SQL composite indexes, Redis mutexes, CAP theorem, K8s probes</td>
+                    <td className="p-3.5">Confusing Liveness vs Readiness or blocking Node event loop with CPU tasks</td>
+                  </tr>
+                  <tr>
+                    <td className="p-3.5 font-semibold text-text-primary">Data Science &amp; AI</td>
+                    <td className="p-3.5">SQL window functions, LEFT JOIN ON vs WHERE, PR-AUC, two-stage RAG</td>
+                    <td className="p-3.5">Optimizing Accuracy on imbalanced classes or peeking early at A/B p-values</td>
+                  </tr>
+                  <tr>
+                    <td className="p-3.5 font-semibold text-text-primary">Finance &amp; CA</td>
+                    <td className="p-3.5">FCFF unlevered cash flow, IFRS 15 contract liabilities, IAS 2 NRV write-downs</td>
+                    <td className="p-3.5">Recognizing upfront annual SaaS cash immediately instead of ratably</td>
+                  </tr>
+                  <tr>
+                    <td className="p-3.5 font-semibold text-text-primary">Healthcare &amp; Clinical</td>
+                    <td className="p-3.5">Surviving Sepsis 1-hour bundle, Dual-ID med safety, SBAR handoffs, ICH-GCP SAEs</td>
+                    <td className="p-3.5">Delaying empiric antibiotics in septic shock for multi-hour lab cultures</td>
+                  </tr>
+                  <tr>
+                    <td className="p-3.5 font-semibold text-text-primary">Core Engineering</td>
+                    <td className="p-3.5">Concrete hydration &amp; compaction, GD&amp;T MMC bonus tolerance, LOTO Live-Dead-Live</td>
+                    <td className="p-3.5">Trusting PLC software toggles instead of physical LOTO electrical isolation</td>
+                  </tr>
+                  <tr>
+                    <td className="p-3.5 font-semibold text-text-primary">PM, Growth, Sales, Legal &amp; HR</td>
+                    <td className="p-3.5">RICE scoring, Gross-Margin LTV:CAC, NRR cohort math, DPA Processor vs Controller</td>
+                    <td className="p-3.5">Including New Logos in NRR or shipping top-funnel wins that hurt D7 retention</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
           </section>
 
           {/* Comprehensive Educational Guide (SEO Pillar) */}

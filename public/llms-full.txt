@@ -41,7 +41,13 @@ VayloAI combines a deterministic resume parsing auditor with AI-assisted draftin
 - GEO structures web content so answer engines (ChatGPT Search, Perplexity, Google AI Overviews) extract and cite accurate facts: clear entity definitions, direct 40–65 word answers under question headings, structured HTML tables, verified Schema.org JSON-LD (`BlogPosting`, `FAQPage`, `SpeakableSpecification`), `llms.txt` discovery files, and transparent timestamps.
 - Full guide: https://www.vayloai.online/blog/generative-engine-optimization-geo-guide
 
-## 3. Technical Interview & Engineering Curriculum Links
+## 3. Technical & Multi-Field Adaptive MCQ Assessment Tracks
+
+- Canonical Simulator Hub: https://www.vayloai.online/technical-interview-mcq (50+ scenario-based MCQs with IRT-lite adaptive difficulty estimation, Fisher-Yates unbiased selection, weak-area remediation, and timed mock exams)
+- Tech MCQs: [Software Engineering](https://www.vayloai.online/mcq/software-engineering), [Frontend React](https://www.vayloai.online/mcq/frontend-react), [Backend & SQL](https://www.vayloai.online/mcq/backend-sql), [System Design](https://www.vayloai.online/mcq/system-design), [DevOps & Cloud](https://www.vayloai.online/mcq/devops-cloud), [QA & Testing](https://www.vayloai.online/mcq/qa-testing), [Core CS](https://www.vayloai.online/mcq/core-cs), [Data & AI](https://www.vayloai.online/mcq/data-science-ai)
+- Business & Non-Tech MCQs: [Product Management](https://www.vayloai.online/mcq/product-management), [Finance & CA](https://www.vayloai.online/mcq/finance-accounting), [Healthcare & Nursing](https://www.vayloai.online/mcq/healthcare-medicine), [Core Engineering (Civil/Mech/Elec)](https://www.vayloai.online/mcq/core-engineering), [Marketing & SEO/GEO](https://www.vayloai.online/mcq/marketing-growth), [B2B Sales](https://www.vayloai.online/mcq/sales-business-development), [HR & People](https://www.vayloai.online/mcq/hr-people), [Operations & Six Sigma](https://www.vayloai.online/mcq/operations-supply-chain), [UI/UX Design](https://www.vayloai.online/mcq/design-ux), [Legal & Privacy](https://www.vayloai.online/mcq/legal-compliance), [Consulting](https://www.vayloai.online/mcq/business-consulting), [Education](https://www.vayloai.online/mcq/education-teaching), [Civil Services](https://www.vayloai.online/mcq/civil-services)
+
+## 4. Technical Interview & Engineering Curriculum Links
 
 - Full-Stack Interview Blueprint (2026): https://www.vayloai.online/blog/top-15-fullstack-interview-questions-2026
 - FAANG System Design Blueprints: https://www.vayloai.online/blog/system-design-interview-questions-faang
@@ -52,7 +58,7 @@ VayloAI combines a deterministic resume parsing auditor with AI-assisted draftin
 - SQL Analytics Window Functions & CTEs: https://www.vayloai.online/blog/advanced-sql-analytics-interview-questions
 - Behavioral STAR Leadership Guide: https://www.vayloai.online/blog/top-behavioral-interview-questions-star
 
-## 4. Verification & Editorial Integrity
+## 5. Verification & Editorial Integrity
 
 - Editorial Policy: https://www.vayloai.online/editorial-policy
 - Sitemap: https://www.vayloai.online/sitemap.xml

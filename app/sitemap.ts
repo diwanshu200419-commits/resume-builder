@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 import { getCategoryCounts, getPublishedBlogPosts } from "@/lib/blog/queries";
 import { ROLE_PAGES_DATA } from "@/lib/seo/role-pages";
+import { MCQ_FIELD_PAGES } from "@/lib/interview/mcq-fields";
 
 export const revalidate = 60;
 
@@ -78,6 +79,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.85,
   }));
 
+  // Field-specific Adaptive MCQ Practice Landing Pages
+  const mcqFieldMapped = MCQ_FIELD_PAGES.map((field) => ({
+    url: `${BASE_URL}/mcq/${field.slug}`,
+    lastModified: LAST_UPDATED,
+    changeFrequency: "weekly" as const,
+    priority: 0.9,
+  }));
+
   const coreMapped = coreRoutes.map((r) => ({
     url: `${BASE_URL}${r.path}`,
     lastModified: LAST_UPDATED,
@@ -85,5 +94,5 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: r.priority,
   }));
 
-  return [...coreMapped, ...categoryMapped, ...blogMapped, ...roleMapped];
+  return [...coreMapped, ...mcqFieldMapped, ...categoryMapped, ...blogMapped, ...roleMapped];
 }

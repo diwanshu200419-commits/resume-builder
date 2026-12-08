@@ -1612,6 +1612,61 @@ const tests = [
       return true;
     },
   },
+  {
+    name: "Suite #45: Universal Multi-Field Adaptive MCQ Engine & SEO/GEO/AEO Matrix",
+    test: () => {
+      const bankMain = fs.readFileSync(path.join(process.cwd(), "lib", "interview", "mcq-bank.ts"), "utf-8");
+      const bankFields = fs.readFileSync(path.join(process.cwd(), "lib", "interview", "mcq-bank-fields.ts"), "utf-8");
+      const engine = fs.readFileSync(path.join(process.cwd(), "lib", "interview", "mcq-engine.ts"), "utf-8");
+      const fieldPages = fs.readFileSync(path.join(process.cwd(), "lib", "interview", "mcq-fields.ts"), "utf-8");
+      const mcqRoute = fs.readFileSync(path.join(process.cwd(), "app", "api", "ai", "interview-mcq", "route.ts"), "utf-8");
+      const mcqHubPage = fs.readFileSync(path.join(process.cwd(), "app", "(marketing)", "technical-interview-mcq", "page.tsx"), "utf-8");
+      const mcqDynamicPage = fs.readFileSync(path.join(process.cwd(), "app", "(marketing)", "mcq", "[field]", "page.tsx"), "utf-8");
+      const sitemapFile = fs.readFileSync(path.join(process.cwd(), "app", "sitemap.ts"), "utf-8");
+      const llmsFile = fs.readFileSync(path.join(process.cwd(), "public", "llms.txt"), "utf-8");
+
+      const requiredFieldCats = [
+        "software_engineering",
+        "data_ai",
+        "product_management",
+        "finance_accounting",
+        "healthcare_medicine",
+        "core_engineering",
+        "marketing_growth",
+        "sales_bizdev",
+        "hr_people",
+        "operations_supply_chain",
+        "design_ux",
+        "legal_compliance",
+        "business_consulting",
+        "education_teaching",
+        "civil_services",
+      ];
+      for (const c of requiredFieldCats) {
+        if (!bankMain.includes(c) || (!bankMain.includes(`"${c}"`) && !bankFields.includes(`"${c}"`))) {
+          throw new Error(`MCQ bank missing coverage for field "${c}"`);
+        }
+      }
+
+      if (!engine.includes("estimateCandidateAbility") || !engine.includes("selectAdaptiveMCQBatch") || !engine.includes("fisherYatesShuffle")) {
+        throw new Error("lib/interview/mcq-engine.ts missing IRT-lite adaptive selection & Fisher-Yates shuffle");
+      }
+      if (!mcqRoute.includes("selectAdaptiveMCQBatch") || !mcqRoute.includes("computeMCQDiagnosticReport")) {
+        throw new Error("/api/ai/interview-mcq must execute adaptive batch selection & diagnostic evaluation");
+      }
+      if (!mcqHubPage.includes("LearningResource") || !mcqHubPage.includes("SpeakableSpecification") || !mcqHubPage.includes("MCQ_FIELD_PAGES")) {
+        throw new Error("/technical-interview-mcq missing AEO/GEO schemas or field hub cross-links");
+      }
+      if (!mcqDynamicPage.includes("generateStaticParams") || !fieldPages.includes("aeoDirectSummary")) {
+        throw new Error("/mcq/[field]/page.tsx missing SSG generation or AEO summaries");
+      }
+      if (!sitemapFile.includes("MCQ_FIELD_PAGES") || !llmsFile.includes("/mcq/finance-accounting")) {
+        throw new Error("sitemap.ts or llms.txt missing /mcq/[field] indexing entries");
+      }
+
+      return true;
+    },
+  },
 ];
 
 

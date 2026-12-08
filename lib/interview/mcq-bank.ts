@@ -1,11 +1,28 @@
 // lib/interview/mcq-bank.ts
 //
-// VayloAI — Curated MCQ Practice Bank
-// Tests core technical concepts, situational judgment, and best next action scenarios.
+// VayloAI — Curated Multi-Field MCQ Practice Bank
+// Tests core domain concepts, clinical/engineering/legal judgment, and best next action scenarios across all careers.
+
+export type MCQRoleCategory =
+  | "software_engineering"
+  | "data_ai"
+  | "product_management"
+  | "finance_accounting"
+  | "healthcare_medicine"
+  | "core_engineering"
+  | "marketing_growth"
+  | "sales_bizdev"
+  | "hr_people"
+  | "operations_supply_chain"
+  | "design_ux"
+  | "legal_compliance"
+  | "business_consulting"
+  | "education_teaching"
+  | "civil_services";
 
 export interface MCQQuestion {
   id: string;
-  roleCategory: "software_engineering" | "data_ai" | "product_management" | "business_consulting" | "sales_bizdev" | "civil_services";
+  roleCategory: MCQRoleCategory;
   subRole: string;
   difficulty: "easy" | "medium" | "hard";
   category: "technical" | "situational" | "system_design";
@@ -16,7 +33,9 @@ export interface MCQQuestion {
   tags: string[];
 }
 
-export const MCQ_QUESTION_BANK: MCQQuestion[] = [
+import { MULTI_FIELD_MCQ_BANK } from "./mcq-bank-fields";
+
+const CORE_TECH_MCQ_BANK: MCQQuestion[] = [
   // =========================================================================
   // SOFTWARE ENGINEERING — FRONTEND & REACT
   // =========================================================================
@@ -202,7 +221,7 @@ export const MCQ_QUESTION_BANK: MCQQuestion[] = [
     scenario: "An essential public health relief supply truck is blocked at a district border due to a minor bureaucratic permit typo. Hospital patients in your jurisdiction require these medicines within hours. What should the presiding administrative officer do?",
     options: [
       "Turn the truck around and require a 5-day formal re-application process to maintain rigid documentation",
-      "Grant provisional provisional clearance under emergency administrative powers, record an official transit memo, and verify documentation concurrently",
+      "Grant provisional clearance under emergency administrative powers, record an official transit memo, and verify documentation concurrently",
       "Instruct field staff to ignore the situation so personal responsibility is avoided",
       "Privately accept an informal cash fee from the driver to speed up clearance"
     ],
@@ -487,8 +506,23 @@ export const MCQ_QUESTION_BANK: MCQQuestion[] = [
   }
 ];
 
+export const MCQ_QUESTION_BANK: MCQQuestion[] = [
+  ...CORE_TECH_MCQ_BANK,
+  ...MULTI_FIELD_MCQ_BANK,
+];
+
+function fisherYatesShuffle<T>(arr: T[]): T[] {
+  const copy = [...arr];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+
 export function getMCQQuestions(options: {
   roleCategory?: string;
+  subRole?: string;
   difficulty?: string;
   category?: string;
   excludeIds?: string[];
@@ -496,6 +530,7 @@ export function getMCQQuestions(options: {
 }): MCQQuestion[] {
   const {
     roleCategory,
+    subRole,
     difficulty,
     category,
     excludeIds = [],
@@ -510,6 +545,11 @@ export function getMCQQuestions(options: {
     if (rFiltered.length > 0) pool = rFiltered;
   }
 
+  if (subRole && subRole !== "all") {
+    const sFiltered = pool.filter((q) => q.subRole === subRole);
+    if (sFiltered.length > 0) pool = sFiltered;
+  }
+
   if (difficulty && difficulty !== "all") {
     const dFiltered = pool.filter((q) => q.difficulty === difficulty);
     if (dFiltered.length > 0) pool = dFiltered;
@@ -520,6 +560,5 @@ export function getMCQQuestions(options: {
     if (cFiltered.length > 0) pool = cFiltered;
   }
 
-  const shuffled = [...pool].sort(() => 0.5 - Math.random());
-  return shuffled.slice(0, limit);
+  return fisherYatesShuffle(pool).slice(0, limit);
 }

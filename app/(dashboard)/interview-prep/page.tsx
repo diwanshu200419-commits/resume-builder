@@ -29,6 +29,7 @@ import { InterviewHistoryTracker } from "@/components/interview/InterviewHistory
 import { MCQInterviewSession } from "@/components/interview/MCQInterviewSession";
 import { PreSessionChecklistModal } from "@/components/interview/PreSessionChecklistModal";
 import { INTERVIEWER_PERSONAS, VoicePersona } from "@/lib/interview/voice-personas";
+import { resolveMCQRoleCategory } from "@/lib/interview/mcq-engine";
 import { FEATURE_FLAGS } from "@/lib/feature-flags";
 import { Sliders, BookOpen } from "lucide-react";
 
@@ -350,8 +351,9 @@ export default function InterviewPrepLobbyPage() {
           </div>
 
           <MCQInterviewSession
-            roleCategory={selectedDomain}
-            difficulty={seniority === "senior" || seniority === "leadership" ? "hard" : "medium"}
+            roleCategory={resolveMCQRoleCategory(selectedDomain, customRoleText)}
+            customRole={customRoleText}
+            difficulty={seniority === "senior" || seniority === "leadership" ? "hard" : "all"}
             onExit={() => setPracticeMode("voice")}
             onSwitchToVoice={() => {
               setPracticeMode("voice");

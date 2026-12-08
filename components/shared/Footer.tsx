@@ -114,7 +114,7 @@ export function Footer() {
               <li><Link href="/job-search-tips" className="hover:text-accent transition-colors">Job Search Tips India (2026)</Link></li>
               <li><Link href="/jobs" className="hover:text-accent transition-colors font-semibold text-indigo-400">AI &amp; Tech Jobs Hub</Link></li>
               <li><Link href="/blog" className="hover:text-accent transition-colors">AI &amp; Career Blog</Link></li>
-              <li><Link href="/technical-interview-mcq" className="hover:text-accent transition-colors font-semibold text-emerald-400">Technical Interview MCQs (2026)</Link></li>
+              <li><Link href="/technical-interview-mcq" className="hover:text-accent transition-colors font-semibold text-emerald-600 dark:text-emerald-400">Technical &amp; All-Field MCQs (2026)</Link></li>
               <li><Link href="/interview-preparation" className="hover:text-accent transition-colors">STAR Voice Interview Coach</Link></li>
               <li><Link href="/pricing" className="hover:text-accent transition-colors">Pricing Plans (₹0 - ₹499)</Link></li>
               <li><Link href="/about" className="hover:text-accent transition-colors">About VayloAI</Link></li>

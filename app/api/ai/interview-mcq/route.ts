@@ -1,13 +1,32 @@
 // app/api/ai/interview-mcq/route.ts
 //
-// VayloAI — MCQ Practice Engine API
-// Serves curated technical & situational multiple-choice drills and evaluates performance.
+// VayloAI — Adaptive Multi-Field MCQ Practice Engine API
+// Serves IRT-adaptive scenario drills across 15+ career fields and evaluates diagnostic mastery.
 
 import { NextRequest, NextResponse } from "next/server";
-import { getMCQQuestions, MCQ_QUESTION_BANK } from "@/lib/interview/mcq-bank";
+import { MCQ_QUESTION_BANK } from "@/lib/interview/mcq-bank";
+import {
+  selectAdaptiveMCQBatch,
+  computeMCQDiagnosticReport,
+  resolveMCQRoleCategory,
+} from "@/lib/interview/mcq-engine";
+import { MCQ_FIELD_PAGES } from "@/lib/interview/mcq-fields";
 import { FEATURE_FLAGS } from "@/lib/feature-flags";
 
 export const dynamic = "force-dynamic";
+
+export async function GET() {
+  return NextResponse.json({
+    enabled: FEATURE_FLAGS.ENABLE_MCQ_MODE,
+    totalQuestions: MCQ_QUESTION_BANK.length,
+    fields: MCQ_FIELD_PAGES.map((f) => ({
+      slug: f.slug,
+      title: f.title,
+      shortLabel: f.shortLabel,
+      roleCategory: f.roleCategory || "all",
+    })),
+  });
+}
 
 export async function POST(req: NextRequest) {
   if (!FEATURE_FLAGS.ENABLE_MCQ_MODE) {
@@ -16,19 +35,32 @@ export async function POST(req: NextRequest) {
 
   try {
     const body = await req.json().catch(() => ({}));
-    const { action = "get_questions", roleCategory = "software_engineering", difficulty = "medium", answers = {} } = body;
+    const {
+      action = "get_questions",
+      roleCategory = "software_engineering",
+      customRole = "",
+      subRole = "all",
+      difficulty = "medium",
+      answers = {},
+      history = [],
+      adaptive = true,
+    } = body;
 
-    // ACTION 1: Get Questions
+    // ACTION 1: Get Adaptive or Filtered Questions
     if (action === "get_questions") {
-      const questions = getMCQQuestions({
-        roleCategory,
+      const resolvedCategory = resolveMCQRoleCategory(roleCategory, customRole);
+      const batch = selectAdaptiveMCQBatch({
+        roleCategory: resolvedCategory,
+        subRole,
         difficulty,
-        limit: body.limit || 5,
-        excludeIds: body.excludeIds || [],
+        limit: Math.min(20, Math.max(1, Number(body.limit) || 5)),
+        excludeIds: Array.isArray(body.excludeIds) ? body.excludeIds : [],
+        history: Array.isArray(history) ? history : [],
+        adaptive: Boolean(adaptive),
       });
 
       // Strip correctIndex from client payload during quiz session to prevent cheating
-      const sanitized = questions.map((q) => ({
+      const sanitized = batch.questions.map((q) => ({
         id: q.id,
         roleCategory: q.roleCategory,
         subRole: q.subRole,
@@ -39,68 +71,24 @@ export async function POST(req: NextRequest) {
         tags: q.tags,
       }));
 
-      return NextResponse.json({ success: true, questions: sanitized });
+      return NextResponse.json({
+        success: true,
+        resolvedCategory,
+        abilityEstimate: batch.abilityEstimate,
+        recommendedDifficulty: batch.recommendedDifficulty,
+        questions: sanitized,
+      });
     }
 
-    // ACTION 2: Evaluate Answers
+    // ACTION 2: Evaluate Answers with Difficulty-Weighted Proficiency & Weak-Area Report
     if (action === "evaluate_batch") {
-      const submittedAnswers: Record<string, number> = answers;
-      const questionIds = Object.keys(submittedAnswers);
-
-      let correctCount = 0;
-      const results = [];
-      const categoryStats: Record<string, { total: number; correct: number }> = {};
-
-      for (const qId of questionIds) {
-        const fullQ = MCQ_QUESTION_BANK.find((q) => q.id === qId);
-        if (!fullQ) continue;
-
-        const candidateChoice = submittedAnswers[qId];
-        const isCorrect = candidateChoice === fullQ.correctIndex;
-
-        if (isCorrect) correctCount++;
-
-        // Category stats
-        if (!categoryStats[fullQ.category]) {
-          categoryStats[fullQ.category] = { total: 0, correct: 0 };
-        }
-        categoryStats[fullQ.category].total++;
-        if (isCorrect) categoryStats[fullQ.category].correct++;
-
-        results.push({
-          id: fullQ.id,
-          scenario: fullQ.scenario,
-          options: fullQ.options,
-          candidateChoice,
-          correctIndex: fullQ.correctIndex,
-          isCorrect,
-          explanation: fullQ.explanation,
-          category: fullQ.category,
-        });
-      }
-
-      const totalQuestions = results.length;
-      const scorePercent = totalQuestions > 0 ? Math.round((correctCount / totalQuestions) * 100) : 0;
-
-      // Identify Weak Areas
-      const weakAreas: string[] = [];
-      for (const [cat, stat] of Object.entries(categoryStats)) {
-        const catPct = (stat.correct / stat.total) * 100;
-        if (catPct < 70) {
-          weakAreas.push(
-            `${cat.toUpperCase().replace("_", " ")}: ${stat.correct}/${stat.total} correct (${Math.round(catPct)}%). Review core concepts and trade-offs.`
-          );
-        }
-      }
+      const submittedAnswers: Record<string, number> =
+        answers && typeof answers === "object" ? answers : {};
+      const report = computeMCQDiagnosticReport(submittedAnswers, MCQ_QUESTION_BANK);
 
       return NextResponse.json({
         success: true,
-        correctCount,
-        totalQuestions,
-        scorePercent,
-        results,
-        categoryStats,
-        weakAreas,
+        ...report,
       });
     }
 

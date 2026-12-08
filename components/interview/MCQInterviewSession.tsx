@@ -43,6 +43,7 @@ interface QuestionResult {
 
 interface MCQSessionProps {
   roleCategory: string;
+  customRole?: string;
   difficulty: string;
   onExit: () => void;
   onSwitchToVoice: () => void;
@@ -50,6 +51,7 @@ interface MCQSessionProps {
 
 export function MCQInterviewSession({
   roleCategory,
+  customRole = "",
   difficulty,
   onExit,
   onSwitchToVoice,
@@ -57,16 +59,24 @@ export function MCQInterviewSession({
   const [questions, setQuestions] = useState<MCQQuestion[]>([]);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [selectedAnswers, setSelectedAnswers] = useState<Record<string, number>>({});
+  const [historyLog, setHistoryLog] = useState<Array<{ questionId: string; isCorrect: boolean; difficulty?: string; category?: string; tags?: string[] }>>([]);
+  const [seenIds, setSeenIds] = useState<string[]>([]);
+  const [roundNonce, setRoundNonce] = useState(0);
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [isCompleted, setIsCompleted] = useState(false);
   const [reviewData, setReviewData] = useState<any>(null);
   const [timerSeconds, setTimerSeconds] = useState(0);
 
-  // Fetch Questions
+  // Fetch Adaptive Questions
   useEffect(() => {
     let active = true;
     setLoading(true);
+    setCurrentIndex(0);
+    setSelectedAnswers({});
+    setIsCompleted(false);
+    setReviewData(null);
+    setTimerSeconds(0);
 
     fetch("/api/ai/interview-mcq", {
       method: "POST",
@@ -74,8 +84,12 @@ export function MCQInterviewSession({
       body: JSON.stringify({
         action: "get_questions",
         roleCategory,
+        customRole,
         difficulty,
         limit: 5,
+        excludeIds: seenIds,
+        history: historyLog,
+        adaptive: true,
       }),
     })
       .then((r) => r.json())
@@ -93,7 +107,8 @@ export function MCQInterviewSession({
     return () => {
       active = false;
     };
-  }, [roleCategory, difficulty]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [roleCategory, customRole, difficulty, roundNonce]);
 
   // Session Stopwatch
   useEffect(() => {
@@ -137,6 +152,17 @@ export function MCQInterviewSession({
       if (data.success) {
         setReviewData(data);
         setIsCompleted(true);
+        const batchHistory = Array.isArray(data.results)
+          ? data.results.map((r: any) => ({
+              questionId: r.id,
+              isCorrect: r.isCorrect,
+              difficulty: r.difficulty,
+              category: r.category,
+              tags: r.tags || [],
+            }))
+          : [];
+        setHistoryLog((prev) => [...prev, ...batchHistory]);
+        setSeenIds((prev) => [...prev, ...questions.map((q) => q.id)]);
       }
     } catch (err) {
       console.error("Failed to submit MCQ drill:", err);
@@ -184,26 +210,43 @@ export function MCQInterviewSession({
   // REVIEW SCREEN (COMPLETED)
   // =========================================================================
   if (isCompleted && reviewData) {
-    const { correctCount, totalQuestions, scorePercent, results, weakAreas } = reviewData;
+    const {
+      correctCount,
+      totalQuestions,
+      scorePercent,
+      estimatedAbility,
+      proficiencyBand,
+      recommendedNextDifficulty,
+      results,
+      weakAreas,
+    } = reviewData;
     return (
       <div className="space-y-6 max-w-4xl mx-auto">
         {/* Header Banner */}
         <div className="p-6 rounded-2xl bg-surface border border-border flex flex-col sm:flex-row items-center justify-between gap-4 shadow-sm">
           <div className="flex items-center gap-4 text-center sm:text-left">
-            <div className="w-14 h-14 rounded-2xl bg-indigo-500/10 border border-indigo-500/30 flex items-center justify-center text-indigo-400">
+            <div className="w-14 h-14 rounded-2xl bg-indigo-500/10 border border-indigo-500/30 flex items-center justify-center text-indigo-600 dark:text-indigo-400">
               <Trophy className="w-7 h-7" />
             </div>
             <div>
-              <h2 className="text-xl font-extrabold text-text-primary">MCQ Assessment Complete</h2>
+              <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2">
+                <h2 className="text-xl font-extrabold text-text-primary">MCQ Assessment Complete</h2>
+                {proficiencyBand && (
+                  <Badge className="bg-accent/15 text-accent border-accent/30 text-[10px] font-bold">
+                    {proficiencyBand}
+                  </Badge>
+                )}
+              </div>
               <p className="text-xs text-text-secondary mt-0.5">
                 Completed {totalQuestions} questions in {formatTime(timerSeconds)}
+                {typeof estimatedAbility === "number" ? ` • Ability Index: ${estimatedAbility}/100` : ""}
               </p>
             </div>
           </div>
 
           <div className="text-center sm:text-right">
             <div className="text-3xl font-black text-text-primary">
-              <span className={scorePercent >= 70 ? "text-emerald-400" : "text-amber-400"}>
+              <span className={scorePercent >= 70 ? "text-emerald-600 dark:text-emerald-400" : "text-amber-600 dark:text-amber-400"}>
                 {scorePercent}%
               </span>
             </div>
@@ -215,9 +258,9 @@ export function MCQInterviewSession({
 
         {/* Weak Areas Notice */}
         {weakAreas && weakAreas.length > 0 && (
-          <div className="p-4 rounded-xl bg-amber-500/10 border border-amber-500/20 text-xs text-amber-300 space-y-1">
-            <p className="font-bold flex items-center gap-1.5 text-amber-400">
-              <Sparkles className="w-4 h-4" /> Top Areas for Review
+          <div className="p-4 rounded-xl bg-amber-500/10 border border-amber-500/25 text-xs text-amber-800 dark:text-amber-300 space-y-1">
+            <p className="font-bold flex items-center gap-1.5 text-amber-700 dark:text-amber-400">
+              <Sparkles className="w-4 h-4" /> Top Areas for Review (Next Adaptive Target: {recommendedNextDifficulty || "medium"})
             </p>
             {weakAreas.map((w: string, idx: number) => (
               <p key={idx} className="pl-5 text-text-secondary">• {w}</p>
@@ -263,8 +306,8 @@ export function MCQInterviewSession({
                   const isAnswer = res.correctIndex === optIdx;
 
                   let optClass = "border-border bg-surface text-text-secondary";
-                  if (isAnswer) optClass = "border-emerald-500 bg-emerald-500/10 text-emerald-300 font-semibold";
-                  else if (isChosen && !isAnswer) optClass = "border-rose-500 bg-rose-500/10 text-rose-300";
+                  if (isAnswer) optClass = "border-emerald-500 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 font-semibold";
+                  else if (isChosen && !isAnswer) optClass = "border-rose-500 bg-rose-500/10 text-rose-700 dark:text-rose-300";
 
                   return (
                     <div
@@ -290,9 +333,19 @@ export function MCQInterviewSession({
 
         {/* Action Controls */}
         <div className="flex flex-wrap items-center justify-between gap-3 pt-4">
-          <Button onClick={onExit} variant="outline" size="sm" className="gap-1.5">
-            <RotateCcw className="w-3.5 h-3.5" /> Return to Lobby
-          </Button>
+          <div className="flex flex-wrap items-center gap-2">
+            <Button onClick={onExit} variant="outline" size="sm" className="gap-1.5">
+              <RotateCcw className="w-3.5 h-3.5" /> Return to Lobby
+            </Button>
+            <Button
+              onClick={() => setRoundNonce((n) => n + 1)}
+              variant="outline"
+              size="sm"
+              className="gap-1.5 border-accent/40 text-accent hover:bg-accent/10 font-semibold"
+            >
+              <Sparkles className="w-3.5 h-3.5" /> Next Adaptive Round
+            </Button>
+          </div>
           <Button onClick={onSwitchToVoice} size="sm" className="bg-accent text-white font-bold gap-2">
             Practice Spoken Voice Session &rarr;
           </Button>
