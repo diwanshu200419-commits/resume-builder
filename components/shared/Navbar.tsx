@@ -163,7 +163,7 @@ export function Navbar() {
               href="/blog"
               className="text-[13px] xl:text-sm text-text-secondary hover:text-text-primary transition-colors font-medium whitespace-nowrap shrink-0"
             >
-              Blog
+              Blog &amp; Guides
             </Link>
             <button
               onClick={() => setFeedbackOpen(true)}

@@ -498,6 +498,12 @@ export default async function BlogPostPage({
                     Free ATS Resume Check
                   </Link>
                   <Link
+                    href="/blog#career-guides"
+                    className="px-5 py-2.5 rounded-full border border-border bg-background/60 text-text-primary text-xs font-semibold hover:border-accent/50 transition-colors"
+                  >
+                    Career &amp; Resume Guides
+                  </Link>
+                  <Link
                     href="/jobs"
                     className="px-5 py-2.5 rounded-full border border-border bg-background/60 text-text-primary text-xs font-semibold hover:border-accent/50 transition-colors"
                   >
@@ -548,6 +554,40 @@ export default async function BlogPostPage({
                 >
                   Check Resume Free
                 </Link>
+              </div>
+
+              <div className="p-5 rounded-2xl border border-border bg-surface space-y-3">
+                <div className="flex items-center justify-between gap-2">
+                  <p className="text-xs font-bold uppercase tracking-wider text-text-primary">
+                    Career &amp; ATS Guides
+                  </p>
+                  <Link
+                    href="/blog#career-guides"
+                    className="text-[11px] font-semibold text-accent hover:underline"
+                  >
+                    All Guides
+                  </Link>
+                </div>
+                <ul className="space-y-2 text-xs text-text-secondary">
+                  {[
+                    { href: "/how-to-write-a-resume", label: "How to Write a Resume (2026)" },
+                    { href: "/ats-resume-guide", label: "How to Pass ATS Filters" },
+                    { href: "/fresher-resume-guide", label: "Fresher Resume Guide India" },
+                    { href: "/interview-questions-and-answers", label: "50 Interview Q&A Models" },
+                    { href: "/technical-interview-mcq", label: "All-Field MCQ Practice Hub" },
+                    { href: "/resume", label: "21 Role & Country Guides" },
+                  ].map((g) => (
+                    <li key={g.href}>
+                      <Link
+                        href={g.href}
+                        className="hover:text-accent hover:underline inline-flex items-center justify-between w-full gap-2 transition-colors py-0.5"
+                      >
+                        <span>{g.label}</span>
+                        <ArrowUpRight className="w-3 h-3 shrink-0 text-text-muted" />
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
               </div>
             </aside>
           </div>

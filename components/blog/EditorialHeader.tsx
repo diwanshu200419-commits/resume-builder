@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { Search, X, ShieldCheck } from "lucide-react";
+import { Search, X, ShieldCheck, BookOpen } from "lucide-react";
 import { EDITORIAL_CATEGORY_LIST } from "@/lib/blog/categories";
 
 interface EditorialHeaderProps {
@@ -68,6 +68,13 @@ export function EditorialHeader({ initialQuery = "" }: EditorialHeaderProps) {
                 </Link>
               );
             })}
+            <Link
+              href="/blog#career-guides"
+              className="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold transition-colors border bg-accent/10 text-accent border-accent/30 hover:bg-accent/20 whitespace-nowrap"
+            >
+              <BookOpen className="w-3.5 h-3.5" />
+              Career &amp; Resume Guides
+            </Link>
             <Link
               href="/editorial-policy"
               className={`shrink-0 hidden sm:inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-medium transition-colors border ${

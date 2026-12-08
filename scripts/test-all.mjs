@@ -1667,6 +1667,51 @@ const tests = [
       return true;
     },
   },
+  {
+    name: "Suite #46: Blog & Career Guides Hub Discovery, Nav Parity & Cross-Linking",
+    test: async () => {
+      const blogPage = fs.readFileSync(path.join(process.cwd(), "app", "blog", "page.tsx"), "utf8");
+      const editorialHeader = fs.readFileSync(path.join(process.cwd(), "components", "blog", "EditorialHeader.tsx"), "utf8");
+      const navbar = fs.readFileSync(path.join(process.cwd(), "components", "shared", "Navbar.tsx"), "utf8");
+      const blogSlugPage = fs.readFileSync(path.join(process.cwd(), "app", "blog", "[slug]", "page.tsx"), "utf8");
+      const sitemapFile = fs.readFileSync(path.join(process.cwd(), "app", "sitemap.ts"), "utf8");
+
+      const requiredGuideRoutes = [
+        "/how-to-write-a-resume",
+        "/ats-resume-guide",
+        "/fresher-resume-guide",
+        "/resume-tips",
+        "/interview-questions-and-answers",
+        "/technical-interview-mcq",
+        "/job-search-tips",
+        "/interview-preparation",
+        "/resume",
+      ];
+
+      if (!blogPage.includes('id="career-guides"')) {
+        throw new Error("app/blog/page.tsx missing #career-guides hub section");
+      }
+      for (const route of requiredGuideRoutes) {
+        if (!blogPage.includes(route)) {
+          throw new Error(`app/blog/page.tsx missing required career guide link: ${route}`);
+        }
+      }
+      if (!editorialHeader.includes("/blog#career-guides")) {
+        throw new Error("EditorialHeader.tsx missing Career & Resume Guides quick navigation pill");
+      }
+      if (!navbar.includes("Blog &amp; Guides") || !navbar.includes("Blog & Career Guides")) {
+        throw new Error("Navbar.tsx missing desktop or mobile Blog & Guides label parity");
+      }
+      if (!blogSlugPage.includes("/blog#career-guides") || !blogSlugPage.includes("/ats-resume-guide")) {
+        throw new Error("app/blog/[slug]/page.tsx missing career guides cross-links");
+      }
+      if (!sitemapFile.includes("/how-to-write-a-resume") || !sitemapFile.includes("/ats-resume-guide")) {
+        throw new Error("app/sitemap.ts missing standalone career guide routes");
+      }
+
+      return true;
+    },
+  },
 ];
 
 

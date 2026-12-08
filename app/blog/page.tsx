@@ -452,6 +452,176 @@ export default async function BlogIndexPage({
               ))}
             </div>
           </section>
+
+          {/* Complete Career, ATS Resume & Interview Guides Hub */}
+          <section
+            id="career-guides"
+            aria-labelledby="career-guides-heading"
+            className="pt-8 border-t border-border space-y-6 scroll-mt-24"
+          >
+            <script
+              type="application/ld+json"
+              dangerouslySetInnerHTML={{
+                __html: JSON.stringify({
+                  "@context": "https://schema.org",
+                  "@type": "ItemList",
+                  name: "VayloAI Career, ATS Resume & Interview Guides Hub",
+                  itemListElement: [
+                    { "@type": "ListItem", position: 1, name: "How to Write a Resume (2026)", url: "https://www.vayloai.online/how-to-write-a-resume" },
+                    { "@type": "ListItem", position: 2, name: "How to Pass ATS Guide", url: "https://www.vayloai.online/ats-resume-guide" },
+                    { "@type": "ListItem", position: 3, name: "Fresher Resume Guide India", url: "https://www.vayloai.online/fresher-resume-guide" },
+                    { "@type": "ListItem", position: 4, name: "25 Resume Tips That Get Hired", url: "https://www.vayloai.online/resume-tips" },
+                    { "@type": "ListItem", position: 5, name: "50 Interview Questions & Answers", url: "https://www.vayloai.online/interview-questions-and-answers" },
+                    { "@type": "ListItem", position: 6, name: "Technical & All-Field MCQ Practice Hub", url: "https://www.vayloai.online/technical-interview-mcq" },
+                    { "@type": "ListItem", position: 7, name: "Job Search Tips India (2026)", url: "https://www.vayloai.online/job-search-tips" },
+                    { "@type": "ListItem", position: 8, name: "Role, Degree & Country ATS Resume Guides", url: "https://www.vayloai.online/resume" },
+                  ],
+                }),
+              }}
+            />
+
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+              <div>
+                <p className="text-xs font-bold uppercase tracking-wider text-accent">
+                  Complete Playbooks &amp; Step-by-Step Hubs
+                </p>
+                <h2
+                  id="career-guides-heading"
+                  className="text-xl sm:text-2xl font-black tracking-tight text-text-primary mt-1"
+                >
+                  Career, ATS Resume &amp; Interview Guides
+                </h2>
+                <p className="text-sm text-text-secondary mt-1 max-w-2xl">
+                  Dedicated evergreen playbooks covering ATS formatting rules, fresher blueprints, 50 real interview answers, role-specific resume keywords, and 15+ field MCQ practice tracks.
+                </p>
+              </div>
+              <Link
+                href="/resume"
+                className="shrink-0 inline-flex items-center gap-1.5 px-4 py-2 rounded-full border border-border bg-surface text-xs font-semibold text-text-primary hover:border-accent/50 hover:text-accent transition-colors"
+              >
+                All 21 Role &amp; Country Guides →
+              </Link>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+              {[
+                {
+                  href: "/how-to-write-a-resume",
+                  badge: "Resume Blueprint",
+                  title: "How to Write a Resume (2026)",
+                  desc: "Complete X-Y-Z bullet structure, section order, and recruiter-tested templates.",
+                },
+                {
+                  href: "/ats-resume-guide",
+                  badge: "ATS Rules",
+                  title: "How to Pass ATS Filters",
+                  desc: "Parser-safe layout rules, keyword density targets, and formatting pitfalls to avoid.",
+                },
+                {
+                  href: "/fresher-resume-guide",
+                  badge: "Freshers & Grads",
+                  title: "Fresher Resume Guide India",
+                  desc: "Turn college projects, internships, and coursework into an 85+ ATS resume.",
+                },
+                {
+                  href: "/resume-tips",
+                  badge: "Quick Wins",
+                  title: "25 Resume Tips That Work",
+                  desc: "High-impact edits for impact verbs, metrics, and 6-second recruiter scans.",
+                },
+                {
+                  href: "/interview-questions-and-answers",
+                  badge: "Interview Prep",
+                  title: "50 Interview Q&A Models",
+                  desc: "Real technical and HR questions paired with structured STAR sample answers.",
+                },
+                {
+                  href: "/technical-interview-mcq",
+                  badge: "15+ Fields",
+                  title: "Adaptive MCQ Practice Hub",
+                  desc: "Practice Software, Finance, Nursing, Civil Services & Business MCQs with explanations.",
+                },
+                {
+                  href: "/job-search-tips",
+                  badge: "Job Strategy",
+                  title: "Job Search & Referral Guide",
+                  desc: "Cold outreach scripts, hiring portals, and off-campus application workflows.",
+                },
+                {
+                  href: "/interview-preparation",
+                  badge: "Voice & STAR",
+                  title: "STAR Mock Interview Guide",
+                  desc: "Prepare spoken answers for behavioral and system design panels with AI feedback.",
+                },
+              ].map((item) => (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  className="group rounded-2xl border border-border bg-surface p-5 flex flex-col justify-between gap-3 hover:border-accent/45 hover:bg-surface-elevated/60 transition-all"
+                >
+                  <div className="space-y-2">
+                    <span className="inline-block px-2.5 py-0.5 rounded-full bg-accent/10 border border-accent/25 text-[10px] font-bold uppercase tracking-wider text-accent">
+                      {item.badge}
+                    </span>
+                    <h3 className="text-sm sm:text-base font-bold text-text-primary leading-snug group-hover:text-accent transition-colors">
+                      {item.title}
+                    </h3>
+                    <p className="text-xs text-text-secondary leading-relaxed">
+                      {item.desc}
+                    </p>
+                  </div>
+                  <span className="text-xs font-semibold text-accent inline-flex items-center gap-1 pt-1">
+                    Open Guide <span aria-hidden="true">→</span>
+                  </span>
+                </Link>
+              ))}
+            </div>
+
+            {/* Role, Degree, Country & MCQ Domain Quick Directory */}
+            <div className="rounded-2xl border border-border bg-surface p-5 sm:p-6 space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h3 className="text-sm font-bold text-text-primary">
+                  Popular Role, Degree, Country &amp; Field MCQ Guides
+                </h3>
+                <Link
+                  href="/free-ats-resume-checker"
+                  className="text-xs font-semibold text-accent hover:underline"
+                >
+                  Test Your Resume Against Any Guide Free →
+                </Link>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                {[
+                  { href: "/resume/software-engineer", label: "Software Engineer Resume" },
+                  { href: "/resume/ai-engineer", label: "AI Engineer Resume" },
+                  { href: "/resume/full-stack-developer", label: "Full-Stack Developer" },
+                  { href: "/resume/data-analyst", label: "Data Analyst Resume" },
+                  { href: "/resume/data-scientist", label: "Data Scientist Resume" },
+                  { href: "/resume/product-manager", label: "Product Manager Resume" },
+                  { href: "/resume/digital-marketer", label: "Digital Marketer Resume" },
+                  { href: "/resume/qa-automation-engineer", label: "QA Automation Resume" },
+                  { href: "/resume/btech", label: "B.Tech CSE Resume" },
+                  { href: "/resume/bca", label: "BCA Resume" },
+                  { href: "/resume/mca", label: "MCA Resume" },
+                  { href: "/resume/fresher", label: "Fresher Resume" },
+                  { href: "/resume/usa", label: "USA Tech Resume" },
+                  { href: "/resume/germany", label: "Germany Resume" },
+                  { href: "/mcq/software-engineering", label: "Software Engineering MCQs" },
+                  { href: "/mcq/government-civil-services", label: "Civil Services & UPSC MCQs" },
+                  { href: "/mcq/nursing-healthcare", label: "Healthcare & Nursing MCQs" },
+                  { href: "/mcq/finance-accounting", label: "Finance & Accounting MCQs" },
+                ].map((lnk) => (
+                  <Link
+                    key={lnk.href}
+                    href={lnk.href}
+                    className="px-3 py-1.5 rounded-full bg-surface-elevated border border-border text-xs font-medium text-text-secondary hover:border-accent/45 hover:text-accent transition-colors"
+                  >
+                    {lnk.label}
+                  </Link>
+                ))}
+              </div>
+            </div>
+          </section>
         </div>
       </main>
 
