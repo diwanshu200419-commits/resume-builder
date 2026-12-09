@@ -988,6 +988,25 @@ const tests = [
         throw new Error("Sparse input headline failed to report missing headline issue");
       }
 
+      // 4. Multi-Domain LinkedIn Keyword & About Attribution Verification
+      const nurseRun = scoreLinkedInProfile({
+        targetRole: "Registered Nurse",
+        industry: "Healthcare & Life Sciences",
+        currentHeadline: "Registered Nurse | Patient Care & Clinical Operations",
+        currentAbout: "Dedicated Registered Nurse with 4 years of ICU and clinical care.\n\n• Delivered triage workflows and Healthcare Protocols.\n• Collaborated across clinical teams; open to connect via email.",
+        skills: ["Patient Care", "Clinical Operations", "Healthcare Protocols", "Pharmacology", "Medical Analytics", "Data Compliance"],
+      });
+      if (nurseRun.breakdown.keywords.missing.some((k) => /React|TypeScript|Node\.js/i.test(k))) {
+        throw new Error("Non-tech Healthcare LinkedIn role mistakenly evaluated against React/TypeScript keywords!");
+      }
+      if (nurseRun.breakdown.headline.strengths.some((s) => s.includes("Comprehensive summary depth"))) {
+        throw new Error("About summary depth strength leaked into headlineStrengths array!");
+      }
+      const linkedinRedirectPage = fs.readFileSync(path.join(process.cwd(), "app", "(dashboard)", "linkedin", "page.tsx"), "utf8");
+      if (!linkedinRedirectPage.includes("/branding-studio")) {
+        throw new Error("app/(dashboard)/linkedin/page.tsx missing /branding-studio redirect");
+      }
+
       return true;
     }
   },

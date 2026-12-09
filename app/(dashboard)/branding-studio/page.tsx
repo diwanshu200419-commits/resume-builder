@@ -1,6 +1,7 @@
 ﻿"use client";
 
-import { useState, useEffect } from "react";
+import { useState, useRef } from "react";
+import Link from "next/link";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -55,8 +56,11 @@ export default function BrandingStudioPage() {
   const [loading, setLoading] = useState(false);
   const [loadingStage, setLoadingStage] = useState("");
   const [autoFillLoading, setAutoFillLoading] = useState(false);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [upgradeRequired, setUpgradeRequired] = useState(false);
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
   const [optimization, setOptimization] = useState<any>(null);
+  const stageTimersRef = useRef<ReturnType<typeof setTimeout>[]>([]);
   const [activeTab, setActiveTab] = useState<
     "overview" | "headlines" | "about" | "experience" | "skills" | "featured" | "action"
   >("overview");
@@ -105,23 +109,34 @@ export default function BrandingStudioPage() {
     }
   };
 
+  const clearStageTimers = () => {
+    stageTimersRef.current.forEach((t) => clearTimeout(t));
+    stageTimersRef.current = [];
+  };
+
   const handleGenerate = async () => {
+    clearStageTimers();
     setLoading(true);
+    setErrorMsg(null);
+    setUpgradeRequired(false);
     setLoadingStage("Mapping recruiter keywords...");
 
-    const effectiveRole = targetCategory === "Custom" ? customRole || "Specialist" : targetRole;
+    const effectiveRole =
+      targetCategory === "Custom" ? customRole.trim() || "Specialist" : targetRole;
 
     try {
-      setTimeout(() => setLoadingStage("Analyzing your positioning..."), 800);
-      setTimeout(() => setLoadingStage("Optimizing headline & About section..."), 1600);
-      setTimeout(() => setLoadingStage("Building your action plan..."), 2400);
+      stageTimersRef.current = [
+        setTimeout(() => setLoadingStage("Analyzing your positioning..."), 800),
+        setTimeout(() => setLoadingStage("Optimizing headline & About section..."), 1600),
+        setTimeout(() => setLoadingStage("Building your action plan..."), 2400),
+      ];
 
       const res = await fetch("/api/branding-studio", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           targetRole: effectiveRole,
-          industry,
+          industry: targetCategory === "Custom" ? industry : targetCategory,
           experienceLevel,
           currentRole,
           targetLocation,
@@ -139,14 +154,26 @@ export default function BrandingStudioPage() {
         }),
       });
 
-      if (res.ok) {
-        const data = await res.json();
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        if (res.status === 403 || data?.requiredPlan) {
+          setUpgradeRequired(true);
+        }
+        setErrorMsg(
+          data?.message || data?.error || "Unable to optimize LinkedIn profile right now."
+        );
+        return;
+      }
+
+      if (data.optimization) {
         setOptimization(data.optimization);
         setActiveTab("overview");
       }
     } catch (err) {
       console.error("LinkedIn Optimization Error:", err);
+      setErrorMsg("Network error while optimizing LinkedIn profile. Please try again.");
     } finally {
+      clearStageTimers();
       setLoading(false);
       setLoadingStage("");
     }
@@ -209,9 +236,25 @@ export default function BrandingStudioPage() {
                 <select
                   value={targetCategory}
                   onChange={(e) => {
-                    setTargetCategory(e.target.value);
-                    const catObj = CAREER_TAXONOMY.find((c) => c.category === e.target.value);
-                    if (catObj && catObj.roles.length > 0) setTargetRole(catObj.roles[0]);
+                    const nextCat = e.target.value;
+                    setTargetCategory(nextCat);
+                    const catObj = CAREER_TAXONOMY.find((c) => c.category === nextCat);
+                    if (catObj && catObj.roles.length > 0) {
+                      const nextRole = catObj.roles[0];
+                      setTargetRole(nextRole);
+                      setIndustry(catObj.category);
+                      setSkills(catObj.defaultKeywords.join(", "));
+                      setCurrentRole(nextRole);
+                      setCurrentHeadline(`${nextRole} | ${catObj.defaultKeywords.slice(0, 3).join(" • ")}`);
+                      setCurrentAbout(
+                        `Results-focused ${nextRole} skilled in ${catObj.defaultKeywords.slice(0, 4).join(", ")}.\n\nOpen to impactful opportunities.`
+                      );
+                      setEducation("");
+                      setAchievements("");
+                      setProjects("");
+                    } else {
+                      setIndustry("");
+                    }
                   }}
                   className="w-full bg-surface-elevated border border-border rounded-lg p-2.5 text-xs text-text-primary"
                 >
@@ -353,6 +396,47 @@ export default function BrandingStudioPage() {
                 />
               </div>
 
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <Label className="text-xs font-bold block mb-1">Education / Degree</Label>
+                  <Input
+                    value={education}
+                    onChange={(e) => setEducation(e.target.value)}
+                    placeholder="e.g. B.Tech / B.Com / B.Sc Nursing / MBA"
+                    className="text-xs bg-surface-elevated"
+                  />
+                </div>
+                <div>
+                  <Label className="text-xs font-bold block mb-1">Certifications (Optional)</Label>
+                  <Input
+                    value={certifications}
+                    onChange={(e) => setCertifications(e.target.value)}
+                    placeholder="e.g. PMP, CPA, AWS, RN License"
+                    className="text-xs bg-surface-elevated"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <Label className="text-xs font-bold block mb-1">Key Achievements (With Metrics)</Label>
+                <Input
+                  value={achievements}
+                  onChange={(e) => setAchievements(e.target.value)}
+                  placeholder="e.g. Cut costs by 25%, led team of 8, improved SLA from 88% to 99%"
+                  className="text-xs bg-surface-elevated"
+                />
+              </div>
+
+              <div>
+                <Label className="text-xs font-bold block mb-1">Flagship Projects / Case Studies</Label>
+                <Input
+                  value={projects}
+                  onChange={(e) => setProjects(e.target.value)}
+                  placeholder="e.g. Portfolio link, Q4 Audit Revamp, Patient Triage Workflow"
+                  className="text-xs bg-surface-elevated"
+                />
+              </div>
+
               <Button
                 className="w-full bg-accent hover:bg-accent-hover text-white font-bold h-11 text-xs gap-2 shadow-lg"
                 disabled={loading}
@@ -368,6 +452,23 @@ export default function BrandingStudioPage() {
                   </>
                 )}
               </Button>
+
+              {errorMsg && (
+                <div className="p-3.5 rounded-xl bg-rose-500/10 border border-rose-500/30 text-xs text-rose-600 dark:text-rose-400 space-y-2">
+                  <div className="flex items-start gap-2">
+                    <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+                    <span>{errorMsg}</span>
+                  </div>
+                  {upgradeRequired && (
+                    <Link
+                      href="/pricing"
+                      className="inline-flex items-center gap-1 font-bold text-accent hover:underline"
+                    >
+                      Upgrade to Pro, Premium, or Career Pack →
+                    </Link>
+                  )}
+                </div>
+              )}
             </CardContent>
           </Card>
         </div>
@@ -402,10 +503,10 @@ export default function BrandingStudioPage() {
                   </div>
 
                   <div className="flex flex-wrap gap-2">
-                    <Badge className="bg-emerald-500/10 text-emerald-400 border-emerald-500/30 text-xs py-1">
+                    <Badge className="bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/30 text-xs py-1">
                       Discoverability: {optimization.profileScore?.discoverability}/5
                     </Badge>
-                    <Badge className="bg-indigo-500/10 text-indigo-400 border-indigo-500/30 text-xs py-1">
+                    <Badge className="bg-indigo-500/10 text-indigo-700 dark:text-indigo-400 border-indigo-500/30 text-xs py-1">
                       Keyword Match: {optimization.profileScore?.keywords}/20
                     </Badge>
                   </div>
@@ -580,7 +681,7 @@ export default function BrandingStudioPage() {
                       </div>
 
                       <div>
-                        <span className="text-[10px] text-emerald-400 uppercase font-bold flex items-center gap-1">
+                        <span className="text-[10px] text-emerald-600 dark:text-emerald-400 uppercase font-bold flex items-center gap-1">
                           <ShieldCheck className="w-3 h-3" /> Truthful Action Wording
                         </span>
                         <p className="text-xs font-semibold text-text-primary mt-0.5 bg-emerald-500/10 p-2.5 rounded-lg border border-emerald-500/20">
@@ -609,10 +710,10 @@ export default function BrandingStudioPage() {
                   </Card>
 
                   <Card className="border-border bg-surface p-4 space-y-3">
-                    <h4 className="font-bold text-xs text-emerald-400">Recommended Skills to Develop (Not Claimed as Possessed)</h4>
+                    <h4 className="font-bold text-xs text-emerald-600 dark:text-emerald-400">Recommended Skills to Develop (Not Claimed as Possessed)</h4>
                     <div className="flex flex-wrap gap-2">
                       {optimization.keywords?.recommendedToDevelop?.map((sk: string) => (
-                        <Badge key={sk} className="bg-emerald-500/10 text-emerald-400 border-emerald-500/30 py-1">
+                        <Badge key={sk} className="bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/30 py-1">
                           🌱 {sk}
                         </Badge>
                       ))}
@@ -652,8 +753,8 @@ export default function BrandingStudioPage() {
                         <Badge
                           className={`text-[10px] ${
                             item.impact === "HIGH"
-                              ? "bg-rose-500/20 text-rose-400 border-rose-500/30"
-                              : "bg-amber-500/20 text-amber-400 border-amber-500/30"
+                              ? "bg-rose-500/15 text-rose-700 dark:text-rose-400 border-rose-500/30"
+                              : "bg-amber-500/15 text-amber-700 dark:text-amber-400 border-amber-500/30"
                           }`}
                         >
                           Impact: {item.impact}

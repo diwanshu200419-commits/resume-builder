@@ -1,6 +1,7 @@
 ﻿"use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
+import Link from "next/link";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -17,19 +18,24 @@ export default function ResumeRoastPage() {
   const [loading, setLoading] = useState(false);
   const [copied, setCopied] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [upgradeRequired, setUpgradeRequired] = useState(false);
 
   const handleRoast = async () => {
     if (!resumeText.trim()) return;
     setLoading(true);
     setError(null);
+    setUpgradeRequired(false);
     try {
       const res = await fetch("/api/ai/roast", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ resumeText }),
       });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "Could not roast resume");
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        if (res.status === 403 || data?.requiredPlan) setUpgradeRequired(true);
+        throw new Error(data.message || data.error || "Could not roast resume");
+      }
       setRoast(data);
     } catch (err: any) {
       setError(err.message || "Failed to generate roast");
@@ -85,7 +91,16 @@ export default function ResumeRoastPage() {
                 </>
               )}
             </Button>
-            {error && <p className="text-xs text-danger">{error}</p>}
+            {error && (
+              <div className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-xs text-rose-600 dark:text-rose-400 space-y-1.5">
+                <p>{error}</p>
+                {upgradeRequired && (
+                  <Link href="/pricing" className="inline-block font-bold text-accent hover:underline">
+                    Upgrade to Pro, Premium, or Career Pack →
+                  </Link>
+                )}
+              </div>
+            )}
           </CardContent>
         </Card>
 

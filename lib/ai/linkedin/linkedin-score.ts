@@ -4,25 +4,261 @@
 // 100-Point Rule-Based Explainable Algorithm (Zero LLM Guesswork)
 // Reuses evidence-matching taxonomy and deterministic rubric math.
 
-const ROLE_KEYWORD_MAP: Record<string, string[]> = {
-  technology: ["Software Architecture", "TypeScript", "React", "Node.js", "Cloud Infrastructure", "APIs", "System Design", "PostgreSQL", "CI/CD", "Docker"],
-  "data & ai": ["Python", "SQL", "Machine Learning", "Data Pipelines", "PyTorch", "Tableau", "Statistical Modeling", "TensorFlow", "Pandas", "Scikit-Learn"],
-  "product & design": ["Product Strategy", "User Research", "Agile", "Roadmapping", "Wireframing", "Figma", "UI/UX Design", "A/B Testing", "GTM Strategy"],
-  "management & consulting": ["Strategic Planning", "Stakeholder Management", "P&L Management", "Business Transformation", "Process Optimization", "Executive Leadership"],
-  "banking & finance": ["Financial Modeling", "Risk Management", "Investment Analysis", "Portfolio Optimization", "Valuation", "Accounting", "Corporate Finance"],
-  marketing: ["Growth Marketing", "SEO", "Content Strategy", "Performance Marketing", "Brand Positioning", "Google Analytics", "Lead Generation"],
-  sales: ["B2B Sales", "Enterprise Account Management", "Lead Conversion", "Pipeline Management", "Contract Negotiation", "Revenue Growth"],
-  healthcare: ["Clinical Operations", "Patient Care", "Medical Terminology", "Healthcare Compliance", "Pharmacology", "Public Health"],
-};
+export interface CareerCategory {
+  category: string;
+  roles: string[];
+  defaultKeywords: string[];
+}
 
-export function getKeywordsForRole(role: string): string[] {
+export const CAREER_TAXONOMY: CareerCategory[] = [
+  {
+    category: "Technology",
+    roles: [
+      "Software Engineer",
+      "Frontend Developer",
+      "Backend Developer",
+      "Full Stack Developer",
+      "Mobile Developer",
+      "DevOps Engineer",
+      "Cloud Engineer",
+      "SRE",
+      "Platform Engineer",
+      "QA Engineer",
+      "Automation Engineer",
+      "Cybersecurity Analyst",
+      "Security Engineer",
+      "Network Engineer",
+      "System Administrator",
+      "Solutions Architect",
+      "Technical Support Engineer",
+    ],
+    defaultKeywords: ["Software Architecture", "TypeScript", "React", "Node.js", "Cloud Infrastructure", "APIs", "System Design", "PostgreSQL", "CI/CD", "Docker"],
+  },
+  {
+    category: "Data & AI",
+    roles: [
+      "Data Analyst",
+      "Business Analyst",
+      "Data Scientist",
+      "Data Engineer",
+      "ML Engineer",
+      "AI Engineer",
+      "Generative AI Engineer",
+      "NLP Engineer",
+      "Computer Vision Engineer",
+      "MLOps Engineer",
+      "BI Developer",
+      "Analytics Engineer",
+      "Research Engineer",
+    ],
+    defaultKeywords: ["Python", "SQL", "Machine Learning", "Data Pipelines", "PyTorch", "Tableau", "Statistical Modeling", "TensorFlow", "Pandas", "Scikit-Learn"],
+  },
+  {
+    category: "Product & Design",
+    roles: [
+      "Product Manager",
+      "Technical Product Manager",
+      "Product Analyst",
+      "Project Manager",
+      "Program Manager",
+      "Scrum Master",
+      "UI Designer",
+      "UX Designer",
+      "UI/UX Designer",
+      "Product Designer",
+      "Graphic Designer",
+    ],
+    defaultKeywords: ["Product Strategy", "User Research", "Agile Roadmap", "UI/UX", "Figma", "Cross-functional Leadership", "Wireframing", "A/B Testing", "GTM Strategy"],
+  },
+  {
+    category: "Business & Strategy",
+    roles: [
+      "Business Development",
+      "Operations Manager",
+      "Strategy Consultant",
+      "Management Consultant",
+      "Entrepreneur / Founder",
+      "Business Operations",
+      "General Manager",
+    ],
+    defaultKeywords: ["Strategic Planning", "Business Growth", "Operations Management", "Process Optimization", "Stakeholder Management", "P&L Management"],
+  },
+  {
+    category: "Marketing",
+    roles: [
+      "Digital Marketing Specialist",
+      "SEO Specialist",
+      "Performance Marketing Lead",
+      "Content Marketing Manager",
+      "Social Media Manager",
+      "Brand Marketer",
+      "Growth Marketer",
+      "Marketing Analyst",
+      "Product Marketing Manager",
+    ],
+    defaultKeywords: ["Growth Marketing", "SEO Optimization", "Campaign Strategy", "Content Strategy", "Google Analytics", "CAC & LTV", "Lead Generation"],
+  },
+  {
+    category: "Sales & Customer Success",
+    roles: [
+      "Sales Executive",
+      "B2B Sales Representative",
+      "SaaS Account Executive",
+      "Sales Development Rep (SDR)",
+      "Business Development Manager",
+      "Account Manager",
+      "Customer Success Manager",
+    ],
+    defaultKeywords: ["B2B Sales", "SaaS Prospecting", "Pipeline Management", "CRM", "Contract Negotiation", "Revenue Growth", "Enterprise Account Management"],
+  },
+  {
+    category: "Finance & Accounting",
+    roles: [
+      "Financial Analyst",
+      "Investment Banking Analyst",
+      "Accountant",
+      "Auditor",
+      "FP&A Manager",
+      "Risk Analyst",
+      "Credit Analyst",
+      "FinTech Specialist",
+      "Equity Research Analyst",
+    ],
+    defaultKeywords: ["Financial Modeling", "FP&A", "Accounting", "Risk Management", "Valuation", "Audit", "Corporate Finance"],
+  },
+  {
+    category: "Human Resources",
+    roles: [
+      "HR Executive",
+      "Recruiter / Talent Acquisition",
+      "HR Business Partner",
+      "People Operations Lead",
+      "Learning & Development Manager",
+    ],
+    defaultKeywords: ["Talent Acquisition", "Employee Engagement", "HR Policies", "Performance Management", "Onboarding", "People Operations"],
+  },
+  {
+    category: "Core Engineering",
+    roles: [
+      "Mechanical Engineer",
+      "Civil Engineer",
+      "Electrical Engineer",
+      "Electronics Engineer",
+      "Chemical Engineer",
+      "Automobile Engineer",
+      "Industrial Engineer",
+      "Manufacturing Engineer",
+      "Robotics Engineer",
+    ],
+    defaultKeywords: ["CAD Modeling", "Engineering Design", "Quality Control", "Circuit Design", "Project Management", "Manufacturing", "Safety Standards"],
+  },
+  {
+    category: "Healthcare & Life Sciences",
+    roles: [
+      "Healthcare Administrator",
+      "Pharmacist",
+      "Biotechnology Researcher",
+      "Clinical Research Associate",
+      "Bioinformatics Specialist",
+      "Medical Researcher",
+    ],
+    defaultKeywords: ["Clinical Operations", "Patient Care", "Clinical Research", "Healthcare Protocols", "Data Compliance", "Pharmacology", "Medical Analytics"],
+  },
+  {
+    category: "Education & Academia",
+    roles: [
+      "Teacher",
+      "Professor",
+      "Academic Researcher",
+      "Corporate Trainer",
+      "Instructional Designer",
+      "Education Consultant",
+    ],
+    defaultKeywords: ["Curriculum Development", "Pedagogy", "Educational Technology", "Academic Research", "Student Mentorship", "Assessment Design"],
+  },
+  {
+    category: "Legal & Compliance",
+    roles: [
+      "Legal Analyst",
+      "Lawyer / Attorney",
+      "Legal Researcher",
+      "Corporate Compliance Officer",
+    ],
+    defaultKeywords: ["Legal Research", "Contract Drafting", "Regulatory Compliance", "Corporate Law", "Intellectual Property", "Risk Assessment"],
+  },
+  {
+    category: "Creative & Media",
+    roles: [
+      "Content Writer",
+      "Copywriter",
+      "Video Editor",
+      "Photographer",
+      "Animator",
+      "Journalist",
+      "Creative Director",
+    ],
+    defaultKeywords: ["Copywriting", "Video Editing", "Content Creation", "Storytelling", "Adobe Creative Suite", "Brand Voice"],
+  },
+  {
+    category: "Supply Chain & Operations",
+    roles: [
+      "Supply Chain Analyst",
+      "Procurement Specialist",
+      "Logistics Manager",
+      "Warehouse Operations Lead",
+    ],
+    defaultKeywords: ["Supply Chain Optimization", "Logistics", "Procurement", "Inventory Management", "Vendor Relations", "SLA Management"],
+  },
+];
+
+const TAXONOMY_HINT_MAP: Array<{ pattern: RegExp; category: string }> = [
+  { pattern: /\b(nurse|doctor|physician|medical|clinical|pharma|healthcare|therapist|hospital|biotech|bioinformatics)\b/i, category: "Healthcare & Life Sciences" },
+  { pattern: /\b(finance|financial|accountant|ca\b|cpa|audit|auditor|bank|investment|tax|credit|treasury|fp&a|fintech|equity)\b/i, category: "Finance & Accounting" },
+  { pattern: /\b(lawyer|attorney|legal|counsel|compliance|paralegal|contract|patent|ip\b)\b/i, category: "Legal & Compliance" },
+  { pattern: /\b(teacher|professor|lecturer|educator|trainer|faculty|instructional|academic|tutor)\b/i, category: "Education & Academia" },
+  { pattern: /\b(hr\b|human resources|recruiter|talent acquisition|people ops|payroll)\b/i, category: "Human Resources" },
+  { pattern: /\b(marketing|seo\b|sem\b|growth|brand|social media|performance marketer|demand gen)\b/i, category: "Marketing" },
+  { pattern: /\b(sales|sdr\b|bdr\b|account executive|customer success|business development)\b/i, category: "Sales & Customer Success" },
+  { pattern: /\b(supply chain|logistics|procurement|inventory|warehouse|operations)\b/i, category: "Supply Chain & Operations" },
+  { pattern: /\b(mechanical|civil|electrical|electronics|chemical|automobile|industrial|manufacturing|robotics|cad)\b/i, category: "Core Engineering" },
+  { pattern: /\b(writer|copywriter|editor|video|photographer|animator|journalist|creative director|designer)\b/i, category: "Creative & Media" },
+  { pattern: /\b(product manager|scrum|agile|program manager|project manager|ui|ux|figma)\b/i, category: "Product & Design" },
+  { pattern: /\b(data analyst|business analyst|data scientist|data engineer|ml\b|ai\b|nlp|computer vision|mlops|analytics)\b/i, category: "Data & AI" },
+  { pattern: /\b(software|developer|frontend|backend|full stack|devops|cloud|sre|platform|qa|cybersecurity|security engineer|architect)\b/i, category: "Technology" },
+];
+
+export function findCategoryForRole(role: string, industry?: string): CareerCategory | undefined {
   const normalized = (role || "").toLowerCase().trim();
-  for (const [cat, keywords] of Object.entries(ROLE_KEYWORD_MAP)) {
-    if (normalized.includes(cat) || keywords.some((k) => normalized.includes(k.toLowerCase()))) {
-      return keywords;
+  const indNormalized = (industry || "").toLowerCase().trim();
+
+  for (const cat of CAREER_TAXONOMY) {
+    if (cat.roles.some((r) => r.toLowerCase() === normalized || normalized.includes(r.toLowerCase()))) {
+      return cat;
     }
   }
-  return ["Software Architecture", "TypeScript", "React", "Node.js", "APIs", "System Design", "Project Management", "Strategic Execution"];
+  const combined = `${normalized} ${indNormalized}`.trim();
+  for (const hint of TAXONOMY_HINT_MAP) {
+    if (hint.pattern.test(combined)) {
+      return CAREER_TAXONOMY.find((c) => c.category === hint.category);
+    }
+  }
+  return CAREER_TAXONOMY.find(
+    (c) => indNormalized && c.category.toLowerCase().includes(indNormalized)
+  );
+}
+
+export function getKeywordsForRole(role: string, industry?: string): string[] {
+  const cat = findCategoryForRole(role, industry);
+  if (cat) {
+    return cat.defaultKeywords;
+  }
+  const normalized = (role || "").toLowerCase().trim();
+  for (const c of CAREER_TAXONOMY) {
+    if (normalized.includes(c.category.toLowerCase()) || c.defaultKeywords.some((k) => normalized.includes(k.toLowerCase()))) {
+      return c.defaultKeywords;
+    }
+  }
+  return ["Domain Expertise", "Industry Best Practices", "Strategic Execution", "Stakeholder Communication", "Project Management", "Process Improvement"];
 }
 
 export interface LinkedInProfileInput {
@@ -142,7 +378,7 @@ export function scoreLinkedInProfile(input: LinkedInProfileInput): LinkedInScore
     // Length depth
     if (about.length >= 350) {
       aboutScore += 6;
-      headlineStrengths.push("Comprehensive summary depth (> 350 characters).");
+      aboutStrengths.push("Comprehensive summary depth (> 350 characters).");
     } else if (about.length >= 150) {
       aboutScore += 3;
       aboutIssues.push("About summary is brief; expand to showcase career narrative.");
@@ -160,14 +396,14 @@ export function scoreLinkedInProfile(input: LinkedInProfileInput): LinkedInScore
     }
 
     // Technical / Domain keywords in About
-    const expectedKeywords = getKeywordsForRole(input.targetRole);
+    const expectedKeywords = getKeywordsForRole(input.targetRole, input.industry);
     const matchedInAbout = expectedKeywords.filter((kw) => about.toLowerCase().includes(kw.toLowerCase()));
     if (matchedInAbout.length >= 3) {
       aboutScore += 5;
       aboutStrengths.push(`Rich domain keyword coverage (${matchedInAbout.length} industry terms).`);
     } else if (matchedInAbout.length >= 1) {
       aboutScore += 3;
-      aboutIssues.push("Include more target tech stack and domain keywords.");
+      aboutIssues.push("Include more role-relevant domain keywords.");
     } else {
       aboutIssues.push("Lacks expected industry keywords in About section.");
     }
@@ -186,7 +422,7 @@ export function scoreLinkedInProfile(input: LinkedInProfileInput): LinkedInScore
   // -------------------------------------------------------------
   // 3. KEYWORD MATCHING SCORING (Max 20 pts)
   // -------------------------------------------------------------
-  const roleKeywords = getKeywordsForRole(input.targetRole);
+  const roleKeywords = getKeywordsForRole(input.targetRole, input.industry);
   const matchedKeywords: string[] = [];
   const missingKeywords: string[] = [];
 

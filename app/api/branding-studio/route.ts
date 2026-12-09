@@ -6,7 +6,8 @@ import { createServiceClient } from "@/lib/supabase/server";
 import { GoogleGenerativeAI } from "@google/generative-ai";
 import { buildLinkedinSystemInstruction, buildLinkedinUserPrompt } from "@/lib/ai/linkedin/prompts";
 import { linkedinOptimizationSchema } from "@/lib/ai/linkedin/linkedin-schema";
-import { scoreLinkedInProfile } from "@/lib/ai/linkedin/linkedin-score";
+import { getKeywordsForRole, scoreLinkedInProfile } from "@/lib/ai/linkedin/linkedin-score";
+import { findCategoryForRole } from "@/lib/ai/linkedin/role-taxonomy";
 import { logAiUsage } from "@/lib/admin/logger";
 import { logAIUsage } from "@/lib/logging/ai-usage";
 
@@ -52,7 +53,7 @@ export async function POST(req: NextRequest) {
         {
           error: "Upgrade required",
           requiredPlan: "pro",
-          message: "LinkedIn Branding Studio V2 requires a Pro or Premium plan.",
+          message: "LinkedIn Branding Studio V2 requires a Pro, Premium, or Career Pack plan.",
         },
         { status: 403 }
       );
@@ -171,6 +172,7 @@ export async function POST(req: NextRequest) {
     if (!optimizationResult || !optimizationResult.headlines) {
       optimizationResult = generateHighAvailabilityFallback({
         targetRole,
+        industry,
         experienceLevel,
         skills: Array.isArray(skills) ? skills : [],
         currentHeadline,
@@ -245,13 +247,20 @@ export async function POST(req: NextRequest) {
 
 function generateHighAvailabilityFallback(params: {
   targetRole: string;
+  industry?: string;
   experienceLevel: string;
   skills: string[];
   currentHeadline?: string;
   deterministicScore?: any;
 }) {
   const roleTitle = params.targetRole || "Professional";
-  const skillList = params.skills.length > 0 ? params.skills.slice(0, 4).join(" • ") : "Core Expertise • Strategy • Execution";
+  const matchedCat = findCategoryForRole(roleTitle, params.industry);
+  const resolvedIndustry = params.industry?.trim() || matchedCat?.category || "Global Professional";
+  const roleKeywords = getKeywordsForRole(roleTitle, resolvedIndustry);
+  const userSkills = params.skills.filter(Boolean);
+  const effectiveSkills = userSkills.length > 0 ? userSkills : roleKeywords.slice(0, 4);
+  const skillList = effectiveSkills.slice(0, 4).join(" • ");
+  const isTechOrData = matchedCat?.category === "Technology" || matchedCat?.category === "Data & AI";
 
   const defaultScore = params.deterministicScore || {
     total: 75,
@@ -265,11 +274,15 @@ function generateHighAvailabilityFallback(params: {
     scoreExplanation: "Your profile has strong core positioning. Aligning keywords with target recruiter searches will boost discoverability.",
   };
 
+  const recommendedGaps = roleKeywords.filter(
+    (k) => !effectiveSkills.some((u) => u.toLowerCase() === k.toLowerCase())
+  );
+
   return {
     profileScore: defaultScore,
     roleAnalysis: {
       targetRole: roleTitle,
-      industry: "Technology & Business",
+      industry: resolvedIndustry,
       experienceLevel: params.experienceLevel,
       isFresherMode: params.experienceLevel.includes("Student") || params.experienceLevel.includes("Fresher"),
       isCareerSwitchMode: false,
@@ -278,70 +291,74 @@ function generateHighAvailabilityFallback(params: {
       currentHeadline: params.currentHeadline || null,
       currentHeadlineScore: params.currentHeadline ? 60 : null,
       identifiedWeaknesses: ["Missing specific role positioning", "Needs top recruiter search keywords"],
-      improvedHeadline: `${roleTitle} | ${skillList} | Driving High-Impact Business Results`,
+      improvedHeadline: `${roleTitle} | ${skillList} | Delivering High-Impact Results`,
       whyBetterExplanation: "Includes target role title upfront, lists core verified skills, and establishes value outcome.",
     },
     headlines: [
       {
         type: "Recruiter Search",
-        text: `${roleTitle} | ${skillList} | Specialized Professional`,
+        text: `${roleTitle} | ${skillList} | ${resolvedIndustry}`,
         reason: "Optimized for LinkedIn Recruiter search keyword algorithms.",
       },
       {
         type: "Value-Driven",
-        text: `${roleTitle} • Delivering Quality & Business Growth through ${params.skills[0] || "Strategic Execution"}`,
-        reason: "Focuses on direct value delivered to employers.",
+        text: `${roleTitle} • Driving Measurable Outcomes via ${effectiveSkills[0] || roleKeywords[0]}`,
+        reason: "Focuses on direct business and stakeholder impact.",
       },
       {
         type: "Technical / Domain",
         text: `${roleTitle} Specialist | ${skillList}`,
-        reason: "Clean technical focus for domain-specific recruiters.",
+        reason: "Clean domain focus for specialized hiring managers.",
       },
       {
         type: "Clean Professional",
-        text: `${roleTitle} at Target Industry | ${skillList}`,
+        text: `${roleTitle} (${resolvedIndustry}) | ${skillList}`,
         reason: "Minimalist, executive-ready presentation.",
       },
       {
         type: "Aspirational / Growth",
-        text: `Building Next-Gen Solutions as a ${roleTitle} | ${skillList}`,
+        text: `Advancing ${resolvedIndustry} Excellence as a ${roleTitle} | ${skillList}`,
         reason: "Forward-looking positioning for ambitious roles.",
       },
     ],
     aboutVersions: {
-      recruiterOptimized: `I am a ${roleTitle} specializing in ${skillList}. With expertise in delivering scalable solutions, I focus on transforming complex requirements into reliable outcomes.\n\nCore Technical Expertise:\n• ${skillList}\n\nI am open to new opportunities and strategic collaborations.`,
-      humanPersonal: `Driven by a passion for solving real-world problems as a ${roleTitle}. My work revolves around ${skillList}, focusing on continuous improvement and team collaboration.\n\nOutside of work, I am passionate about technology trends and industry mentorship.`,
-      conciseProfessional: `${roleTitle} with hands-on experience in ${skillList}. Track record of delivering quality projects and driving operational efficiency.`,
+      recruiterOptimized: `I am a ${roleTitle} specializing in ${skillList} within ${resolvedIndustry}. I focus on turning complex operational and stakeholder challenges into reliable, measurable outcomes.\n\nCore Strengths:\n• ${skillList}\n\nOpen to ${roleTitle} opportunities and strategic collaborations.`,
+      humanPersonal: `Driven by a commitment to solving real-world problems as a ${roleTitle} in ${resolvedIndustry}. My work centers on ${skillList}, continuous improvement, and cross-functional collaboration.`,
+      conciseProfessional: `${roleTitle} with hands-on expertise in ${skillList}. Proven focus on quality delivery, stakeholder alignment, and measurable operational results.`,
     },
     experienceBullets: [
       {
-        originalText: "Worked on core team projects and features.",
-        optimizedBullet: `Collaborated with cross-functional teams to deliver key ${roleTitle} requirements using ${params.skills[0] || "industry best practices"}.`,
-        improvementReason: "Replaced passive phrasing with strong action verbs and specific technical context.",
+        originalText: "Worked on core team projects and responsibilities.",
+        optimizedBullet: `Collaborated cross-functionally to execute key ${roleTitle} deliverables leveraging ${effectiveSkills[0] || roleKeywords[0]} and structured quality standards.`,
+        improvementReason: "Replaced passive phrasing with strong action verbs and explicit domain context.",
         addedVerifiedMetric: false,
       },
     ],
     keywords: {
-      matchedVerifiedSkills: params.skills.length > 0 ? params.skills : ["Project Management", "Communication"],
-      partiallyRepresented: ["Strategic Execution", "Cross-functional Collaboration"],
-      recommendedToDevelop: ["Cloud Architecture", "System Design"],
+      matchedVerifiedSkills: userSkills.length > 0 ? userSkills : effectiveSkills,
+      partiallyRepresented: ["Cross-Functional Collaboration", "Operational Excellence"],
+      recommendedToDevelop: recommendedGaps.slice(0, 4).length > 0 ? recommendedGaps.slice(0, 4) : roleKeywords.slice(0, 3),
     },
     skillsStrategy: {
-      top5MustPin: params.skills.length >= 5 ? params.skills.slice(0, 5) : [roleTitle, "Problem Solving", "Team Leadership", "Data Analysis", "Strategic Planning"],
-      coreSkills: [roleTitle, "Technical Architecture", "Process Optimization"],
-      toolsAndPlatforms: ["Jira", "Git", "Excel / Analytics Tools"],
-      domainKnowledge: ["Industry Best Practices", "Product Development Lifecycle"],
-      recommendedSkillsToLearn: ["Advanced Cloud Services", "MLOps / Automation"],
+      top5MustPin: (userSkills.length >= 5 ? userSkills : [...userSkills, ...roleKeywords]).slice(0, 5),
+      coreSkills: [roleTitle, ...roleKeywords.slice(0, 3)],
+      toolsAndPlatforms: isTechOrData
+        ? ["Git", "SQL", "Cloud Platforms", "Issue Trackers"]
+        : ["Excel / Analytics", "CRM / Domain Software", "Reporting Dashboards", "Collaboration Suites"],
+      domainKnowledge: [resolvedIndustry, ...roleKeywords.slice(2, 5)],
+      recommendedSkillsToLearn: recommendedGaps.slice(0, 3).length > 0 ? recommendedGaps.slice(0, 3) : roleKeywords.slice(0, 3),
     },
     recruiterSearchKeywords: {
-      primaryRoleKeywords: [roleTitle, "Engineering", "Development"],
-      secondaryKeywords: ["Agile", "Scrum", "CI/CD"],
-      placementGuidance: "Place primary keywords in your Headline, top line of About section, and Skills section.",
+      primaryRoleKeywords: [roleTitle, resolvedIndustry, ...roleKeywords.slice(0, 2)],
+      secondaryKeywords: roleKeywords.slice(2, 5),
+      placementGuidance: "Place primary keywords in your Headline, opening lines of About, and Skills section.",
     },
     profileAssets: {
-      bannerTextIdea: `${roleTitle.toUpperCase()} • ${skillList.toUpperCase()} • BUILDING HIGH-IMPACT SOLUTIONS`,
-      featuredSectionRecommendations: ["Add link to portfolio or GitHub", "Include top project case study", "Feature key certification badge"],
-      recruiterRealityCheckRoast: "Your profile has good foundation text, but recruiters scan in 6 seconds. Make sure your target role is explicit in your headline!",
+      bannerTextIdea: `${roleTitle.toUpperCase()} • ${skillList.toUpperCase()}`,
+      featuredSectionRecommendations: isTechOrData
+        ? ["Pin live project demo or GitHub repository", "Feature quantified engineering case study", "Add verified domain certification"]
+        : [`Feature flagship ${resolvedIndustry} case study or portfolio PDF`, "Highlight measurable project or audit outcome", "Add relevant license or professional certification"],
+      recruiterRealityCheckRoast: "Recruiters scan profiles in 6 seconds. Place your exact target role title and top domain keywords right in the first 60 characters of your headline!",
     },
     actionPlan: [
       {
@@ -354,7 +371,7 @@ function generateHighAvailabilityFallback(params: {
         stepNumber: 2,
         title: "Revamp About Section",
         impact: "HIGH",
-        instruction: "Paste the Recruiter-Optimized About section and pin your core skills at the bottom.",
+        instruction: "Paste the Recruiter-Optimized About section and include natural domain keywords plus a clear contact CTA.",
       },
       {
         stepNumber: 3,

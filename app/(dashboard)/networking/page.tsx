@@ -11,44 +11,54 @@ export default function NetworkingPage() {
   const [company, setCompany] = useState("Google");
   const [role, setRole] = useState("Software Engineer");
   const [recipientName, setRecipientName] = useState("Rahul");
+  const [yourName, setYourName] = useState("Aarav Sharma");
+  const [experienceSummary, setExperienceSummary] = useState("3+ years building high-impact systems");
+  const [coreSkills, setCoreSkills] = useState("React, Next.js, TypeScript, and PostgreSQL");
   const [recipientType, setRecipientType] = useState<"referral" | "recruiter" | "cold">("referral");
 
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
 
-  const referralMessage = `Hi ${recipientName},
+  const safeCompany = company.trim() || "[Company]";
+  const safeRole = role.trim() || "[Target Role]";
+  const safeRecipient = recipientName.trim() || "there";
+  const safeSender = yourName.trim() || "[Your Name]";
+  const safeExp = experienceSummary.trim() || "hands-on domain experience";
+  const safeSkills = coreSkills.trim() || "relevant core skills";
 
-I came across your profile while researching engineering work at ${company} — your journey is truly inspiring!
+  const referralMessage = `Hi ${safeRecipient},
 
-I'm applying for the ${role} position at ${company}. Given my background in building high-scale React/Next.js systems and database optimization, I'd be incredibly grateful if you'd be open to submitting an internal referral or sharing any insights about the team culture.
+I came across your profile while researching teams at ${safeCompany} — your work on the ${safeRole} side really stood out!
 
-Happy to send over my updated resume and ATS alignment portfolio link if helpful!
+I am preparing to apply for the ${safeRole} opening at ${safeCompany}. With ${safeExp} in ${safeSkills}, I would be grateful if you are open to referring me or sharing brief advice on what your team prioritizes most.
 
-Best regards,
-[Your Name]`;
-
-  const recruiterMessage = `Hi ${recipientName},
-
-Hope you're having a great week!
-
-I noticed you manage technical hiring for ${company}. I recently applied for the ${role} opening and wanted to reach out directly to express my strong interest.
-
-I have 4+ years of hands-on experience delivering scalable full-stack applications with React, TypeScript, and Node.js. My ATS resume score for this role is positioned in the top 5th percentile.
-
-Would love to connect and share my portfolio if you have 5 minutes for a quick chat!
-
-Best,
-[Your Name]`;
-
-  const coldMessage = `Hi ${recipientName},
-
-I've been following the impressive engineering work happening at ${company}, especially around AI integration and scalable web infrastructure.
-
-As a ${role} specializing in full-stack web applications, I'd love to connect and learn more about the team's upcoming technical goals for this quarter.
-
-Looking forward to connecting!
+Happy to share my updated ATS-aligned resume right here whenever convenient.
 
 Best regards,
-[Your Name]`;
+${safeSender}`;
+
+  const recruiterMessage = `Hi ${safeRecipient},
+
+Hope you are having a great week!
+
+I noticed you support hiring for ${safeRole} roles at ${safeCompany}. I recently submitted my application and wanted to introduce myself briefly.
+
+I bring ${safeExp} spanning ${safeSkills}, with quantified outcomes aligned directly with your role requirements.
+
+Would love to connect and share my resume or portfolio if you have a few minutes!
+
+Best regards,
+${safeSender}`;
+
+  const coldMessage = `Hi ${safeRecipient},
+
+I have been closely following the growth and initiatives at ${safeCompany}, particularly across your ${safeRole} function.
+
+As a ${safeRole} focused on ${safeSkills}, I would value connecting with you and learning from your perspective on the team's priorities this quarter.
+
+Looking forward to staying connected!
+
+Best regards,
+${safeSender}`;
 
   const currentMessage = recipientType === "referral" ? referralMessage : recipientType === "recruiter" ? recruiterMessage : coldMessage;
 
@@ -143,6 +153,60 @@ Best regards,
                 className="mt-1 bg-surface-elevated text-xs"
               />
             </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <Label className="text-xs font-semibold">Your Name</Label>
+                <Input
+                  value={yourName}
+                  onChange={(e) => setYourName(e.target.value)}
+                  placeholder="e.g. Aarav Sharma"
+                  className="mt-1 bg-surface-elevated text-xs"
+                />
+              </div>
+              <div>
+                <Label className="text-xs font-semibold">Experience Level</Label>
+                <Input
+                  value={experienceSummary}
+                  onChange={(e) => setExperienceSummary(e.target.value)}
+                  placeholder="e.g. Fresher / 3+ years"
+                  className="mt-1 bg-surface-elevated text-xs"
+                />
+              </div>
+            </div>
+
+            <div>
+              <Label className="text-xs font-semibold">Your Top Skills / Domain Proof</Label>
+              <Input
+                value={coreSkills}
+                onChange={(e) => setCoreSkills(e.target.value)}
+                placeholder="e.g. Financial Modeling & Excel, Patient Triage, SEO & Growth, React"
+                className="mt-1 bg-surface-elevated text-xs"
+              />
+            </div>
+
+            <div className="flex flex-wrap gap-1.5 pt-1">
+              {[
+                { label: "Tech", c: "Stripe", r: "Software Engineer", exp: "3+ years building APIs & web apps", s: "TypeScript, Next.js, Node.js, PostgreSQL" },
+                { label: "Finance", c: "Deloitte", r: "Financial Analyst", exp: "2+ years in valuation & FP&A", s: "Financial Modeling, Excel, SQL, IFRS" },
+                { label: "Healthcare", c: "Apollo Hospitals", r: "Clinical Care Nurse", exp: "3+ years in ICU & triage", s: "Patient Care, Clinical Protocols, EMR" },
+                { label: "Marketing", c: "Zomato", r: "Growth Marketer", exp: "2+ years in performance campaigns", s: "SEO, Google Analytics, Paid Acquisition, CRO" },
+              ].map((preset) => (
+                <button
+                  key={preset.label}
+                  type="button"
+                  onClick={() => {
+                    setCompany(preset.c);
+                    setRole(preset.r);
+                    setExperienceSummary(preset.exp);
+                    setCoreSkills(preset.s);
+                  }}
+                  className="px-2.5 py-1 rounded-full border border-border bg-surface-elevated text-[11px] font-medium text-text-secondary hover:border-purple-500/40 hover:text-text-primary transition-colors"
+                >
+                  {preset.label} Preset
+                </button>
+              ))}
+            </div>
           </CardContent>
         </Card>
 
@@ -166,7 +230,7 @@ Best regards,
             </pre>
 
             <div className="p-3 rounded-xl bg-purple-500/10 border border-purple-500/20 text-xs text-purple-700 dark:text-purple-300 font-medium">
-              💡 <strong>Pro Outreach Tip:</strong> Sending internal referral requests to mid-level engineers at target companies yields a 38% higher callback rate than applying directly on job boards!
+              💡 <strong>Pro Outreach Tip:</strong> Sending personalized internal referral requests with your core domain proof yields significantly higher callbacks than cold-applying alone.
             </div>
           </CardContent>
         </Card>

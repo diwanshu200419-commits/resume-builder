@@ -1,11 +1,12 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
-import { Globe, Languages, Sparkles, Copy, Check, Loader2, ArrowRight } from "lucide-react";
+import { Globe, Languages, Sparkles, Copy, Check, Loader2, ArrowRight, AlertCircle } from "lucide-react";
 
 const LANGUAGES = [
   { code: "en", name: "English (US / UK Standard)" },
@@ -21,11 +22,15 @@ export default function ResumeTranslatorPage() {
   const [targetLang, setTargetLang] = useState("de");
   const [translatedText, setTranslatedText] = useState("");
   const [loading, setLoading] = useState(false);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [upgradeRequired, setUpgradeRequired] = useState(false);
   const [copied, setCopied] = useState(false);
 
   const handleTranslate = async () => {
     if (!sourceText.trim()) return;
     setLoading(true);
+    setErrorMsg(null);
+    setUpgradeRequired(false);
 
     try {
       const res = await fetch("/api/translate", {
@@ -36,17 +41,19 @@ export default function ResumeTranslatorPage() {
           resumeText: sourceText,
         }),
       });
-      const data = await res.json();
+      const data = await res.json().catch(() => ({}));
       if (!res.ok) {
-        throw new Error(data.error || data.message || "Translation failed");
+        if (res.status === 403 || data?.requiredPlan) setUpgradeRequired(true);
+        throw new Error(data.message || data.error || "Translation failed");
       }
       if (data.translatedText) {
         setTranslatedText(data.translatedText);
       } else {
-        setTranslatedText(`[${LANGUAGES.find(l => l.code === targetLang)?.name} Translation]\n\n` + sourceText);
+        throw new Error("Empty translation response returned.");
       }
     } catch (err: any) {
-      setTranslatedText(`[Error: ${err.message || "Failed to translate"}]`);
+      setTranslatedText("");
+      setErrorMsg(err.message || "Failed to translate resume.");
     } finally {
       setLoading(false);
     }
@@ -114,6 +121,20 @@ export default function ResumeTranslatorPage() {
               {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Sparkles className="w-4 h-4" />}
               Translate Resume to {LANGUAGES.find((l) => l.code === targetLang)?.name.split(" ")[0]}
             </Button>
+
+            {errorMsg && (
+              <div className="p-3.5 rounded-xl bg-rose-500/10 border border-rose-500/30 text-xs text-rose-600 dark:text-rose-400 space-y-2">
+                <div className="flex items-start gap-2">
+                  <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+                  <span>{errorMsg}</span>
+                </div>
+                {upgradeRequired && (
+                  <Link href="/pricing" className="inline-flex items-center gap-1 font-bold text-accent hover:underline">
+                    Upgrade to Pro, Premium, or Career Pack <ArrowRight className="w-3.5 h-3.5" />
+                  </Link>
+                )}
+              </div>
+            )}
           </CardContent>
         </Card>
 
