@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
 import { createClient } from "@/lib/supabase/client";
+import { getSafeRedirectPath } from "@/lib/auth/safe-redirect";
 import { Check, Loader2, Zap, UserPlus, Mail, Lock, ShieldCheck } from "lucide-react";
 
 const features = [
@@ -21,13 +22,8 @@ export default function SignupForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
 
-  const rawNext = searchParams.get("next") || "/dashboard";
-  const nextPath =
-    rawNext.startsWith("/") &&
-    !rawNext.startsWith("//") &&
-    !rawNext.startsWith("/http")
-      ? rawNext
-      : "/dashboard";
+  const rawNext = searchParams.get("next");
+  const nextPath = getSafeRedirectPath(rawNext);
 
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");

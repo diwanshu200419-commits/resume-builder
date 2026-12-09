@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { createClient } from "@/lib/supabase/client";
+import { getSafeRedirectPath } from "@/lib/auth/safe-redirect";
 import { Zap, Check, Mail, Lock, ArrowLeft, Loader2 } from "lucide-react";
 
 const marketingFeatures = [
@@ -49,19 +50,11 @@ function mapErrorMessage(error: any): string {
   return "Incorrect email or password.";
 }
 
-function validateNextParam(raw: string | null): string {
-  if (!raw) return "/dashboard";
-  if (!raw.startsWith("/")) return "/dashboard";
-  if (raw.startsWith("//")) return "/dashboard";
-  if (raw.startsWith("/http")) return "/dashboard";
-  return raw;
-}
-
 export default function LoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const rawNext = searchParams.get("next");
-  const nextPath = validateNextParam(rawNext);
+  const nextPath = getSafeRedirectPath(rawNext);
 
   const [view, setView] = useState<"login" | "reset">("login");
 

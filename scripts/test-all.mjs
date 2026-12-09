@@ -16,6 +16,7 @@ import { sanitizeArticleHtml, slugify, calculateReadingTime } from "../lib/blog/
 import { PHASE8_VIRAL_ARTICLES } from "../lib/blog/phase8-viral-data.mjs";
 import { ARTICLE_COVER_MAP } from "../lib/blog/covers.ts";
 import { evaluateAdminAccess } from "../lib/admin/mfa-policy.ts";
+import { getSafeRedirectPath } from "../lib/auth/safe-redirect.ts";
 import { INTERVIEWER_PERSONAS } from "../lib/interview/voice-personas.ts";
 import {
   isCivilServiceOrGovtRole,
@@ -1005,6 +1006,17 @@ const tests = [
       const linkedinRedirectPage = fs.readFileSync(path.join(process.cwd(), "app", "(dashboard)", "linkedin", "page.tsx"), "utf8");
       if (!linkedinRedirectPage.includes("/branding-studio")) {
         throw new Error("app/(dashboard)/linkedin/page.tsx missing /branding-studio redirect");
+      }
+
+      // 5. Post-Auth Redirect Safety (Single & Double-Encoded + Open Redirect Defense)
+      if (
+        getSafeRedirectPath("/branding-studio") !== "/branding-studio" ||
+        getSafeRedirectPath("%2Fbranding-studio") !== "/branding-studio" ||
+        getSafeRedirectPath("%252Flinkedin") !== "/linkedin" ||
+        getSafeRedirectPath("https://evil.com") !== "/dashboard" ||
+        getSafeRedirectPath("//evil.com") !== "/dashboard"
+      ) {
+        throw new Error("getSafeRedirectPath failed post-auth redirect preservation or open-redirect defense");
       }
 
       return true;

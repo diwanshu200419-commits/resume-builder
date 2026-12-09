@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createServerClient } from "@supabase/ssr";
 import { evaluateAdminAccess } from "@/lib/admin/mfa-policy";
+import { getSafeRedirectPath } from "@/lib/auth/safe-redirect";
 
 const PROTECTED_ROUTES = [
   "/dashboard",
@@ -47,23 +48,6 @@ function isAuthRoute(pathname: string): boolean {
   return AUTH_ROUTES.includes(pathname);
 }
 
-function getSafeRedirectPath(rawNext: string | null): string {
-  if (!rawNext) return "/dashboard";
-  try {
-    const decoded = decodeURIComponent(rawNext);
-    if (
-      decoded.startsWith("/") &&
-      !decoded.startsWith("//") &&
-      !decoded.startsWith("/http")
-    ) {
-      return decoded;
-    }
-  } catch {
-    // ignore decode errors
-  }
-  return "/dashboard";
-}
-
 export async function middleware(request: NextRequest) {
   const pathname = request.nextUrl.pathname;
 
@@ -101,9 +85,11 @@ export async function middleware(request: NextRequest) {
 
   if (isAuthRoute(pathname)) {
     if (user) {
+      const target = getSafeRedirectPath(request.nextUrl.searchParams.get("next"));
       const redirectUrl = request.nextUrl.clone();
-      redirectUrl.pathname = "/dashboard";
-      redirectUrl.search = "";
+      const [targetPath, targetQuery] = target.split("?");
+      redirectUrl.pathname = targetPath || "/dashboard";
+      redirectUrl.search = targetQuery ? `?${targetQuery}` : "";
       return NextResponse.redirect(redirectUrl);
     }
     return response;
@@ -259,7 +245,7 @@ export async function middleware(request: NextRequest) {
       const redirectUrl = request.nextUrl.clone();
       redirectUrl.pathname = "/login";
       redirectUrl.search = "";
-      redirectUrl.searchParams.set("next", encodeURIComponent(fullPath));
+      redirectUrl.searchParams.set("next", fullPath);
       return NextResponse.redirect(redirectUrl);
     }
 
