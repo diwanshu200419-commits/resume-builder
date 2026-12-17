@@ -1557,6 +1557,12 @@ const tests = [
         }
       }
 
+      const blogValidationSrc = fs.readFileSync(path.join(process.cwd(), "lib", "blog", "validation.ts"), "utf-8");
+      const blogQueriesSrc = fs.readFileSync(path.join(process.cwd(), "lib", "blog", "queries.ts"), "utf-8");
+      if (!blogValidationSrc.includes("PostFieldsSchema.partial()") || !blogQueriesSrc.includes("ARTICLE_SUPPLEMENT_MAP")) {
+        throw new Error("Blog validation partial update guard or runtime FAQ supplement map missing");
+      }
+
       return true;
     },
   },

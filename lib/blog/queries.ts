@@ -1,11 +1,38 @@
 import "server-only";
 import { createClient as createSupabaseJsClient } from "@supabase/supabase-js";
 import { BLOG_POSTS, getBlogPostBySlug, type BlogPost } from "@/lib/blog";
+import { PHASE5_DRAFT_ARTICLES } from "@/lib/blog/phase5-drafts";
+import { PHASE8_VIRAL_ARTICLES } from "@/lib/blog/phase8-viral-data.mjs";
 import { mapLegacyPostToCategory } from "@/lib/blog/migration-mapper";
 import { calculateReadingTime, sanitizeArticleHtml } from "@/lib/blog/sanitize";
 import { EDITORIAL_CATEGORY_LIST, getCategoryMeta } from "@/lib/blog/categories";
 import { ARTICLE_COVER_MAP, GENERIC_CATEGORY_COVER_PATHS } from "@/lib/blog/covers";
-import type { PublicBlogPostView } from "@/lib/blog/types";
+import type { BlogFaqItem, BlogInternalLink, PublicBlogPostView } from "@/lib/blog/types";
+
+interface ArticleSupplementMeta {
+  description?: string;
+  keywords: string[];
+  faqs: BlogFaqItem[];
+  internalLinks: BlogInternalLink[];
+}
+
+const ARTICLE_SUPPLEMENT_MAP = new Map<string, ArticleSupplementMeta>();
+for (const p of BLOG_POSTS) {
+  ARTICLE_SUPPLEMENT_MAP.set(p.slug, {
+    description: p.description,
+    keywords: p.keywords || [],
+    faqs: p.faqs || [],
+    internalLinks: p.internalLinks || [],
+  });
+}
+for (const d of [...PHASE5_DRAFT_ARTICLES, ...PHASE8_VIRAL_ARTICLES]) {
+  ARTICLE_SUPPLEMENT_MAP.set(d.slug, {
+    description: d.metaDescription || d.excerpt,
+    keywords: d.keywords || [],
+    faqs: d.faqs || [],
+    internalLinks: d.internalLinks || [],
+  });
+}
 
 const CATEGORY_LABELS: Record<string, string> = {
   "ai-tools": "AI Tools",
@@ -68,11 +95,16 @@ function dbRowToPublicView(row: any): PublicBlogPostView {
   const publishedIso = row.published_at || row.created_at;
   const updatedIso = row.updated_at || publishedIso;
   const mins = row.reading_time_minutes || calculateReadingTime(row.content_html || "");
+  const fallback = ARTICLE_SUPPLEMENT_MAP.get(row.slug);
+
+  const rowKeywords = Array.isArray(row.keywords) ? row.keywords : [];
+  const rowFaqs = Array.isArray(row.faqs) ? row.faqs : [];
+  const rowLinks = Array.isArray(row.internal_links) ? row.internal_links : [];
 
   return {
     slug: row.slug,
     title: row.title,
-    description: row.meta_description || row.excerpt || "",
+    description: row.meta_description || row.excerpt || fallback?.description || "",
     tag: cat.name || "Editorial",
     categorySlug: cat.slug || "tutorials",
     categoryName: cat.name || "Tutorials",
@@ -83,13 +115,13 @@ function dbRowToPublicView(row: any): PublicBlogPostView {
     dateModified: formatReadableDate(updatedIso),
     readTime: `${mins} min read`,
     readingTimeMinutes: mins,
-    keywords: Array.isArray(row.keywords) ? row.keywords : [],
+    keywords: rowKeywords.length > 0 ? rowKeywords : (fallback?.keywords || []),
     image: row.featured_image_url || undefined,
     imageAlt: row.featured_image_alt || undefined,
     seoTitle: row.seo_title || row.title,
     canonicalUrl: row.canonical_url || `https://www.vayloai.online/blog/${row.slug}`,
-    faqs: Array.isArray(row.faqs) ? row.faqs : [],
-    internalLinks: Array.isArray(row.internal_links) ? row.internal_links : [],
+    faqs: rowFaqs.length > 0 ? rowFaqs : (fallback?.faqs || []),
+    internalLinks: rowLinks.length > 0 ? rowLinks : (fallback?.internalLinks || []),
     content: sanitizeArticleHtml(row.content_html || ""),
     isFeatured: Boolean(row.is_featured),
     source: "cms",

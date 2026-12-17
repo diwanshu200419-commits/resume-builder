@@ -20,10 +20,10 @@ export const InternalLinkSchema = z.object({
     }),
 });
 
-const BasePostObjectSchema = z.object({
+const PostFieldsSchema = z.object({
   title: z.string().trim().min(5).max(200),
   slug: z.string().trim().min(2).max(180).optional(),
-  excerpt: z.string().trim().max(500).default(""),
+  excerpt: z.string().trim().max(500).optional(),
   content_html: z.string().trim().min(20),
   category_id: z.string().uuid(),
   author_id: z.string().uuid(),
@@ -35,7 +35,7 @@ const BasePostObjectSchema = z.object({
     .nullable()
     .optional(),
   featured_image_alt: z.string().trim().max(250).nullable().optional(),
-  status: z.enum(BLOG_STATUSES).default("draft"),
+  status: z.enum(BLOG_STATUSES).optional(),
   published_at: z.string().datetime({ offset: true }).nullable().optional(),
   seo_title: z.string().trim().max(120).nullable().optional(),
   meta_description: z.string().trim().max(220).nullable().optional(),
@@ -46,10 +46,19 @@ const BasePostObjectSchema = z.object({
     .refine((u) => u.startsWith("https://"), "Canonical URL must use https://")
     .nullable()
     .optional(),
-  keywords: z.array(z.string().trim().min(1).max(80)).max(35).default([]),
-  faqs: z.array(FaqItemSchema).max(20).default([]),
-  internal_links: z.array(InternalLinkSchema).max(30).default([]),
-  is_featured: z.boolean().default(false),
+  keywords: z.array(z.string().trim().min(1).max(80)).max(35).optional(),
+  faqs: z.array(FaqItemSchema).max(20).optional(),
+  internal_links: z.array(InternalLinkSchema).max(30).optional(),
+  is_featured: z.boolean().optional(),
+});
+
+const BasePostObjectSchema = PostFieldsSchema.extend({
+  excerpt: PostFieldsSchema.shape.excerpt.default(""),
+  status: PostFieldsSchema.shape.status.default("draft"),
+  keywords: PostFieldsSchema.shape.keywords.default([]),
+  faqs: PostFieldsSchema.shape.faqs.default([]),
+  internal_links: PostFieldsSchema.shape.internal_links.default([]),
+  is_featured: PostFieldsSchema.shape.is_featured.default(false),
 });
 
 export const CreateBlogPostSchema = BasePostObjectSchema.superRefine((data, ctx) => {
@@ -69,7 +78,7 @@ export const CreateBlogPostSchema = BasePostObjectSchema.superRefine((data, ctx)
   }
 });
 
-export const UpdateBlogPostSchema = BasePostObjectSchema.partial().superRefine((data, ctx) => {
+export const UpdateBlogPostSchema = PostFieldsSchema.partial().superRefine((data, ctx) => {
   if (data.status === "scheduled" && !data.published_at) {
     ctx.addIssue({
       code: z.ZodIssueCode.custom,
