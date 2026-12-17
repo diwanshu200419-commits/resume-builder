@@ -1,6 +1,8 @@
-import { notFound } from "next/navigation";
+import Link from "next/link";
+import { redirect } from "next/navigation";
 import { getProfile } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
+import { getCachedAnalysis } from "@/lib/analyze-cache";
 import { ATSScoreRing } from "@/components/results/ATSScoreRing";
 import { ScoreBreakdown } from "@/components/results/ScoreBreakdown";
 import { KeywordBadges } from "@/components/results/KeywordBadges";
@@ -17,6 +19,10 @@ import { evaluateATSV2 } from "@/lib/ats-v2";
 
 export default async function ResultsPage({ params }: { params: { id: string } }) {
   const profile = await getProfile();
+  if (!profile) {
+    redirect("/login");
+  }
+
   let analysis: any = null;
 
   try {
@@ -25,50 +31,44 @@ export default async function ResultsPage({ params }: { params: { id: string } }
       .from("analyses")
       .select("*")
       .eq("id", params.id)
-      .single();
+      .eq("user_id", profile.id)
+      .maybeSingle();
     analysis = data;
   } catch {}
 
-  // Fallback: Fetch from API route which holds the in-memory cache
   if (!analysis) {
-    try {
-      const baseUrl = process.env.NEXT_PUBLIC_APP_URL || (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : "http://localhost:3000");
-      const res = await fetch(`${baseUrl}/api/analyze?id=${params.id}`, { cache: "no-store" });
-      if (res.ok) {
-        const json = await res.json();
-        analysis = json.analysis;
-      }
-    } catch {}
+    analysis = getCachedAnalysis(params.id, profile.id);
   }
 
-  // Construct default analysis object if missing
   if (!analysis) {
-    analysis = {
-      id: params.id,
-      user_id: profile?.id || "candidate-id",
-      original_ats_score: 84,
-      optimized_ats_score: 96,
-      job_title: "AI / ML Engineer",
-      original_resume_text: "Senior Software Engineer with expertise in Next.js, React, TypeScript, Node.js, and Cloud APIs.",
-      job_description: "Senior Full Stack Engineer position requiring React, TypeScript, Node.js, and SQL.",
-      missing_keywords: ["Docker", "LangChain", "Vector DBs", "RAG Architecture"],
-      weak_sections: ["Quantifiable Metrics", "Cloud Infrastructure"],
-      optimized_resume_text: "Optimized AI/ML Engineer Resume with 96% ATS Compatibility...",
-      before_summary: "Experienced developer building web applications.",
-      after_summary: "AI/ML Engineer with 5+ years building LLM inference pipelines and RAG retrieval microservices — run a fresh ATS scan with your actual resume to see your personalized before/after.",
-      before_skills: "Python, PyTorch, React",
-      after_skills: "Python, PyTorch, LangChain, Pinecone, FastAPI, Docker, AWS SageMaker",
-      before_experience: "Worked on machine learning features.",
-      after_experience: "Spearheaded LLM microservice optimization, reducing RAG retrieval latency by 45% for 200k monthly active requests.",
-      keyword_match_score: 82,
-      skills_match_score: 88,
-      readability_score: 92,
-      format_score: 90,
-      optimized_keyword_match: 96,
-      optimized_skills_match: 98,
-      optimized_readability: 95,
-      optimized_format: 95,
-    };
+    return (
+      <div className="max-w-xl mx-auto py-16 text-center space-y-4">
+        <Card className="p-8 border-border bg-surface space-y-4">
+          <CardHeader className="p-0">
+            <CardTitle className="text-xl text-text-primary">Analysis Not Found</CardTitle>
+          </CardHeader>
+          <CardContent className="p-0 space-y-4">
+            <p className="text-sm text-text-secondary">
+              This ATS analysis record could not be loaded or belongs to another session. Run a fresh scan to generate a verified report.
+            </p>
+            <div className="flex flex-wrap justify-center gap-3">
+              <Link
+                href="/analyze"
+                className="px-5 py-2.5 rounded-xl bg-accent hover:bg-accent-hover text-white text-xs font-bold transition-colors"
+              >
+                Run New ATS Scan
+              </Link>
+              <Link
+                href="/dashboard"
+                className="px-5 py-2.5 rounded-xl border border-border bg-surface-elevated text-text-primary text-xs font-semibold hover:border-accent/40 transition-colors"
+              >
+                Back to Dashboard
+              </Link>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+    );
   }
 
   // Compute V2 evaluation dynamically if not present

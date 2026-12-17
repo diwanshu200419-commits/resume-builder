@@ -372,10 +372,10 @@ Requirements:
 
         <div className="flex items-center justify-between mt-1.5">
           <p className="text-xs text-text-muted">
-            {jobDescription.length.toLocaleString()} characters {jobDescription.length >= 100 ? "✓ (Ready for analysis)" : "(Minimum 100 characters required)"}
+            {jobDescription.length.toLocaleString()} characters {jobDescription.trim().length >= 50 ? "✓ (Ready for analysis)" : "(Minimum 50 characters required)"}
           </p>
-          {jobDescription.length > 0 && jobDescription.length < 100 && (
-            <p className="text-xs text-rose-400 font-medium">Click any preset above to instantly add a full JD</p>
+          {jobDescription.trim().length > 0 && jobDescription.trim().length < 50 && (
+            <p className="text-xs text-rose-500 dark:text-rose-400 font-medium">Click any preset above to instantly add a full JD</p>
           )}
         </div>
       </div>

@@ -17,6 +17,7 @@ import { PHASE8_VIRAL_ARTICLES } from "../lib/blog/phase8-viral-data.mjs";
 import { ARTICLE_COVER_MAP } from "../lib/blog/covers.ts";
 import { evaluateAdminAccess } from "../lib/admin/mfa-policy.ts";
 import { getSafeRedirectPath } from "../lib/auth/safe-redirect.ts";
+import { setCachedAnalysis, getCachedAnalysis } from "../lib/analyze-cache.ts";
 import { INTERVIEWER_PERSONAS } from "../lib/interview/voice-personas.ts";
 import {
   isCivilServiceOrGovtRole,
@@ -1774,6 +1775,36 @@ const tests = [
         if (!validRoleSlugs.has(m[1])) {
           throw new Error(`app/blog/page.tsx contains dead /resume/${m[1]} link`);
         }
+      }
+
+      return true;
+    },
+  },
+  {
+    name: "Suite #47: Analyze Upload/Paste Flow, Shared Cache Ownership & Results Safety",
+    test: async () => {
+      // 1. Analyze cache enforces strict user_id ownership isolation
+      setCachedAnalysis("ans-test-1", { id: "ans-test-1", user_id: "user-a", original_ats_score: 77 });
+      if (!getCachedAnalysis("ans-test-1", "user-a") || getCachedAnalysis("ans-test-1", "user-b") !== null) {
+        throw new Error("analyze-cache leaked cached analysis across users");
+      }
+
+      // 2. UploadZone provides real paste mode instead of dummy string
+      const uploadZone = fs.readFileSync(path.join(process.cwd(), "components", "analyze", "UploadZone.tsx"), "utf8");
+      if (!uploadZone.includes("pasteMode") || uploadZone.includes("Experienced professional with strong technical and analytical skills...")) {
+        throw new Error("UploadZone still uses broken dummy paste string instead of interactive Textarea");
+      }
+
+      // 3. Results page checks user_id ownership and shows Not Found cleanly instead of fabricated AI/ML Engineer fallback
+      const resultsPage = fs.readFileSync(path.join(process.cwd(), "app", "(dashboard)", "results", "[id]", "page.tsx"), "utf8");
+      if (!resultsPage.includes('.eq("user_id", profile.id)') || !resultsPage.includes("Analysis Not Found") || resultsPage.includes("84,") && resultsPage.includes("AI / ML Engineer")) {
+        throw new Error("results/[id]/page.tsx missing user ownership check or still contains hardcoded fallback fabrication");
+      }
+
+      // 4. Analyze API persists all ATS score breakdown fields
+      const analyzeRoute = fs.readFileSync(path.join(process.cwd(), "app", "api", "analyze", "route.ts"), "utf8");
+      if (!analyzeRoute.includes("keyword_match_score: resultObject.keyword_match_score") || !analyzeRoute.includes("setCachedAnalysis")) {
+        throw new Error("api/analyze/route.ts missing shared cache or breakdown score DB persistence");
       }
 
       return true;

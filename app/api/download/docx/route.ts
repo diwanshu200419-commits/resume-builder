@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getProfile } from "@/lib/auth";
 import { canDownloadDOCX } from "@/lib/plans";
 import { createClient, createServiceClient } from "@/lib/supabase/server";
+import { getCachedAnalysis } from "@/lib/analyze-cache";
 import { generateResumeDOCX, generateCoverLetterDOCX } from "@/lib/generate-docx";
 
 export async function POST(request: NextRequest) {
@@ -33,6 +34,9 @@ export async function POST(request: NextRequest) {
           .single();
         analysis = data;
       } catch {}
+      if (!analysis) {
+        analysis = getCachedAnalysis(analysisId, profile.id);
+      }
     }
 
     if (!analysis) {

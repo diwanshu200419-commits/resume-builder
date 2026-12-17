@@ -2,9 +2,11 @@
 
 import { useCallback, useState } from "react";
 import { useDropzone } from "react-dropzone";
-import { Upload, FileText, X, ChevronDown, ChevronUp } from "lucide-react";
+import { Upload, FileText, X, ChevronDown, ChevronUp, ClipboardPaste } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { validateResumeFile } from "@/lib/validate-resume";
+import { Textarea } from "@/components/ui/textarea";
+import { Button } from "@/components/ui/button";
 
 interface UploadZoneProps {
   onFileParsed: (text: string, filename: string) => void;
@@ -17,6 +19,8 @@ export function UploadZone({ onFileParsed, onClear, parsedText, filename }: Uplo
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [showPreview, setShowPreview] = useState(false);
+  const [pasteMode, setPasteMode] = useState(false);
+  const [draftPaste, setDraftPaste] = useState("");
 
   const onDrop = useCallback(
     async (acceptedFiles: File[]) => {
@@ -97,6 +101,62 @@ export function UploadZone({ onFileParsed, onClear, parsedText, filename }: Uplo
     );
   }
 
+  if (pasteMode && !filename) {
+    return (
+      <div className="space-y-3">
+        <div className="flex items-center justify-between">
+          <p className="text-xs font-semibold text-text-primary flex items-center gap-1.5">
+            <ClipboardPaste className="w-4 h-4 text-accent" />
+            Paste your full resume text
+          </p>
+          <button
+            type="button"
+            onClick={() => {
+              setPasteMode(false);
+              setError(null);
+            }}
+            className="text-xs text-accent hover:underline"
+          >
+            ← Back to file upload
+          </button>
+        </div>
+        <Textarea
+          value={draftPaste}
+          onChange={(e) => {
+            setDraftPaste(e.target.value);
+            if (error) setError(null);
+          }}
+          rows={9}
+          placeholder="Paste your full resume content here (Summary, Experience, Skills, Education — at least 100 characters)..."
+          className="text-xs font-sans bg-surface-elevated leading-relaxed"
+        />
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <span className="text-xs text-text-muted">
+            {draftPaste.trim().length.toLocaleString()} characters{" "}
+            {draftPaste.trim().length >= 100 ? "✓ Ready" : "(Minimum 100 characters required)"}
+          </span>
+          <Button
+            type="button"
+            size="sm"
+            onClick={() => {
+              const trimmed = draftPaste.trim();
+              if (trimmed.length < 100) {
+                setError("Please paste at least 100 characters of your resume text.");
+                return;
+              }
+              setError(null);
+              setPasteMode(false);
+              onFileParsed(trimmed, "Pasted_Resume.txt");
+            }}
+          >
+            Use Pasted Resume
+          </Button>
+        </div>
+        {error && <p className="text-danger text-sm">{error}</p>}
+      </div>
+    );
+  }
+
   return (
     <div>
       <div
@@ -122,7 +182,9 @@ export function UploadZone({ onFileParsed, onClear, parsedText, filename }: Uplo
         <button
           type="button"
           onClick={() => {
-            onFileParsed("Experienced professional with strong technical and analytical skills...", "Pasted_Resume.txt");
+            setDraftPaste(parsedText || "");
+            setPasteMode(true);
+            setError(null);
           }}
           className="text-xs text-accent hover:underline cursor-pointer"
         >

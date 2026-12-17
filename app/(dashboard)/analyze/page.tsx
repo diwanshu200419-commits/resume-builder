@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { UploadZone } from "@/components/analyze/UploadZone";
 import { JDInput } from "@/components/analyze/JDInput";
@@ -18,6 +19,7 @@ export default function AnalyzePage() {
   const [jobTitle, setJobTitle] = useState("");
   const [analyzing, setAnalyzing] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [upgradeRequired, setUpgradeRequired] = useState(false);
   const [remaining, setRemaining] = useState<number | "unlimited" | null>(null);
 
   useEffect(() => {
@@ -30,12 +32,21 @@ export default function AnalyzePage() {
   }, []);
 
   const handleAnalyze = async () => {
+    setUpgradeRequired(false);
     if (!resumeText.trim()) {
-      setError("Please upload your resume first.");
+      setError("Please upload or paste your resume first.");
+      return;
+    }
+    if (resumeText.trim().length < 100) {
+      setError("Resume text must be at least 100 characters for accurate ATS scoring.");
       return;
     }
     if (!jobDescription.trim()) {
-      setError("Please paste the job description.");
+      setError("Please paste the job description or pick a role preset.");
+      return;
+    }
+    if (jobDescription.trim().length < 50) {
+      setError("Job description must be at least 50 characters.");
       return;
     }
 
@@ -47,17 +58,18 @@ export default function AnalyzePage() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          resumeText,
-          jobDescription,
+          resumeText: resumeText.trim(),
+          jobDescription: jobDescription.trim(),
           jobTitle,
         }),
       });
 
-      const data = await res.json();
+      const data = await res.json().catch(() => ({}));
 
       if (!res.ok) {
-        if (data.error === "limit_reached") {
-          setError("You've used all your free analyses. Upgrade to Pro for unlimited analyses.");
+        if (data.error === "limit_reached" || res.status === 403) {
+          setUpgradeRequired(true);
+          setError("You've used all your free analyses. Upgrade to Pro, Premium, or Career Pack for unlimited scans.");
         } else {
           setError(data.error || "Something went wrong, try again");
         }
@@ -138,7 +150,16 @@ export default function AnalyzePage() {
               </Badge>
             )}
 
-            {error && <p className="text-danger text-sm">{error}</p>}
+            {error && (
+              <div className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-600 dark:text-rose-400 text-sm space-y-1.5">
+                <p>{error}</p>
+                {upgradeRequired && (
+                  <Link href="/pricing" className="inline-block font-bold text-accent hover:underline text-xs">
+                    Upgrade Plan →
+                  </Link>
+                )}
+              </div>
+            )}
 
             <Button
               size="lg"

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import { useState, useMemo, useRef } from "react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Save, Check, Wand2, Sparkles, Loader2, Lock, AlertCircle } from "lucide-react";
@@ -27,6 +27,7 @@ export function ResumeEditor({
   const [fixing, setFixing] = useState(false);
   const [fixedMessage, setFixedMessage] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const editorRef = useRef<HTMLDivElement | null>(null);
 
   // Sanitize content before rendering
   const sanitizedHtml = useMemo(() => {
@@ -47,8 +48,9 @@ export function ResumeEditor({
     setErrorMsg(null);
 
     try {
+      const liveText = editorRef.current?.innerText ?? content;
       // Polish weak/passive openers across all industries without fabricating unverified skills
-      let updated = content
+      let updated = liveText
         .replace(/\bworked on\b/gi, "Executed and delivered")
         .replace(/\bhelped with\b/gi, "Collaborated on and streamlined")
         .replace(/\bresponsible for\b/gi, "Managed and owned")
@@ -92,14 +94,16 @@ export function ResumeEditor({
   const handleSave = async () => {
     setSaving(true);
     setErrorMsg(null);
+    const latestContent = editorRef.current?.innerText ?? content;
+    setContent(latestContent);
     try {
       const res = await fetch("/api/analyze", {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ id: analysisId, optimized_resume_text: content }),
+        body: JSON.stringify({ id: analysisId, optimized_resume_text: latestContent }),
       });
       if (!res.ok) throw new Error("Save failed");
-      onSave?.(content);
+      onSave?.(latestContent);
       setSaved(true);
       setTimeout(() => setSaved(false), 2000);
     } catch {
@@ -112,21 +116,21 @@ export function ResumeEditor({
   return (
     <div className="space-y-4">
       {fixedMessage && (
-        <div className="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-xs text-emerald-400 font-semibold flex items-center gap-2">
-          <Sparkles className="w-4 h-4 text-emerald-400 shrink-0" />
+        <div className="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-xs text-emerald-700 dark:text-emerald-400 font-semibold flex items-center gap-2">
+          <Sparkles className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
           <span>{fixedMessage}</span>
         </div>
       )}
 
       {errorMsg && (
-        <div className="p-3 rounded-xl bg-amber-500/10 border border-amber-500/30 text-xs text-amber-300 font-medium flex flex-wrap items-center justify-between gap-2">
+        <div className="p-3 rounded-xl bg-amber-500/10 border border-amber-500/30 text-xs text-amber-800 dark:text-amber-300 font-medium flex flex-wrap items-center justify-between gap-2">
           <span className="flex items-center gap-2">
-            <AlertCircle className="w-4 h-4 text-amber-400 shrink-0" />
+            <AlertCircle className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0" />
             {errorMsg}
           </span>
           {!canAutoFix && (
             <Link href="/pricing">
-              <Button size="sm" variant="outline" className="h-7 text-xs border-amber-500/40 text-amber-300">
+              <Button size="sm" variant="outline" className="h-7 text-xs border-amber-500/40 text-amber-800 dark:text-amber-300">
                 Upgrade Plan
               </Button>
             </Link>
@@ -135,6 +139,7 @@ export function ResumeEditor({
       )}
 
       <div
+        ref={editorRef}
         contentEditable
         suppressContentEditableWarning
         onBlur={(e) => setContent(e.currentTarget.innerText)}
@@ -146,7 +151,7 @@ export function ResumeEditor({
           variant="outline"
           onClick={handleAutoFix}
           disabled={fixing}
-          className="gap-2 border-emerald-500/40 text-emerald-400 hover:bg-emerald-500/10 font-bold"
+          className="gap-2 border-emerald-500/40 text-emerald-700 dark:text-emerald-400 hover:bg-emerald-500/10 font-bold"
         >
           {fixing ? (
             <Loader2 className="w-4 h-4 animate-spin" />

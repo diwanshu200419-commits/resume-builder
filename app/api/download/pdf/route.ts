@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getProfile } from "@/lib/auth";
 import { getEffectivePlan } from "@/lib/plans";
 import { createClient, createServiceClient } from "@/lib/supabase/server";
+import { getCachedAnalysis } from "@/lib/analyze-cache";
 import { generateResumePDF, generateCoverLetterPDF } from "@/lib/generate-pdf";
 
 export async function POST(request: NextRequest) {
@@ -29,6 +30,9 @@ export async function POST(request: NextRequest) {
         analysis = data;
       } catch (err) {
         console.warn("[api/download/pdf] DB fetch exception:", err);
+      }
+      if (!analysis) {
+        analysis = getCachedAnalysis(analysisId, profile.id);
       }
     }
 

@@ -7,9 +7,7 @@ import { analyzeSchema } from "@/lib/validations";
 import { withRateLimit } from "@/lib/rate-limit";
 import { detectDomainFromJD } from "@/lib/domain-intelligence";
 import { logAIUsage } from "@/lib/logging/ai-usage";
-
-// In-memory fallback cache for high availability
-const analysisCache = new Map<string, any>();
+import { getCachedAnalysis, setCachedAnalysis, updateCachedAnalysisText } from "@/lib/analyze-cache";
 
 export async function GET(request: NextRequest) {
   const profile = await getProfile();
@@ -23,11 +21,9 @@ export async function GET(request: NextRequest) {
   }
 
   // Check cache first (with ownership check)
-  if (analysisCache.has(id)) {
-    const cached = analysisCache.get(id);
-    if (cached.user_id === profile.id) {
-      return NextResponse.json({ analysis: cached });
-    }
+  const cached = getCachedAnalysis(id, profile.id);
+  if (cached) {
+    return NextResponse.json({ analysis: cached });
   }
 
   try {
@@ -213,7 +209,7 @@ export async function POST(request: NextRequest) {
       };
 
       // Save into cache for immediate zero-lag results rendering
-      analysisCache.set(dbAnalysisId, resultObject);
+      setCachedAnalysis(dbAnalysisId, resultObject);
 
       // Async database background update
       try {
@@ -232,6 +228,14 @@ export async function POST(request: NextRequest) {
             after_skills: optimization.skills_section.after,
             before_experience: optimization.experience_section.before,
             after_experience: optimization.experience_section.after,
+            keyword_match_score: resultObject.keyword_match_score,
+            skills_match_score: resultObject.skills_match_score,
+            readability_score: resultObject.readability_score,
+            format_score: resultObject.format_score,
+            optimized_keyword_match: resultObject.optimized_keyword_match,
+            optimized_skills_match: resultObject.optimized_skills_match,
+            optimized_readability: resultObject.optimized_readability,
+            optimized_format: resultObject.optimized_format,
             status: "done",
           })
           .eq("id", dbAnalysisId);
@@ -289,13 +293,7 @@ export async function PATCH(request: NextRequest) {
     return NextResponse.json({ error: "Missing id" }, { status: 400 });
   }
 
-  if (analysisCache.has(id)) {
-    const cached = analysisCache.get(id);
-    if (cached.user_id === profile.id) {
-      cached.optimized_resume_text = optimized_resume_text;
-      analysisCache.set(id, cached);
-    }
-  }
+  updateCachedAnalysisText(id, profile.id, optimized_resume_text);
 
   try {
     const supabase = await createClient();
